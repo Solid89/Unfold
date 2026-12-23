@@ -12,7 +12,9 @@ The playable game. Plain HTML, CSS and JavaScript with no build step. To run it 
 | `papers.js` | Patterned papers won from daily puzzles |
 | `mural.js` | The monthly murals: 24 moving scenes in two sets; three-star days get gold edges |
 | `fold.js` | The rules of folding, and the short text that describes a shape |
-| `shapes.js` | 454 folded shapes, one per level and day. Made by `tools/make_shapes.js` |
+| `ladder.js` | The 100 levels, ten per lesson, and a demonstration of each. Made by `tools/make_ladder.js`, checked by `tools/check_ladder.js` |
+| `lessons.js` | The ten strategies in words. `tools/rules.js` tests that each one is true of its puzzles |
+| `shapes.js` | 554 folded shapes, one per level, bonus puzzle and day. Made by `tools/make_shapes.js` |
 | `napkin.js` | Plays a fold on the board |
 | `days.js` | Daily puzzles worked out ahead. Run `tools/make_days.js` after changing the daily rules |
 | `maker.js` | The puzzle maker |
@@ -27,3 +29,5 @@ Special papers: in `levels.js`, `$` is gold leaf (never changes) and `~` is trac
 Checks: `check.js` proves every minimum, `check_rules.js` compares the solver with brute force, `check_daily.js` solves a year of dailies, and `play_test.js` plays the game in a browser.
 
 Every level folds into its own shape (`check_shapes.js` proves none repeat), and finished napkins are kept in the drawer under Collection.
+
+The front page leads with the next of 100 levels, easy to hard. Every tenth level opens with a new strategy, shown on a small sheet that solves itself. The worlds and events are bonus collections.

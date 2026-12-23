@@ -1,0 +1,4 @@
+// Every level and demonstration: is the count right, and is the lesson true of it? node check_ladder.js
+const E = require('../engine'), L = require('../ladder'), T = require('../lessons'), { RULES } = require('./rules'), seen = new Set(); let n = 0;
+L.forEach((s, k) => [...s.levels, [s.demo]].forEach(([src, par], i) => { const b = E.build(src), v = E.solve(b, b.col, { budget: 6e4 }); if (!v.moves || par && v.moves.length !== par || !RULES[k](b, v.moves)) throw Error(`step ${k + 1}, puzzle ${i + 1} is wrong`); let c = b.col; for (const m of v.moves) c = E.play(b, c, m.t, m.c); if (!E.done(c)) throw Error('not solved'); const key = b.col.join(''); if (par && seen.has(key)) throw Error('repeated puzzle'); seen.add(key); n++; }));
+if (L.length !== T.length || L.some(s => s.levels.length !== 10)) throw Error('wrong size'); console.log(n, 'puzzles match their lessons');
