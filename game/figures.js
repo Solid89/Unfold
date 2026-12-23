@@ -34,6 +34,6 @@ const FIGS = {
 const shadeHex = (hex, d) => '#' + [1, 3, 5].map(i => Math.max(0, Math.min(255, Math.round(parseInt(hex.slice(i, i + 2), 16) * (1 + d / 100) + (d > 0 ? d * .5 : 0)))).toString(16).padStart(2, '0')).join('');
 // A figure folded from one sheet. got: false while it is still plain white paper. Kusudamas are drawn by kusudama.js, on a canvas that app.js fills in
 function figure(id, got = 3) {
-  if (typeof KUSU !== 'undefined' && KUSU.LIST[id]) return `<canvas class="fig" width="320" height="320" data-kusu="${id}" data-got="${got}" role="img" aria-label="${KUSU.LIST[id][0]}${got === 3 ? '' : got ? ', first half' : ', not folded yet'}"></canvas>`;
+  if (typeof KUSU !== 'undefined' && KUSU.LIST[id]) return `<canvas class="fig" width="320" height="320" data-kusu="${id}" data-got="${got}" role="img" aria-label="${KUSU.LIST[id][0]}${got >= KUSU.get(id).units ? '' : `, ${got} of ${KUSU.get(id).units} units`}"></canvas>`;
   const [name, col, facets] = FIGS[id]; return `<svg class="fig" viewBox="-4 -4 108 108" role="img" aria-label="${name}${got ? '' : ', not folded yet'}">` + facets.map(([d, p, c]) => { const f = got ? shadeHex(COLORS[c || col][1], d) : shadeHex('#d9cfc0', d * .45); return `<polygon points="${p}" fill="${f}" stroke="${f}" stroke-width=".7" stroke-linejoin="round"/>`; }).join('') + '</svg>';
 }

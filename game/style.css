@@ -99,14 +99,14 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 #modal { position: fixed; inset: 0; display: flex; padding: 16px; background: #2a130a8c; overflow: auto; overscroll-behavior: contain; z-index: 5 }
 .dlg { margin: auto; width: min(400px, 100%); padding: 24px; text-align: center; animation: open .35s cubic-bezier(.2, 1.3, .5, 1) }
 @keyframes open { from { transform: perspective(700px) rotateX(-70deg); opacity: 0 } }
-.dlg .big { font-size: 46px; margin: 14px 0 8px; gap: 8px }
+.dlg .big { font-size: 40px; margin: 6px 0 4px; gap: 8px }
 .big svg { animation: pop .45s backwards cubic-bezier(.2, 1.7, .5, 1) }
 .big svg:nth-child(2) { animation-delay: .22s } .big svg:nth-child(3) { animation-delay: .44s }
 @keyframes pop { from { transform: scale(0) rotate(-80deg) } }
 .dlg canvas { width: 118px; display: block; margin: 0 auto 14px; box-shadow: 2px 5px 9px #0005 }
 .dlg .gift { margin: 16px 0 0; padding: 14px; background: #f2b23355 }
 .dlg .gift .fig { width: 112px; margin: 0 auto 6px }
-.dlg .go { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px }
+.dlg .go { position: sticky; bottom: -16px; z-index: 2; margin: 14px -24px -24px !important; padding: 12px 24px 22px; background: inherit; background-blend-mode: inherit; display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px }
 .dlg .go .btn { flex: 1 1 120px }
 .dlg label { display: grid; gap: 4px; text-align: left; font-weight: 700; margin-top: 16px }
 .dlg input { width: 100%; height: 44px; accent-color: #e2563f }
@@ -138,7 +138,7 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .rich { overflow: hidden; box-shadow: 0 0 0 3px #7a4a08, 0 0 0 7px #f3d679, 0 0 0 9px #7a4a08, 4px 14px 24px #2a130a77 } .rich::after { content: ''; position: absolute; inset: -40%; pointer-events: none; background: linear-gradient(115deg, transparent 46%, #fff8 50%, transparent 54%); animation: shine 6s ease-in-out infinite } @keyframes shine { 0%, 55% { transform: translateX(-60%) } 100% { transform: translateX(60%) } } @media (prefers-reduced-motion: reduce) { .rich::after { display: none } }
 /* a paper on its way from the stack to the board */
 .fly { position: fixed; z-index: 5; pointer-events: none } .fly div { position: absolute; inset: 0; transform-style: preserve-3d } .fly canvas { position: absolute; inset: 0; width: 100%; height: 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden } .fly i { position: absolute; inset: 0; background: #2a130a; filter: blur(3px) }
-.dlg .nap { width: min(210px, 60%); margin: -8px auto 0; box-shadow: none }
+.dlg .nap { width: min(150px, 44%); margin: -8px auto 0; box-shadow: none }
 /* menu bar */
 body:not(.bare) { padding-bottom: calc(66px + var(--safe-b)) }
 #tabs { position: fixed; inset: auto 0 0; z-index: 4; display: flex; justify-content: center; padding: 0 6px var(--safe-b); background: #fdf6e7; color: #33272a; box-shadow: 0 -2px 8px #2a130a45 }
@@ -153,10 +153,10 @@ body:not(.bare) { padding-bottom: calc(66px + var(--safe-b)) }
 #nb { width: auto; box-shadow: none } .dots { display: flex; justify-content: center; gap: 12px; margin-top: 14px } .dots > * { width: 44px; height: 44px; min-width: 0; border-radius: 50%; background: var(--k); box-shadow: 0 1px 3px #0006 } .dots i { background: none; border: 3px dashed var(--k); box-shadow: none; opacity: .7 } .dots [aria-pressed=true] { outline: 3px solid #33272a; outline-offset: 3px }
 
 /* origami halves, event goals */
-.half { position: relative } .half::after { content: ''; position: absolute; top: 0; right: 0; width: 17px; height: 17px; background: #2f86b8; clip-path: polygon(0 0, 100% 0, 100% 100%) }
-.parts span { display: block } .parts .ok { text-decoration: line-through; opacity: .6 }
-.kusu { padding-top: 4px } .dlg .kusu canvas, .dlg canvas.big { display: block; width: min(230px, 100%); box-shadow: none; background: none; border-radius: 0; height: auto; margin: 0 auto; touch-action: pan-y; cursor: grab; filter: drop-shadow(3px 7px 6px #2a130a55) }
 .shelf button { display: block; width: 100% }
 .goals { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; padding: 14px 10px; margin: 0 0 20px; text-align: center; max-width: 560px } .goal div { height: 62px; display: grid; place-items: center } .goal .fig { width: 62px } .goal .swatch { width: 54px; height: 54px; margin: 0 } .goal i { width: 56px; height: 50px; background: var(--k) url(tex/cloth.jpg) 0 0/120px; background-blend-mode: multiply; box-shadow: 1px 3px 6px #0005 } .goal b { display: block; margin-top: 6px; font-size: 14px } .goal small { display: block; font-size: 13px; line-height: 1.25 } .goal.ok b { color: #2b7a43 } .goal:not(.ok) div { opacity: .72 }
 .ev .swatch { width: 84px; height: 84px; margin: 0 }
-.dlg canvas.big { width: min(300px, 100%) }
+.dlg canvas.big { display: block; width: min(320px, 100%); height: auto; margin: 0 auto 12px; box-shadow: none; touch-action: none; cursor: grab; filter: drop-shadow(3px 7px 6px #2a130a55) } .dlg canvas.sheet { cursor: default; filter: none; box-shadow: 2px 5px 10px #0005 }
+.dlg .gift.plan { margin-top: 12px; padding: 0 0 12px; background: #1f4884; color: #fff } .dlg .gift.plan canvas { width: 100%; height: auto; margin: 0 0 6px; box-shadow: none; touch-action: pan-y } .dlg .gift.plan p { margin: 0 }
+.tile.plan { grid-column: 1 / -1; display: grid; grid-template-columns: 128px 1fr; gap: 16px; align-items: center; padding: 0; background: #1f4884; color: #fff; text-align: left; box-shadow: 2px 5px 10px #0004 } .tile.plan canvas { width: 128px; height: auto; margin: 0 }
+.prize button { display: block; width: 100% }
