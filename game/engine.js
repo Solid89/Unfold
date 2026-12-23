@@ -119,7 +119,7 @@ const Engine = (() => {
   const pack = b => 'raw:' + b.diag.join('').match(/.{4}/g).map(x => parseInt(x, 2).toString(16)).join('') + ':' + b.col.join('');
 
   // ---- daily puzzle: a symmetrical pattern grown from a number, always solved before it is shown
-  function daily(seed, palettes, { extra = '', min = 5, most = 9 } = {}) {
+  function daily(seed, palettes, { extra = '', min = 5, most = 9 } = {}, known) {   // known: { tries, par } from days.js, so nothing has to be solved again
     let s = seed * 7919 + 13 | 0; const r = () => ((s = Math.imul(s ^ s >>> 15, 1 | s) + 0x6d2b79f5 | 0, (s ^ s >>> 14) >>> 0) / 4294967296), ri = n => r() * n | 0;
     for (let tries = 0; ; tries++) {
       s = s + Math.imul(tries, 0x9e3779b9) | 0; if (tries && tries % 300 === 0 && min > 4) min--;                  // never loops, never hangs
@@ -132,7 +132,7 @@ const Engine = (() => {
         else parts.push(`${c} R ${x},${y} ${w},${w}`, `${c} R ${x},${H - y - w} ${w},${w}`);
       };
       for (let i = 0; i < 3 + ri(3); i++) shape(pal[ri(4)]); for (const c of extra) shape(c); shape(pal[ri(4)]);
-      const src = parts.join(';'), b = build(src); if (b.paints.length < 4 || [...extra].some(c => !b.col.includes(c))) continue;
+      if (known && tries < known.tries) continue; const src = parts.join(';'), b = build(src); if (known) return { src, par: known.par, board: b, tries }; if (b.paints.length < 4 || [...extra].some(c => !b.col.includes(c))) continue;
       const n = graph(b, b.col).nodes.length; if (n < 11 || n > (extra ? 24 : 30)) continue;
       const v = solve(b, b.col, { budget: 2500, max: Math.min(most, min + 1) }); if (v.moves && v.moves.length >= min) return { src, par: v.moves.length, board: b, tries };
     }

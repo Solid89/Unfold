@@ -30,23 +30,20 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .total svg { width: 26px; height: 26px }
 .sky h1 { margin: 14px 0 6px }
 .sky .lead { max-width: 34ch; font-size: 17px }
-.today { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 16px; margin-top: 24px }
-.card { display: grid; grid-template-columns: 104px 1fr; gap: 16px; align-items: center; padding: 14px; width: 100% }
-.card canvas, .card .fig { width: 100%; display: block }
-.card p { font-size: 15px }
-.card b { display: block; margin-top: 6px }
-.land { position: relative; margin-top: -64px; filter: drop-shadow(0 -3px 4px #2a130a50) }
-.land button { display: block; width: 100%; padding: 92px 0 100px; background: var(--c) var(--tx) 0 0/360px; background-blend-mode: multiply; color: var(--on); clip-path: var(--cut) }
+.today { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 18px; max-width: 420px }
+.tile { padding: 12px 12px 14px; text-align: center } .tile canvas, .tile .fig { display: block; width: auto; height: 104px; margin: 0 auto 10px } .tile p { font-size: 15px } .tile .stars { margin-top: 2px }
+.land { position: relative; margin-top: -64px }
+.land::before { content: ''; position: absolute; inset: -4px 0 0; background: #2a130a40; clip-path: var(--cut) }
+.land button { display: block; position: relative; width: 100%; padding: 84px 0 90px; background: var(--c) var(--tx) 0 0/360px; background-blend-mode: multiply; color: var(--on); clip-path: var(--cut) }
 .land .w { display: grid; grid-template-columns: 1fr minmax(110px, 220px); gap: 20px; align-items: center }
 .land:nth-of-type(even) .w { grid-template-columns: minmax(110px, 220px) 1fr }
 .land:nth-of-type(even) .pic { order: -1 }
 .land .fig { transition: transform .25s }
-.land button:hover .fig { transform: rotate(-3deg) scale(1.04) }
+@media (hover: hover) { .land button:hover .fig { transform: rotate(-3deg) scale(1.04) } }
 .land p { margin-top: 8px; font-weight: 700 }
-.land .bar { margin-top: 10px }
 .bar { height: 10px; background: #0003; max-width: 260px }
 .bar i { display: block; height: 100%; background: currentColor }
-.land:last-child button { padding-bottom: calc(60px + var(--safe-b)) }
+.land:last-child button { padding-bottom: 60px }
 
 /* inner pages */
 .head { background: var(--c) url(tex/washi.jpg) 0 0/420px; background-blend-mode: multiply; color: var(--on); padding: calc(10px + var(--safe-t)) 0 26px; box-shadow: 0 3px 8px #2a130a50 }
@@ -55,7 +52,7 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .head p { max-width: 56ch; margin-top: 6px }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 18px; padding: 26px 0 }
 .pz { padding: 10px 10px 12px; width: 100%; transition: transform .15s }
-.pz:hover { transform: translateY(-3px) rotate(-.6deg) }
+@media (hover: hover) { .pz:hover { transform: translateY(-3px) rotate(-.6deg) } }
 .pz canvas { width: 100%; display: block; margin-bottom: 10px }
 .pz small { display: block; font-size: 14px }
 .prizes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; padding-bottom: 40px }
@@ -92,8 +89,8 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .tools .btn:disabled { opacity: .5; cursor: default }
 
 /* dialogs */
-#modal { position: fixed; inset: 0; display: grid; place-items: center; padding: 16px; background: #2a130a8c; overflow: auto; z-index: 5 }
-.dlg { width: min(400px, 100%); padding: 24px; text-align: center; animation: open .35s cubic-bezier(.2, 1.3, .5, 1) }
+#modal { position: fixed; inset: 0; display: flex; padding: 16px; background: #2a130a8c; overflow: auto; overscroll-behavior: contain; z-index: 5 }
+.dlg { margin: auto; width: min(400px, 100%); padding: 24px; text-align: center; animation: open .35s cubic-bezier(.2, 1.3, .5, 1) }
 @keyframes open { from { transform: perspective(700px) rotateX(-70deg); opacity: 0 } }
 .dlg .big { font-size: 46px; margin: 14px 0 8px; gap: 8px }
 .big svg { animation: pop .45s backwards cubic-bezier(.2, 1.7, .5, 1) }
@@ -112,26 +109,8 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 @media (min-width: 800px) { .land button { padding: 110px 0 120px } }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important } }
 
-/* home extras */
-.almost { margin-top: 22px } .today.near { margin-top: 10px }
-.near .card { grid-template-columns: 56px 1fr; padding: 10px 14px } .near .bar { display: block; margin-top: 6px; color: #e2563f }
-.chip { display: block; aspect-ratio: 1; background: var(--k) url(tex/cloth.jpg) 0 0/90px; background-blend-mode: multiply; box-shadow: 1px 3px 5px #0004 }
-.tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-top: 18px }
-.tabs button { display: flex; align-items: center; gap: 10px; padding: 10px 14px; font-weight: 900; line-height: 1.15 }
-.tabs svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round }
-.mobile { display: flex; gap: 14px; justify-content: space-between; max-width: 420px; border-top: 3px solid currentColor; margin: 18px 0 4px }
-.mobile span { width: 58px; padding-top: var(--h); background: linear-gradient(currentColor, currentColor) 50% 0/1px var(--h) no-repeat; transform-origin: 50% 0; animation: sway 5s var(--d) infinite alternate ease-in-out }
 @keyframes sway { from { transform: rotate(-4deg) } to { transform: rotate(4deg) } }
-@media (min-width: 800px) { .sky .mobile { position: absolute; right: 0; top: 34px; width: 440px; max-width: none } .mobile span { width: 66px } }
-/* calendar */
-.mon { display: flex; align-items: center; justify-content: space-between; padding: 20px 0 12px } .flip svg { transform: scaleX(-1) } .ico:disabled { opacity: .3 }
-.cal h2 { font-size: 28px }
-.days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; padding: 12px; max-width: 620px; margin-inline: auto }
-.days small { text-align: center; font-weight: 700; font-size: 13px }
-.days button { aspect-ratio: 1; min-width: 0; min-height: 0; text-align: center; display: grid; place-content: center; line-height: 1.1; background: #33272a14 }
-.days button:disabled { opacity: .35; cursor: default } .days .got { background: #f2b233 } .days .now { outline: 3px solid #e2563f; outline-offset: -3px } .days span { font-size: clamp(9px, 2.6vw, 14px) }
 .tally { max-width: 620px; margin: 14px auto 30px }
-.week { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; padding: 14px 0 50px } .week > div { padding: 14px } .week .now { outline: 4px solid #e2563f; outline-offset: -4px }
 /* collection papers, maker */
 .swatch { display: block; width: 100%; box-shadow: 2px 4px 8px #0005; margin-bottom: 6px } .sw [aria-pressed=true] .swatch { outline: 4px solid #fff; outline-offset: -8px } .pp .swatch, .pp i { height: 100px; object-fit: cover } .more { align-self: center; font-weight: 700 }
 .gift.row { display: grid; grid-template-columns: 96px 1fr; gap: 14px; align-items: center; text-align: left } .dlg .gift .swatch { width: 96px; margin: 0 } .gift .btn { margin-top: 8px; padding: 4px 14px }
@@ -144,13 +123,24 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 
 /* mural */
 .mural { display: block; width: 100%; aspect-ratio: 120/110; height: auto; box-shadow: 1px 3px 6px #0004 }
-.card.wide { margin-top: 16px } .wide .bar { display: block; margin-top: 8px; color: #e2563f }
 .wall { padding: 26px 0 40px } .frame { position: relative; max-width: 660px; margin-inline: auto; padding: 12px; background: #fdf6e7 url(tex/cotton.jpg) 0 0/260px; background-blend-mode: multiply; box-shadow: 0 2px 2px #2a130a55, 4px 12px 22px #2a130a66 } .gilt { background: linear-gradient(135deg, #f3d679, #b07a1c 30%, #f6dd8a 52%, #a87016 78%, #eecb66) }
 .bits { position: absolute; inset: 12px } .bits button { position: absolute; min-width: 0; min-height: 0 } .bits button:hover { background: #f2b23344 } .bits .now { outline: 4px solid #e2563f; outline-offset: -5px }
-.wall .tally { text-align: center; margin: 18px auto 0 } .wall .go2 { justify-content: center; padding: 14px 0 26px } .cal .go2 { padding: 0 0 30px; max-width: 620px; margin-inline: auto }
+.wall .tally { text-align: center; margin: 18px auto 0 } .wall .go2 { justify-content: center; padding: 14px 0 26px }
 .dlg .gift .mural { width: min(230px, 100%); margin: 0 auto 10px } .pz .mural { margin-bottom: 10px } .pz[aria-current] { outline: 3px solid #e2563f }
 .gilt:not(.apart) .bits { display: none } .mural[data-live] { cursor: pointer; touch-action: manipulation }
 .rich { overflow: hidden; box-shadow: 0 0 0 3px #7a4a08, 0 0 0 7px #f3d679, 0 0 0 9px #7a4a08, 4px 14px 24px #2a130a77 } .rich::after { content: ''; position: absolute; inset: -40%; pointer-events: none; background: linear-gradient(115deg, transparent 46%, #fff8 50%, transparent 54%); animation: shine 6s ease-in-out infinite } @keyframes shine { 0%, 55% { transform: translateX(-60%) } 100% { transform: translateX(60%) } } @media (prefers-reduced-motion: reduce) { .rich::after { display: none } }
 /* a paper on its way from the stack to the board */
 .fly { position: fixed; z-index: 5; pointer-events: none } .fly div { position: absolute; inset: 0; transform-style: preserve-3d } .fly canvas { position: absolute; inset: 0; width: 100%; height: 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden } .fly i { position: absolute; inset: 0; background: #2a130a; filter: blur(3px) }
 .dlg .nap { width: min(210px, 60%); margin: -8px auto 0; box-shadow: none }
+/* menu bar */
+body:not(.bare) { padding-bottom: calc(66px + var(--safe-b)) }
+#tabs { position: fixed; inset: auto 0 0; z-index: 4; display: flex; justify-content: center; padding: 0 6px var(--safe-b); background: #fdf6e7; color: #33272a; box-shadow: 0 -2px 8px #2a130a45 }
+#tabs button { flex: 1; max-width: 130px; height: 66px; display: grid; justify-items: center; align-content: center; gap: 3px; font-size: 13px; font-weight: 700; position: relative; text-align: center } #tabs svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round }
+#tabs [aria-current] { color: #b93a26; font-weight: 900 } #tabs [aria-current]::before { content: ''; position: absolute; top: 0; left: 24%; right: 24%; height: 4px; background: #e2563f } #tabs .dot::after { content: ''; position: absolute; top: 9px; left: calc(50% + 10px); width: 9px; height: 9px; border-radius: 50%; background: #e2563f }
+.top0 { margin-left: 0 !important; padding: 8px 0 }
+/* free play */
+.free { padding: 24px 0 30px } .big.paper { display: grid; grid-template-columns: 96px 1fr; gap: 18px; align-items: center; width: 100%; max-width: 560px; padding: 16px; margin-bottom: 16px } .big h2 { font-size: 26px; margin-bottom: 4px } .free .go2 { padding: 0 0 22px } summary { font-weight: 900; font-size: 18px; cursor: pointer; min-height: 32px } .free > h2 { margin-top: 14px; font-size: 26px }
+/* the drawer */
+.coll { padding: 20px 0 30px } .coll h2 { font-size: 24px; margin: 26px 0 12px } .seg { display: flex; max-width: 520px; background: #0002 } .seg button { flex: 1; text-align: center; font-weight: 700; font-size: 15px } .seg [aria-pressed=true] { background: #fdf6e7; color: #33272a; font-weight: 900; box-shadow: 0 2px 4px #0003 }
+.drawer { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 14px 10px } .drawer > * { text-align: center; font-size: 14px; font-weight: 700; line-height: 1.2 } .drawer canvas, .drawer i { display: block; width: 100%; aspect-ratio: 1; margin-bottom: 4px } .drawer i { border: 2px dashed currentColor; opacity: .35; transform: scale(.7) } .drawer div { opacity: .8 }
+#nb { width: auto; box-shadow: none } .dots { display: flex; justify-content: center; gap: 12px; margin-top: 14px } .dots > * { width: 44px; height: 44px; min-width: 0; border-radius: 50%; background: var(--k); box-shadow: 0 1px 3px #0006 } .dots i { background: none; border: 3px dashed var(--k); box-shadow: none; opacity: .7 } .dots [aria-pressed=true] { outline: 3px solid #33272a; outline-offset: 3px }

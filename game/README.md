@@ -11,7 +11,10 @@ The playable game. Plain HTML, CSS and JavaScript with no build step. To run it 
 | `audio.js` | Lo-fi music and paper sounds, generated live |
 | `papers.js` | Patterned papers won from daily puzzles |
 | `mural.js` | The monthly murals: 24 moving scenes in two sets; three-star days get gold edges |
-| `napkin.js` | The finished sheet folding itself into a napkin shape |
+| `fold.js` | The rules of folding, and the short text that describes a shape |
+| `shapes.js` | 454 folded shapes, one per level and day. Made by `tools/make_shapes.js` |
+| `napkin.js` | Plays a fold on the board |
+| `days.js` | Daily puzzles worked out ahead. Run `tools/make_days.js` after changing the daily rules |
 | `maker.js` | The puzzle maker |
 | `figures.js` | Origami collectables |
 | `app.js`, `style.css` | Screens, progress, stars |
@@ -22,3 +25,5 @@ Stars: 3 for the fewest moves, 2 for one or two extra, 1 for finishing. Using hi
 Special papers: in `levels.js`, `$` is gold leaf (never changes) and `~` is tracing paper (copies the color unfolded beside it).
 
 Checks: `check.js` proves every minimum, `check_rules.js` compares the solver with brute force, `check_daily.js` solves a year of dailies, and `play_test.js` plays the game in a browser.
+
+Every level folds into its own shape (`check_shapes.js` proves none repeat), and finished napkins are kept in the drawer under Collection.
