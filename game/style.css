@@ -151,3 +151,6 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .dlg .gift .mural { width: min(230px, 100%); margin: 0 auto 10px } .pz .mural { margin-bottom: 10px } .pz[aria-current] { outline: 3px solid #e2563f }
 .gilt:not(.apart) .bits { display: none } .mural[data-live] { cursor: pointer; touch-action: manipulation }
 .rich { overflow: hidden; box-shadow: 0 0 0 3px #7a4a08, 0 0 0 7px #f3d679, 0 0 0 9px #7a4a08, 4px 14px 24px #2a130a77 } .rich::after { content: ''; position: absolute; inset: -40%; pointer-events: none; background: linear-gradient(115deg, transparent 46%, #fff8 50%, transparent 54%); animation: shine 6s ease-in-out infinite } @keyframes shine { 0%, 55% { transform: translateX(-60%) } 100% { transform: translateX(60%) } } @media (prefers-reduced-motion: reduce) { .rich::after { display: none } }
+/* a paper on its way from the stack to the board */
+.fly { position: fixed; z-index: 5; pointer-events: none } .fly div { position: absolute; inset: 0; transform-style: preserve-3d } .fly canvas { position: absolute; inset: 0; width: 100%; height: 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden } .fly i { position: absolute; inset: 0; background: #2a130a; filter: blur(3px) }
+.dlg .nap { width: min(210px, 60%); margin: -8px auto 0; box-shadow: none }

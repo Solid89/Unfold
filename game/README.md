@@ -11,6 +11,7 @@ The playable game. Plain HTML, CSS and JavaScript with no build step. To run it 
 | `audio.js` | Lo-fi music and paper sounds, generated live |
 | `papers.js` | Patterned papers won from daily puzzles |
 | `mural.js` | The monthly murals: 24 moving scenes in two sets; three-star days get gold edges |
+| `napkin.js` | The finished sheet folding itself into a napkin shape |
 | `maker.js` | The puzzle maker |
 | `figures.js` | Origami collectables |
 | `app.js`, `style.css` | Screens, progress, stars |

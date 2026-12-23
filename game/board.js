@@ -7,7 +7,7 @@ class Board {
     this.tone = Array.from({ length: Engine.N }, (_, i) => Math.sin(i * 12.9898) * .035);
   }
   size(cell) { this.dpr = Math.min(2, devicePixelRatio || 1); this.u = Math.round(cell * this.dpr); this.m = Math.round(this.u * .55); const w = Engine.W * this.u + 2 * this.m, h = Engine.H * this.u + 2 * this.m; for (const c of [this.cv, this.base]) { c.width = w; c.height = h; } this.cv.style.width = w / this.dpr + 'px'; this.cv.style.height = h / this.dpr + 'px'; this.cv.style.margin = -this.m / this.dpr + 'px'; this.pats = {}; if (this.b) this.repaint(); }
-  set(b, col) { this.finish(); this.b = b; this.col = col.slice(); this.gone = new Set(); this.hintSet = null; this.repaint(); }
+  set(b, col) { this.finish(); if (this.nap) { this.nap.stop(); this.nap = null; } this.b = b; this.col = col.slice(); this.gone = new Set(); this.hintSet = null; this.repaint(); }
   pat(k) {
     if (this.pats[k]) return this.pats[k];
     const s = Math.max(64, Math.round(this.u * 4.6)), c = document.createElement('canvas'); c.width = c.height = s; const g = c.getContext('2d');
@@ -50,6 +50,7 @@ class Board {
     return out;
   }
   draw(now) {
+    if (this.nap) return;
     const g = this.x, live = []; g.clearRect(0, 0, this.cv.width, this.cv.height);
     let landed = [];
     for (const f of this.flaps) { if (now >= f.t0 && !f.on) { f.on = 1; if (f.start) f.start(); } if (now >= f.t0 + f.dur) { landed.push(f); } }
@@ -64,22 +65,28 @@ class Board {
     if (this.flaps.length || this.hintSet) this.tick(); else if (this.after) { const a = this.after; this.after = null; a(); }
   }
   tick() { if (!this.raf) this.raf = requestAnimationFrame(t => { this.raf = 0; this.draw(t); }); }
-  finish() { this.after = null; if (!this.flaps.length) return; const f = this.flaps; this.flaps = []; f.forEach(x => { if (!x.on && x.start) x.start(); x.end(); }); this.repaint(); }
+  finish() { this.after = null; if (this.air) { this.air.remove(); this.air = null; } if (!this.flaps.length) return; const f = this.flaps; this.flaps = []; f.forEach(x => { if (!x.on && x.start) x.start(); x.end(); }); this.repaint(); }
   outline(region) { const s = new Set(region), e = []; if (region) for (const i of region) { const t = this.b.tri[i], inn = this.b.adj[i].filter(a => s.has(a[0])).map(a => a[1] + '|' + a[2]); for (let k = 0; k < 3; k++) { const p = t[k], q = t[(k + 1) % 3]; if (!inn.includes(p + '|' + q) && !inn.includes(q + '|' + p)) e.push([p, q]); } } this.hintSet = e.length ? e : null; this.draw(performance.now()); }
   walk(start, inside) { const out = [{ i: start, d: 0, par: -1 }], seen = new Set([start]); for (const n of out) for (const [j, a, b] of this.b.adj[n.i]) if (inside.has(j) && !seen.has(j)) { seen.add(j); out.push({ i: j, d: n.d + 1, par: n.i, a, b }); } return out; }
   hinge(n) { const t = this.b.tri[n.i]; let a = n.a, b = n.b; if (!a) { let best = 0; for (let k = 0; k < 3; k++) { const p = t[k], q = t[(k + 1) % 3], l = Math.hypot(p[0] - q[0], p[1] - q[1]); if (l > best) { best = l; a = p; b = q; } } } const c = t.find(p => !(p[0] === a[0] && p[1] === a[1]) && !(p[0] === b[0] && p[1] === b[1])); return [a, b, c].map(p => this.P(p)); }
   // unfold a new colour over a region, starting where it was tapped
-  spread(start, region, colour, after) {
-    this.finish(); this.hintSet = null; const w = this.walk(start, new Set(region)), far = w[w.length - 1].d, now = performance.now(), gap = Math.min(230, 2700 / (far + 1)) / this.pace, dur = Math.max(300 / this.pace, gap * 1.9), last = [];
+  spread(start, region, colour, after, wait = 0) {
+    if (!wait) this.finish(); this.hintSet = null; const w = this.walk(start, new Set(region)), far = w[w.length - 1].d, now = performance.now(), gap = Math.min(230, 2700 / (far + 1)) / this.pace, dur = Math.max(300 / this.pace, gap * 1.9), last = [];
     if (this.calm) { region.forEach(i => this.col[i] = colour); this.repaint(); after && after(); return 0; }
-    for (const n of w) { const t = n.d * gap + Math.random() * 26; this.flaps.push({ pts: this.hinge(n), front: colour, t0: now + t, dur, tiles: [n.i], end: () => { this.col[n.i] = colour; this.tile(n.i); } }); if (last.length === 0 || t - last[last.length - 1] > 90) last.push(t); }
+    for (const n of w) { const first = wait && !n.d, t = wait + (first ? 0 : n.d * gap - (wait ? gap * .6 : 0) + Math.random() * 26); this.flaps.push({ pts: this.hinge(n), front: colour, t0: now + t, dur: first ? 0 : dur, tiles: [n.i], end: () => { this.col[n.i] = colour; this.tile(n.i); } }); if (last.length === 0 || t - last[last.length - 1] > 90) last.push(t); }
     last.forEach(t => Sound.play('flap', (t + dur * .75) / 1000)); this.after = after; this.tick();
   }
-  // the finished sheet folds itself in towards the middle
-  foldAway(after) {
-    this.finish(); if (this.calm) { after(); return; }
-    const w = this.walk(Engine.W * Engine.H + Engine.W, new Set([...Array(Engine.N).keys()])), far = w[w.length - 1].d, now = performance.now() + 120;
-    for (const n of w) { if (n.d === 0) continue; this.flaps.push({ fold: 1, pts: this.hinge(n), front: this.col[n.i], t0: now + (far - n.d) * 96 / this.pace + Math.random() * 30, dur: 250 / this.pace, tiles: [], start: () => { this.gone.add(n.i); this.tile(n.i); }, end: () => { } }); }
-    Sound.play('win', far * .096 / this.pace); this.after = after; this.tick();
+  // the finished sheet folds itself into a napkin shape
+  foldAway(design, after) { this.finish(); this.nap = new Napkin(this, design, after); if (this.calm) this.nap.skip(); }
+  // one paper leaves its stack, turns over in the air and lands on the tapped triangle. Returns how long that takes
+  fly(from, t, colour) {
+    this.finish(); if (this.calm || !from || !from.animate) return 0;
+    const k = this.dpr, u = this.u, i = t >> 1, ox = this.m + i % Engine.W * u, oy = this.m + (i / Engine.W | 0) * u, r = this.cv.getBoundingClientRect(), s = from.getBoundingClientRect(), w = u / k, dur = Math.max(260, 560 / this.pace);
+    const x1 = r.left + ox / k, y1 = r.top + oy / k, dx = s.left + s.width / 2 - x1 - w / 2, dy = s.top + s.height / 2 - y1 - w / 2, k0 = s.width / w * .8, tri = this.b.tri[t].map(p => this.P(p).map((v, j) => (v - (j ? oy : ox)) / u * 100 + '%').join(' ')).join(), ax = this.b.diag[i] ? '1,1,0' : '1,-1,0';
+    const side = c => { const v = document.createElement('canvas'); v.width = v.height = u; const g = v.getContext('2d'); g.translate(-ox, -oy); g.fillStyle = this.pat(c); g.fillRect(ox, oy, u, u); v.style.clipPath = `polygon(${tri})`; return v; };
+    const el = document.createElement('div'), sh = document.createElement('i'), mv = document.createElement('div'), A = side(colour), B = side('back'); el.className = 'fly'; el.setAttribute('aria-hidden', 'true'); el.style.cssText = `left:${x1}px;top:${y1}px;width:${w}px;height:${w}px`; sh.style.clipPath = `polygon(${tri})`; B.style.transform = `rotate3d(${ax},180deg)`; B.style.clipPath = A.style.clipPath; A.className = 'a'; mv.append(B, A); el.append(sh, mv); document.body.append(el);
+    const F = [], G = []; for (let j = 0; j <= 16; j++) { const q = j / 16, e = q < .5 ? 2 * q * q : 1 - 2 * (1 - q) ** 2, up = Math.sin(Math.PI * q), X = dx * (1 - e), Y = dy * (1 - e), z = (k0 + (1 - k0) * e) * (1 + .75 * up); F.push({ transform: `translate(${X + up * w * .5}px,${Y - up * w * 1.1}px) scale(${z}) rotate(${(1 - e) * -28}deg) rotate3d(${ax},${360 * e}deg)` }); G.push({ transform: `translate(${X + up * w * 1.1}px,${Y + up * w * .9}px) scale(${z * .92 * (.35 + .65 * Math.abs(Math.cos(2 * Math.PI * e)))})`, opacity: .15 + .3 * up }); }
+    mv.animate(F, { duration: dur, fill: 'forwards' }); sh.animate(G, { duration: dur, fill: 'forwards' }); from.lastElementChild && from.lastElementChild.animate([{ opacity: 0, transform: 'translateY(5px) scale(.92)' }, { opacity: 0, offset: .15 }, { opacity: 1, transform: 'none' }], { duration: dur * .8 });
+    this.air = el; setTimeout(() => el.remove(), dur + 40); Sound.play('flap'); return dur;
   }
 }
