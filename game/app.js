@@ -8,7 +8,7 @@ const lum = h => [1, 3, 5].reduce((a, i, k) => a + parseInt(h.slice(i, i + 2), 1
 const CLOTHS = [['canvas', 'Canvas', '#d9cdb8', 0], ['rose', 'Rose linen', '#dba9a0', 12], ['moss', 'Moss', '#93a37a', 30], ['denim', 'Denim', '#4d6791', 55], ['ink', 'Ink', '#4a4145', 85]];
 
 // ---------- progress: kept in this browser at once, and with the page's own storage when signed in
-const KEY = 'unfold-save-1', blank = { stars: {}, best: {}, days: {}, on: null, naps: {}, mine: {}, folds: 0, back: -1, pace: 1, draft: null, music: .5, fx: .8, cloth: 'canvas', at: 0 };
+const KEY = 'unfold-save-1', blank = { stars: {}, best: {}, days: {}, on: null, naps: {}, mine: {}, folds: 0, back: -1, pace: 1.6, draft: null, music: .5, fx: .8, cloth: 'canvas', at: 0 };
 let S = { ...blank }; try { S = { ...blank, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { }
 const fresh = s => { if (!s.on) { s.on = {}; for (const k in s.days) s.on[k] = 1; } return s; }; fresh(S);
 let doc = null, writing = false, dirty = false;
