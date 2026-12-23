@@ -3,7 +3,7 @@ const stockOf = c => c === '$' ? 'washi' : c === '~' ? 'back' : ['laid', 'linen'
 class Board {
   constructor(canvas, tex) {
     this.cv = canvas; this.x = canvas.getContext('2d'); this.base = document.createElement('canvas'); this.bx = this.base.getContext('2d');
-    this.pace = 1; this.back = -1; this.tex = tex; this.flaps = []; this.pats = {}; this.raf = 0; this.calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.pace = 1; this.back = -1; this.tex = tex; this.flaps = []; this.air = new Set(); this.pats = {}; this.raf = 0; this.calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.tone = Array.from({ length: Engine.N }, (_, i) => Math.sin(i * 12.9898) * .035);
   }
   size(cell) { this.dpr = Math.min(2, devicePixelRatio || 1); this.u = Math.round(cell * this.dpr); this.m = Math.round(this.u * .55); const w = Engine.W * this.u + 2 * this.m, h = Engine.H * this.u + 2 * this.m; for (const c of [this.cv, this.base]) { c.width = w; c.height = h; } this.cv.style.width = w / this.dpr + 'px'; this.cv.style.height = h / this.dpr + 'px'; this.cv.style.margin = -this.m / this.dpr + 'px'; this.pats = {}; if (this.b) this.repaint(); }
@@ -65,28 +65,35 @@ class Board {
     if (this.flaps.length || this.hintSet) this.tick(); else if (this.after) { const a = this.after; this.after = null; a(); }
   }
   tick() { if (!this.raf) this.raf = requestAnimationFrame(t => { this.raf = 0; this.draw(t); }); }
-  finish() { this.after = null; if (this.air) { this.air.remove(); this.air = null; } if (!this.flaps.length) return; const f = this.flaps; this.flaps = []; f.forEach(x => { if (!x.on && x.start) x.start(); x.end(); }); this.repaint(); }
+  finish() { this.after = null; this.air.forEach(e => e.remove()); this.air.clear(); if (!this.flaps.length) return; const f = this.flaps; this.flaps = []; f.forEach(x => { if (!x.on && x.start) x.start(); x.end(); }); this.repaint(); }
   outline(region) { const s = new Set(region), e = []; if (region) for (const i of region) { const t = this.b.tri[i], inn = this.b.adj[i].filter(a => s.has(a[0])).map(a => a[1] + '|' + a[2]); for (let k = 0; k < 3; k++) { const p = t[k], q = t[(k + 1) % 3]; if (!inn.includes(p + '|' + q) && !inn.includes(q + '|' + p)) e.push([p, q]); } } this.hintSet = e.length ? e : null; this.draw(performance.now()); }
   walk(start, inside) { const out = [{ i: start, d: 0, par: -1 }], seen = new Set([start]); for (const n of out) for (const [j, a, b] of this.b.adj[n.i]) if (inside.has(j) && !seen.has(j)) { seen.add(j); out.push({ i: j, d: n.d + 1, par: n.i, a, b }); } return out; }
   hinge(n) { const t = this.b.tri[n.i]; let a = n.a, b = n.b; if (!a) { let best = 0; for (let k = 0; k < 3; k++) { const p = t[k], q = t[(k + 1) % 3], l = Math.hypot(p[0] - q[0], p[1] - q[1]); if (l > best) { best = l; a = p; b = q; } } } const c = t.find(p => !(p[0] === a[0] && p[1] === a[1]) && !(p[0] === b[0] && p[1] === b[1])); return [a, b, c].map(p => this.P(p)); }
-  // unfold a new colour over a region, starting where it was tapped
+  // unfold a new colour over a region, starting where it was tapped. Earlier colours keep going: where one has already
+  // set off across a triangle the new one follows once it lands, and a triangle it has not reached yet goes straight to the new one
   spread(start, region, colour, after, wait = 0) {
     if (!wait) this.finish(); this.hintSet = null; const w = this.walk(start, new Set(region)), far = w[w.length - 1].d, now = performance.now(), gap = Math.min(230, 2700 / (far + 1)) / this.pace, dur = Math.max(300 / this.pace, gap * 1.9), last = [];
     if (this.calm) { region.forEach(i => this.col[i] = colour); this.repaint(); after && after(); return 0; }
-    for (const n of w) { const first = wait && !n.d, t = wait + (first ? 0 : n.d * gap - (wait ? gap * .6 : 0) + Math.random() * 26); this.flaps.push({ pts: this.hinge(n), front: colour, t0: now + t, dur: first ? 0 : dur, tiles: [n.i], end: () => { this.col[n.i] = colour; this.tile(n.i); } }); if (last.length === 0 || t - last[last.length - 1] > 90) last.push(t); }
-    last.forEach(t => Sound.play('flap', (t + dur * .75) / 1000)); this.after = after; this.tick();
+    const due = new Map(), at = new Map(), off = new Set(); for (const f of this.flaps) for (const i of f.tiles) due.has(i) ? due.get(i).push(f) : due.set(i, [f]);
+    for (const n of w) {
+      const first = wait && !n.d; let base = n.d ? at.get(n.par) + gap * (wait && n.d === 1 ? .4 : 1) : wait, busy = 0;
+      for (const f of due.get(n.i) || []) if (first ? f.t0 + f.dur > now + base : f.t0 >= now + base) off.add(f); else busy = Math.max(busy, f.t0 + f.dur - now);
+      base = Math.max(base, busy); at.set(n.i, base); const t = base + (first ? 0 : Math.random() * 26); this.flaps.push({ pts: this.hinge(n), front: colour, t0: now + t, dur: first ? 0 : dur, tiles: [n.i], end: () => { this.col[n.i] = colour; this.tile(n.i); } }); last.push(t);
+    }
+    if (off.size) this.flaps = this.flaps.filter(f => !off.has(f));
+    last.sort((a, b) => a - b).filter((t, i, a) => { if (i && t - a.heard <= 90) return false; a.heard = t; return true; }).forEach(t => Sound.play('flap', (t + dur * .75) / 1000)); this.after = after; this.tick();
   }
   // the finished sheet folds itself into a napkin shape
   foldAway(design, after) { this.finish(); this.nap = new Napkin(this, design, after); if (this.calm) this.nap.skip(); }
   // one paper leaves its stack, turns over in the air and lands on the tapped triangle. Returns how long that takes
   fly(from, t, colour) {
-    this.finish(); if (this.calm || !from || !from.animate) return 0;
+    if (this.calm || !from || !from.animate) return 0;
     const k = this.dpr, u = this.u, i = t >> 1, ox = this.m + i % Engine.W * u, oy = this.m + (i / Engine.W | 0) * u, r = this.cv.getBoundingClientRect(), s = from.getBoundingClientRect(), w = u / k, dur = Math.max(260, 560 / this.pace);
     const x1 = r.left + ox / k, y1 = r.top + oy / k, dx = s.left + s.width / 2 - x1 - w / 2, dy = s.top + s.height / 2 - y1 - w / 2, k0 = s.width / w * .8, tri = this.b.tri[t].map(p => this.P(p).map((v, j) => (v - (j ? oy : ox)) / u * 100 + '%').join(' ')).join(), ax = this.b.diag[i] ? '1,1,0' : '1,-1,0';
     const side = c => { const v = document.createElement('canvas'); v.width = v.height = u; const g = v.getContext('2d'); g.translate(-ox, -oy); g.fillStyle = this.pat(c); g.fillRect(ox, oy, u, u); v.style.clipPath = `polygon(${tri})`; return v; };
     const el = document.createElement('div'), sh = document.createElement('i'), mv = document.createElement('div'), A = side(colour), B = side('back'); el.className = 'fly'; el.setAttribute('aria-hidden', 'true'); el.style.cssText = `left:${x1}px;top:${y1}px;width:${w}px;height:${w}px`; sh.style.clipPath = `polygon(${tri})`; B.style.transform = `rotate3d(${ax},180deg)`; B.style.clipPath = A.style.clipPath; A.className = 'a'; mv.append(B, A); el.append(sh, mv); document.body.append(el);
     const F = [], G = []; for (let j = 0; j <= 16; j++) { const q = j / 16, e = q < .5 ? 2 * q * q : 1 - 2 * (1 - q) ** 2, up = Math.sin(Math.PI * q), X = dx * (1 - e), Y = dy * (1 - e), z = (k0 + (1 - k0) * e) * (1 + .75 * up); F.push({ transform: `translate(${X + up * w * .5}px,${Y - up * w * 1.1}px) scale(${z}) rotate(${(1 - e) * -28}deg) rotate3d(${ax},${360 * e}deg)` }); G.push({ transform: `translate(${X + up * w * 1.1}px,${Y + up * w * .9}px) scale(${z * .92 * (.35 + .65 * Math.abs(Math.cos(2 * Math.PI * e)))})`, opacity: .15 + .3 * up }); }
     mv.animate(F, { duration: dur, fill: 'forwards' }); sh.animate(G, { duration: dur, fill: 'forwards' }); from.lastElementChild && from.lastElementChild.animate([{ opacity: 0, transform: 'translateY(5px) scale(.92)' }, { opacity: 0, offset: .15 }, { opacity: 1, transform: 'none' }], { duration: dur * .8 });
-    this.air = el; setTimeout(() => el.remove(), dur + 40); Sound.play('flap'); return dur;
+    this.air.add(el); setTimeout(() => { el.remove(); this.air.delete(el); }, dur + 40); Sound.play('flap'); return dur;
   }
 }
