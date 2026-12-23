@@ -1,0 +1,3 @@
+// The small demonstration sheets for the lessons of levels 101 to 150
+module.exports = ['TN:h; $ r 0,6 10,1; C k 5,3 2; C k 5,10 2; ? 5,3.1 5,10.1', 'NT:h; ~ r 0,5 10,2; Y* k 5,2 2; Y k 5,10 2', 'N; C* k 5,3 3; T k 5,9 3; Y k 2,6 1; Y k 8,6 1; & 2,6.1 8,6.1', 'TC:h; $ r 0,6 3,1; $ r 7,6 3,1; Y! k 5,6 2; C k 5,2 1; T k 5,10 1', 'TN:h; C* k 5,3 2; Y! k 5,6 1; C k 5,10 1'];
+if (require.main === module) { const E = require('../engine'); module.exports.forEach(s => { const b = E.build(s), v = E.solve(b, b.col); console.log(v.moves && v.moves.map(m => m.c).join(''), 'areas', v.n, 'glow', b.veil.size); }); }

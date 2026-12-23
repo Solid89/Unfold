@@ -1,0 +1,5 @@
+// Solves levels 101 to 150, every weekend and every season puzzle, proves the fewest moves, and times the hint. node check_extra.js
+const E = require('../engine'), { WEEKENDS, SEASONS } = require('../extra'), L = require('../ladder'), avg = a => (a.reduce((x, y) => x + y, 0) / a.length).toFixed(1);
+console.log('average moves for each ten levels:', L.map(s => avg(s.levels.map(l => l[1]))).join(' ')); let bad = 0, slow = 0; const all = [...L.slice(10).flatMap(s => s.levels), ...WEEKENDS.flat(), ...Object.values(SEASONS).flat()], seen = new Set();
+for (const [src, par] of all) { const b = E.build(src), t = Date.now(), v = E.solve(b, b.col, { budget: 5e4 }); slow = Math.max(slow, Date.now() - t); let c = b.col; (v.moves || []).forEach(m => c = E.play(b, c, m.t, m.c)); if (!v.moves || v.moves.length !== par || !E.done(c)) { bad++; console.log('bad', src); } seen.add(b.col.join('') + [...b.veil].join()); }
+console.log(all.length, 'puzzles,', seen.size, 'different,', bad, 'problems, slowest hint', slow + 'ms'); process.exit(bad || seen.size < all.length ? 1 : 0);

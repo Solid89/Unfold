@@ -14,7 +14,7 @@ The playable game. Plain HTML, CSS and JavaScript with no build step. To run it 
 | `fold.js` | The rules of folding, and the short text that describes a shape |
 | `ladder.js` | The 100 levels, ten per lesson, and a demonstration of each. Made by `tools/make_ladder.js`, checked by `tools/check_ladder.js` |
 | `lessons.js` | The ten strategies in words. `tools/rules.js` tests that each one is true of its puzzles |
-| `shapes.js` | 614 folded shapes, one per level, bonus puzzle and day. Made by `tools/make_shapes.js` |
+| `shapes.js` | 700 folded shapes, one per level, bonus puzzle and day. Made by `tools/make_shapes.js` |
 | `napkin.js` | Plays a fold on the board |
 | `days.js` | Daily puzzles worked out ahead. Run `tools/make_days.js` after changing the daily rules |
 | `maker.js` | The puzzle maker |
@@ -33,3 +33,7 @@ Every level folds into its own shape (`check_shapes.js` proves none repeat), and
 The front page leads with the next of 100 levels, easy to hard. Every tenth level opens with a new strategy, shown on a small sheet that solves itself. The worlds and events are bonus collections.
 
 Seventeen bonus worlds of six puzzles each. Four have a paper of their own, written in `levels.js` like this: `C* k 5,6 2` is coral under ice, `Y!` is mustard ember, `? 5,6` hides the color of the piece at that point (glow paper), and `& 2,3 8,9` stitches two pieces together. `tools/check_rules.js` compares the solver with brute force for each kind, and `tools/check_waves.js` taps rapidly through every level.
+
+**Levels and events.** 150 levels: the first 100 teach ten strategies (`ladder.js`), the last 50 mix the special papers (`extra.js`). Every weekend has three puzzles about one paper, and each of the four seasons has seven: three pictures that return and four that are new each year, made up to the end of 2028. `tools/make_extra.js` builds these and `tools/check_extra.js` proves them.
+
+**Rewards.** The 39 origami come in two halves. Every third level gives the first half of a world's figure, and the world gives the second. Patterned papers come from dailies, every tenth level, weekends and seasons.

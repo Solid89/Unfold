@@ -12,8 +12,8 @@ const RULES = [
   (b, s) => oneSpot(b, s.length) === s.length,
   (b, s) => s.length === b.paints.length - 1 && b.paints.length >= 4,
   (b, s) => oneSpot(b, s.length) > s.length,
-  (b, s) => b.col.includes('$') && facts(b).parts >= 2,
   (b, s) => b.col.includes('~') && E.touched(b, b.col, s[0].t).some(i => b.col[i] === '~'),
+  (b, s) => b.col.includes('$') && facts(b).parts >= 2,
   (b, s) => { const n = {}; facts(b).nodes.forEach(v => n[v.c] = (n[v.c] || 0) + 1); const last = b.paints.indexOf(s[s.length - 1].c); return n[last] === Math.max(...Object.values(n)) && Object.values(n).filter(x => x === n[last]).length === 1; },
   () => true
 ];

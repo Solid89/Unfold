@@ -2,10 +2,10 @@
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), at = f => path.join(__dirname, '..', f);
 (async () => {
   const b = await chromium.launch(), p = await b.newPage(); let bad = 0; p.on('pageerror', e => { bad++; console.log(e.stack); }); await p.setContent('<canvas></canvas>');
-  for (const f of ['engine', 'levels', 'ladder', 'papers', 'board']) await p.addScriptTag({ content: fs.readFileSync(at(f + '.js'), 'utf8') });
+  for (const f of ['engine', 'levels', 'ladder', 'extra', 'papers', 'board']) await p.addScriptTag({ content: fs.readFileSync(at(f + '.js'), 'utf8') });
   const r = await p.evaluate(() => {
     window.Sound = { play() { } }; let clock = 1000; performance.now = () => clock; window.requestAnimationFrame = () => 1; const out = { games: 0, taps: 0, wrong: 0, jumps: 0, together: 0, slowest: 0, ends: 0 };
-    [...LADDER.flatMap(s => s.levels).map(l => l[0]), ...WORLDS.slice(7).flatMap(w => w.puzzles.map(p => p[1]))].forEach((src, g) => {
+    [...LADDER.flatMap(s => s.levels).map(l => l[0]), ...WORLDS.slice(7).flatMap(w => w.puzzles.map(p => p[1])), ...Object.values(SEASONS).flat().map(p => p[0]), ...WEEKENDS.slice(0, 40).map(w => w[2][0])].forEach((src, g) => {
       const bd = new Board(document.querySelector('canvas'), {}); bd.calm = false; bd.size(6); const b = Engine.build(src); let col = b.col.slice(), done = 0; const veil = new Set(b.veil); bd.set(b, col, veil); out.games++;
       const run = ms => { for (const to = clock + ms; clock < to;) { clock += 16; const was = bd.col.slice(), n = bd.flaps.length; bd.raf = 0; bd.draw(clock); const ch = bd.col.filter((c, i) => c !== was[i]).length; if (ch > 40) out.jumps++; if (new Set(bd.flaps.filter(f => f.on).map(f => f.wave)).size > 1) out.together++; } };
       const taps = 3 + g % 4; for (let k = 0; k < taps; k++) {

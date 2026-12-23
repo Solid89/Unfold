@@ -70,16 +70,22 @@ const Engine = (() => {
   function play(b, col, t, c) { const o = col.slice(); touched(b, col, t).forEach(i => o[i] = o[i][1] === '*' ? o[i][0] : c); for (let i = 0; i < N; i++) if (o[i][1] === '!') o[i] = after(b, o[i]); return o; }
   const done = col => { const f = col.find(c => c !== '$')[0]; return f !== '~' && col.every(c => c === '$' || c[0] === f); };
 
-  // exact solver for ice and ember, whose pieces do not simply melt together: tries every move, one depth at a time
+  // exact solver for ice and ember, whose pieces do not simply melt together: tries every move, one depth at a time.
+  // A piece is a colour number and a mark (1 ice, 2 ember). Gold is left out; tracing paper is the colour K, which no move can pick.
   function solveTwist(b, col, { max = 12, budget = 4e5 } = {}) {
-    const id = Array(N).fill(-1), nodes = [], K = b.paints.length; for (let i = 0; i < N; i++) if (id[i] < 0) { const q = new Set([i]); for (const x of q) for (const [j] of b.adj[x]) if (col[j] === col[i]) q.add(j); q.forEach(x => id[x] = nodes.length); nodes.push({ t: i, c: b.paints.indexOf(col[i][0]), f: col[i][1] === '*' ? 1 : col[i][1] === '!' ? 2 : 0 }); }
-    const n = nodes.length; if (n > 31) return { moves: null, exact: false, n }; const adj = Array(n).fill(0); for (let i = 0; i < N; i++) for (const [j] of b.adj[i]) if (id[i] !== id[j]) adj[id[i]] |= 1 << id[j];
-    const bound = s => { let m = 0, a = 0, k = 0; for (const v of s) { a |= 1 << (v >> 2); if ((v & 3) !== 2) m |= 1 << (v >> 2); } if (!(a & a - 1)) return 0; for (; m; m &= m - 1) k++; return Math.max(1, k - 1); };
+    const id = Array(N).fill(-1), nodes = [], K = b.paints.length;
+    for (let i = 0; i < N; i++) if (id[i] < 0 && col[i] !== '$') { const q = new Set([i]); for (const x of q) for (const [j] of b.adj[x]) if (col[j] === col[i]) q.add(j); q.forEach(x => id[x] = nodes.length); nodes.push({ t: i, c: col[i] === '~' ? K : b.paints.indexOf(col[i][0]), f: col[i][1] === '*' ? 1 : col[i][1] === '!' ? 2 : 0 }); }
+    const n = nodes.length; if (n > 31) return { moves: null, exact: false, n }; const adj = Array(n).fill(0), tie = Array(n).fill(0), bit = m => 31 - Math.clz32(m & -m);
+    for (let i = 0; i < N; i++) if (id[i] >= 0) { for (const [j] of b.adj[i]) if (id[j] >= 0 && id[i] !== id[j]) adj[id[i]] |= 1 << id[j]; if (b.link && b.link.has(i)) for (const j of b.link.get(i)) if (id[j] >= 0 && id[i] !== id[j]) tie[id[i]] |= 1 << id[j]; }
+    const bound = s => { let m = 0, a = 0, k = 0; for (const v of s) { a |= 1 << (v >> 2); if ((v & 3) !== 2 && v >> 2 !== K) m |= 1 << (v >> 2); } if (!(a & a - 1)) return 0; for (; m; m &= m - 1) k++; return Math.max(1, k - 1); };
     let count = 0, stop = false, seen; const s0 = nodes.map(v => v.c << 2 | v.f), path = [];
+    const spread = (s, from, c) => { let r = from, f = from; while (f) { let nx = 0; for (let m = f; m; m &= m - 1) { const u = bit(m); nx |= adj[u] | tie[u]; } f = 0; for (let m = nx & ~r; m; m &= m - 1) { const u = bit(m); if (s[u] >> 2 === c) f |= 1 << u; } r |= f; } return r; };
     const dfs = (s, left) => {
       const lb = bound(s); if (!lb) return true; if (lb > left) return false; if (++count > budget) { stop = true; return false; }
       const key = String.fromCharCode(...s.map(v => v + 1)); if (seen.get(key) >= left) return false; seen.set(key, left);
-      const opts = []; for (let did = 0, v = 0; v < n; v++) { if (did >> v & 1) continue; let r = 1 << v, f = r, ring = 0; while (f) { let nx = 0; for (let m = f; m; m &= m - 1) nx |= adj[31 - Math.clz32(m & -m)]; ring |= nx; f = 0; for (let m = nx & ~r; m; m &= m - 1) { const u = 31 - Math.clz32(m & -m); if (s[u] >> 2 === s[v] >> 2) f |= 1 << u; } r |= f; } did |= r; ring &= ~r; const by = Array(K).fill(0); for (let m = ring; m; m &= m - 1) by[s[31 - Math.clz32(m & -m)] >> 2]++; for (let c = 0; c < K; c++) if (c !== s[v] >> 2) opts.push([by[c], v, c, r]); }
+      const opts = []; for (let did = 0, v = 0; v < n; v++) { if (did >> v & 1 || s[v] >> 2 === K) continue; let r = spread(s, 1 << v, s[v] >> 2), ring = 0, tr = 0; did |= r; for (let m = r; m; m &= m - 1) ring |= adj[bit(m)]; ring &= ~r;
+        for (let m = ring; m; m &= m - 1) if (s[bit(m)] >> 2 === K) tr |= m & -m; if (tr) { tr = spread(s, tr, K); for (let m = tr; m; m &= m - 1) ring |= adj[bit(m)]; r |= tr; ring &= ~r; }
+        const by = Array(K).fill(0); for (let m = ring; m; m &= m - 1) { const q = s[bit(m)] >> 2; if (q < K) by[q]++; } for (let c = 0; c < K; c++) if (c !== s[v] >> 2) opts.push([by[c], v, c, r]); }
       opts.sort((p, q) => q[0] - p[0]);
       for (const [, v, c, r] of opts) { const o = s.slice(); for (let i = 0; i < n; i++) { if (r >> i & 1) o[i] = (o[i] & 3) === 1 ? o[i] & ~3 : c << 2; if ((o[i] & 3) === 2) o[i] = ((o[i] >> 2) + 1) % K << 2 | 2; } path.push([v, c]); if (dfs(o, left - 1)) return true; path.pop(); if (stop) return false; }
       return false;
