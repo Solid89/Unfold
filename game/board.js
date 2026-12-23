@@ -1,8 +1,9 @@
 /* Draws the paper board and every fold. Flaps are cut into strips so the sheet bends as it turns. */
+const stockOf = c => c === '$' ? 'washi' : c === '~' ? 'back' : ['laid', 'linen', 'washi', 'cotton'][Object.keys(COLORS).indexOf(c) % 4];
 class Board {
   constructor(canvas, tex) {
     this.cv = canvas; this.x = canvas.getContext('2d'); this.base = document.createElement('canvas'); this.bx = this.base.getContext('2d');
-    this.tex = tex; this.flaps = []; this.pats = {}; this.raf = 0; this.calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.pace = 1; this.back = -1; this.tex = tex; this.flaps = []; this.pats = {}; this.raf = 0; this.calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.tone = Array.from({ length: Engine.N }, (_, i) => Math.sin(i * 12.9898) * .035);
   }
   size(cell) { this.dpr = Math.min(2, devicePixelRatio || 1); this.u = Math.round(cell * this.dpr); this.m = Math.round(this.u * .55); const w = Engine.W * this.u + 2 * this.m, h = Engine.H * this.u + 2 * this.m; for (const c of [this.cv, this.base]) { c.width = w; c.height = h; } this.cv.style.width = w / this.dpr + 'px'; this.cv.style.height = h / this.dpr + 'px'; this.cv.style.margin = -this.m / this.dpr + 'px'; this.pats = {}; if (this.b) this.repaint(); }
@@ -10,8 +11,12 @@ class Board {
   pat(k) {
     if (this.pats[k]) return this.pats[k];
     const s = Math.max(64, Math.round(this.u * 4.6)), c = document.createElement('canvas'); c.width = c.height = s; const g = c.getContext('2d');
-    g.fillStyle = k === 'back' ? '#fdf8ee' : COLORS[k][1]; g.fillRect(0, 0, s, s); g.globalCompositeOperation = 'multiply'; g.globalAlpha = k === 'back' ? .8 : 1;
-    const t = this.tex[k === 'back' ? 'back' : ['laid', 'linen', 'washi', 'cotton'][Object.keys(COLORS).indexOf(k) % 4]]; if (t) g.drawImage(t, 0, 0, s, s);
+    g.fillStyle = k === 'back' ? '#fdf8ee' : COLORS[k][1]; g.fillRect(0, 0, s, s);
+    if (k === 'back' && this.back >= 0) drawPaper(g, s, this.back);
+    if (k === '$') for (let i = 0; i < 26; i++) { const a = i * 2.4, x = (Math.sin(a * 3.1) * .5 + .5) * s, y = (Math.cos(a * 1.7) * .5 + .5) * s, r = s * (.12 + .1 * Math.sin(a) ** 2); for (const ox of [-s, 0, s]) for (const oy of [-s, 0, s]) { const h = g.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, r), c = i % 3 ? '255,240,170' : '140,84,10'; h.addColorStop(0, `rgba(${c},.42)`); h.addColorStop(1, `rgba(${c},0)`); g.fillStyle = h; g.fillRect(x + ox - r, y + oy - r, 2 * r, 2 * r); } }
+    if (k === '~') { g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = s / 70; for (let i = -12; i < 12; i++) { g.beginPath(); g.moveTo(i * s / 12, 0); g.lineTo(i * s / 12 + s, s); g.stroke(); } }
+    g.globalCompositeOperation = 'multiply'; g.globalAlpha = k === 'back' ? .8 : k === '~' ? .55 : 1;
+    const t = this.tex[k === 'back' ? 'back' : stockOf(k)]; if (t) g.drawImage(t, 0, 0, s, s);
     return this.pats[k] = this.x.createPattern(c, 'repeat');
   }
   lift(g) { g.shadowColor = 'rgba(40,22,14,.42)'; g.shadowBlur = 9 * this.dpr; g.shadowOffsetX = 3 * this.dpr; g.shadowOffsetY = 5 * this.dpr; }
@@ -22,7 +27,7 @@ class Board {
     const g = this.bx, pts = this.b.tri[i].map(p => this.P(p)); this.path(g, pts);
     if (this.gone.has(i)) { g.save(); g.globalCompositeOperation = 'destination-out'; g.fillStyle = g.strokeStyle = '#000'; g.lineWidth = 2.6; g.fill(); g.stroke(); g.restore(); return; }
     const p = this.pat(this.col[i]); g.fillStyle = g.strokeStyle = p; g.lineWidth = 1; g.fill(); g.stroke();
-    const t = this.tone[i]; g.fillStyle = t > 0 ? `rgba(255,255,255,${t})` : `rgba(30,15,10,${-t})`; g.fill();
+    const t = this.tone[i] * (this.col[i] === '$' ? 3.2 : 1); g.fillStyle = t > 0 ? `rgba(255,255,255,${t})` : `rgba(30,15,10,${-t})`; g.fill();
   }
   edges(only) {
     const g = this.bx, k = this.dpr, seen = only && new Set(only); g.lineCap = 'round';
@@ -65,16 +70,16 @@ class Board {
   hinge(n) { const t = this.b.tri[n.i]; let a = n.a, b = n.b; if (!a) { let best = 0; for (let k = 0; k < 3; k++) { const p = t[k], q = t[(k + 1) % 3], l = Math.hypot(p[0] - q[0], p[1] - q[1]); if (l > best) { best = l; a = p; b = q; } } } const c = t.find(p => !(p[0] === a[0] && p[1] === a[1]) && !(p[0] === b[0] && p[1] === b[1])); return [a, b, c].map(p => this.P(p)); }
   // unfold a new colour over a region, starting where it was tapped
   spread(start, region, colour, after) {
-    this.finish(); this.hintSet = null; const w = this.walk(start, new Set(region)), far = w[w.length - 1].d, now = performance.now(), gap = Math.min(125, 1250 / (far + 1)), dur = Math.max(150, gap * 1.75), last = [];
+    this.finish(); this.hintSet = null; const w = this.walk(start, new Set(region)), far = w[w.length - 1].d, now = performance.now(), gap = Math.min(230, 2700 / (far + 1)) / this.pace, dur = Math.max(300 / this.pace, gap * 1.9), last = [];
     if (this.calm) { region.forEach(i => this.col[i] = colour); this.repaint(); after && after(); return 0; }
-    for (const n of w) { const t = n.d * gap + Math.random() * 26; this.flaps.push({ pts: this.hinge(n), front: colour, t0: now + t, dur, tiles: [n.i], end: () => { this.col[n.i] = colour; this.tile(n.i); } }); if (last.length === 0 || t - last[last.length - 1] > 55) last.push(t); }
-    last.forEach(t => Sound.play('flap', t / 1000 + .1)); this.after = after; this.tick();
+    for (const n of w) { const t = n.d * gap + Math.random() * 26; this.flaps.push({ pts: this.hinge(n), front: colour, t0: now + t, dur, tiles: [n.i], end: () => { this.col[n.i] = colour; this.tile(n.i); } }); if (last.length === 0 || t - last[last.length - 1] > 90) last.push(t); }
+    last.forEach(t => Sound.play('flap', (t + dur * .75) / 1000)); this.after = after; this.tick();
   }
   // the finished sheet folds itself in towards the middle
   foldAway(after) {
     this.finish(); if (this.calm) { after(); return; }
     const w = this.walk(Engine.W * Engine.H + Engine.W, new Set([...Array(Engine.N).keys()])), far = w[w.length - 1].d, now = performance.now() + 120;
-    for (const n of w) { if (n.d === 0) continue; this.flaps.push({ fold: 1, pts: this.hinge(n), front: this.col[n.i], t0: now + (far - n.d) * 58 + Math.random() * 20, dur: 150, tiles: [], start: () => { this.gone.add(n.i); this.tile(n.i); }, end: () => { } }); }
-    Sound.play('win'); this.after = after; this.tick();
+    for (const n of w) { if (n.d === 0) continue; this.flaps.push({ fold: 1, pts: this.hinge(n), front: this.col[n.i], t0: now + (far - n.d) * 96 / this.pace + Math.random() * 30, dur: 250 / this.pace, tiles: [], start: () => { this.gone.add(n.i); this.tile(n.i); }, end: () => { } }); }
+    Sound.play('win', far * .096 / this.pace); this.after = after; this.tick();
   }
 }

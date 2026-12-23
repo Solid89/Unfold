@@ -1,6 +1,6 @@
 {
 const $ = (s, r = document) => r.querySelector(s), app = $('#app'), modal = $('#modal');
-const ICON = { back: 'M15 5l-7 7 7 7', gear: 'M4 7h9M19 7h1M4 17h1M11 17h9M16 4v6M8 14v6', box: 'M4 9l8-5 8 5v8l-8 4-8-4zM4 9l8 4 8-4M12 13v8' };
+const ICON = { back: 'M15 5l-7 7 7 7', gear: 'M4 7h9M19 7h1M4 17h1M11 17h9M16 4v6M8 14v6', box: 'M4 9l8-5 8 5v8l-8 4-8-4zM4 9l8 4 8-4M12 13v8', cal: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4', pen: 'M5 19l1-4L16 5l3 3L9 18z', leaf: 'M5 19c0-9 5-14 14-14 0 9-5 14-14 14zM5 19l7-7' };
 const ico = k => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]}"/></svg>`;
 const starSvg = on => `<svg viewBox="0 0 100 100" aria-hidden="true">` + (on ? FIGS.star[2].map(([d, p]) => `<polygon points="${p}" fill="${shadeHex('#f7b928', d)}"/>`).join('') : '<path d="M50 6 61 38 95 39 68 60 78 92 50 72 22 92 32 60 5 39 39 38Z" fill="#0002" stroke="#0004" stroke-width="3"/>') + '</svg>';
 const starRow = (n, cls = '') => `<span class="stars ${cls}" role="img" aria-label="${n} of 3 stars">${[0, 1, 2].map(i => starSvg(i < n)).join('')}</span>`;
@@ -8,18 +8,19 @@ const lum = h => [1, 3, 5].reduce((a, i, k) => a + parseInt(h.slice(i, i + 2), 1
 const CLOTHS = [['canvas', 'Canvas', '#d9cdb8', 0], ['rose', 'Rose linen', '#dba9a0', 12], ['moss', 'Moss', '#93a37a', 30], ['denim', 'Denim', '#4d6791', 55], ['ink', 'Ink', '#4a4145', 85]];
 
 // ---------- progress: kept in this browser at once, and with the page's own storage when signed in
-const KEY = 'unfold-save-1', blank = { stars: {}, best: {}, days: {}, music: .5, fx: .8, cloth: 'canvas', at: 0 };
+const KEY = 'unfold-save-1', blank = { stars: {}, best: {}, days: {}, on: null, mine: {}, folds: 0, back: -1, pace: 1, draft: null, music: .5, fx: .8, cloth: 'canvas', at: 0 };
 let S = { ...blank }; try { S = { ...blank, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { }
+const fresh = s => { if (!s.on) { s.on = {}; for (const k in s.days) s.on[k] = 1; } return s; }; fresh(S);
 let doc = null, writing = false, dirty = false;
 const top2 = (a = {}, b = {}, f = Math.max) => { const o = { ...a }; for (const k in b) o[k] = k in o ? f(o[k], b[k]) : b[k]; return o; };
-const merge = (a, b) => { const n = (b.at || 0) > (a.at || 0) ? b : a; return { ...blank, ...n, stars: top2(a.stars, b.stars), days: top2(a.days, b.days), best: top2(a.best, b.best, Math.min) }; };
+const merge = (a, b) => { const n = (b.at || 0) > (a.at || 0) ? b : a; return { ...blank, ...n, stars: top2(a.stars, b.stars), days: top2(a.days, b.days), best: top2(a.best, b.best, Math.min), on: top2(a.on || {}, b.on || {}), folds: Math.max(a.folds || 0, b.folds || 0), mine: top2(a.mine, b.mine, (x, y) => (y.at || 0) > (x.at || 0) ? y : x) }; };
 function save() { S.at = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { } push(); }
 async function push() { if (!doc) return; if (writing) { dirty = true; return; } writing = true; try { await doc.set(JSON.parse(JSON.stringify(S))); } catch { } writing = false; if (dirty) { dirty = false; push(); } }
 async function connect() {
   try {
     const c = window.claude; if (!c || !c.use) return; const [db, user] = await Promise.all([c.use('db'), c.use('user')]); if (!db || !user) return;
     const id = await user.id(); if (!id) return; const d = db.doc(`data/users/${id}/save`), snap = await d.get();
-    if (snap.exists) { S = merge(S, snap.data()); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { } Sound.set({ music: S.music, fx: S.fx }); if (!P) route(); }
+    if (snap.exists) { S = merge(S, fresh({ ...snap.data() })); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { } Sound.set({ music: S.music, fx: S.fx }); if (!P && !making()) route(); }
     else if (snap.metadata && snap.metadata.fromCache) return;
     doc = d; push();
   } catch { }
@@ -27,9 +28,9 @@ async function connect() {
 
 // ---------- what has been earned
 const sum = o => Object.values(o).reduce((a, b) => a + b, 0), total = () => sum(S.stars) + sum(S.days), worldStars = w => w.puzzles.reduce((a, _, i) => a + (S.stars[`${w.id}-${i}`] || 0), 0);
-const prizes = () => [...WORLDS.flatMap(w => [9, 18].map((n, i) => ({ id: w.fig[i], have: worldStars(w) >= n, how: `${n} stars in ${w.name}`, now: `${Math.min(n, worldStars(w))} of ${n}`, group: w.id }))),
-  ...EVENTS.map(e => { const d = e.puzzles.filter((_, i) => S.stars[`${e.id}-${i}`]).length; return { id: e.fig, have: d === 3, how: `All three ${e.name} puzzles`, now: `${d} of 3`, group: e.id }; }),
-  (() => { const d = Object.keys(S.days).length; return { id: 'crane', have: d >= 7, how: 'Seven daily puzzles', now: `${Math.min(7, d)} of 7`, group: 'daily' }; })()];
+const prizes = () => [...WORLDS.flatMap(w => [9, 18].map((n, i) => ({ id: w.fig[i], have: worldStars(w) >= n, f: worldStars(w) / n, more: `${n - worldStars(w)} more stars in ${w.name}`, go: total() >= w.need ? 'world-' + w.id : '', how: `${n} stars in ${w.name}`, now: `${Math.min(n, worldStars(w))} of ${n}`, group: w.id }))),
+  ...EVENTS.map(e => { const d = e.puzzles.filter((_, i) => S.stars[`${e.id}-${i}`]).length; return { id: e.fig, have: d === 3, f: span(e).live ? d / 3 + .01 : 0, more: `${3 - d} more ${e.name} ${d === 2 ? 'puzzle' : 'puzzles'}`, go: 'events', how: `All three ${e.name} puzzles`, now: `${d} of 3`, group: e.id }; }),
+  (() => { const d = Object.keys(S.days).length; return { id: 'crane', have: d >= 7, f: d / 7, more: `${7 - d} more daily ${d === 6 ? 'puzzle' : 'puzzles'}`, go: 'calendar', how: 'Seven daily puzzles', now: `${Math.min(7, d)} of 7`, group: 'daily' }; })()];
 
 // ---------- dates (all local time)
 const day = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -37,19 +38,27 @@ const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct
 function span(e, now = new Date()) { for (const y of [now.getFullYear() - 1, now.getFullYear(), now.getFullYear() + 1]) { const a = new Date(y, e.from[0] - 1, e.from[1]), b = new Date(y + (e.to[0] < e.from[0] ? 1 : 0), e.to[0] - 1, e.to[1] + 1); if (now < b) return { a, b, live: now >= a }; } }
 const liveEvent = () => EVENTS.find(e => span(e).live);
 const left = to => { const m = Math.max(0, (to - Date.now()) / 6e4 | 0); return m >= 2880 ? `${m / 1440 | 0} days left` : m >= 60 ? `${m / 60 | 0} h ${m % 60} min left` : `${m} min left`; };
-let dailyMemo; const daily = () => { const k = day(); if (!dailyMemo || dailyMemo.k !== k) { const [y, m, d] = k.split('-').map(Number); dailyMemo = { k, ...Engine.daily(Date.UTC(y, m - 1, d) / 864e5, DAILY_PALETTES) }; } return dailyMemo; };
+const memo = {}, daily = (k = day()) => { if (!memo[k]) { const [y, m, d] = k.split('-').map(Number), w = WEEK[new Date(y, m - 1, d).getDay()]; memo[k] = { k, w, ...Engine.daily(Date.UTC(y, m - 1, d) / 864e5, DAILY_PALETTES, w) }; } return memo[k]; };
+const addDays = (n, from = new Date()) => { const d = new Date(from.getFullYear(), from.getMonth(), from.getDate() + n); return d; };
+// days in a row, counting only puzzles played on their own day. One missed day in any seven is forgiven.
+function streak() { let n = 0, since = 6, i = S.on[day()] ? 0 : -1; for (; ; i--) { if (S.on[day(addDays(i))]) { n++; since++; } else if (since >= 6 && S.on[day(addDays(i - 1))]) since = 0; else return n; } }
+const papers = () => Math.min(PAPERS.length, Object.keys(S.days).length), FIRST = '2026-12-01', making = () => /^make-/.test(location.hash.slice(1)), mine = () => Object.entries(S.mine).filter(([, m]) => !m.gone).sort((a, b) => b[1].at - a[1].at);
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
 function level(id) {
-  if (id === 'daily') { const d = daily(); return { id, key: d.k, name: 'Daily puzzle', src: d.src, par: d.par, home: '' }; }
+  if (id.startsWith('daily')) { const k = id.slice(6) || day(); if (!/^\d{4}-\d\d-\d\d$/.test(k) || k < FIRST || k > day()) return null; const d = daily(k); return { id, daily: 1, key: k, name: d.w.name, src: d.src, par: d.par, home: id === 'daily' ? '' : 'calendar', scene: Object.keys(Sound._test.SCENES)[1 + new Date(k + 'T12:00').getDay()] }; }
+  if (id === 'relax') { const w = WEEK[1 + Math.random() * 6 | 0], d = Engine.daily(Math.random() * 1e6 | 0, DAILY_PALETTES, { ...w, min: 4, most: 6 }); return { id, relax: 1, name: 'Relax', src: d.src, par: 0, home: '', scene: 'relax' }; }
+  if (id.startsWith('mine-')) { const m = S.mine[id.slice(5)]; return m && !m.gone ? { id, own: id.slice(5), name: m.name, src: m.src, par: m.par, home: 'make', scene: 'kitchen' } : null; }
   const [g, n] = id.split('-'), w = WORLDS.find(x => x.id === g), e = EVENTS.find(x => x.id === g), p = (w || e)?.puzzles[n]; if (!p) return null;
   if (w && total() < w.need && !S.stars[id]) return null; if (e && !span(e).live) return null;
-  return { id, name: p[0], src: p[1], par: PARS[id], home: w ? 'world-' + g : 'events', next: (w || e).puzzles[+n + 1] ? `${g}-${+n + 1}` : null };
+  return { id, name: p[0], src: p[1], par: PARS[id], home: w ? 'world-' + g : 'events', scene: g, next: (w || e).puzzles[+n + 1] ? `${g}-${+n + 1}` : null };
 }
 const minis = {}; function mini(cv, src) {
   const b = minis[src] || (minis[src] = Engine.build(src)), u = 26, g = cv.getContext('2d'); cv.width = Engine.W * u; cv.height = Engine.H * u;
-  b.tri.forEach((t, i) => { g.beginPath(); t.forEach(([x, y]) => g.lineTo(x * u, y * u)); g.closePath(); g.fillStyle = g.strokeStyle = shadeHex(COLORS[b.col[i]][1], Math.sin(i * 12.99) * 3); g.fill(); g.stroke(); });
+  b.tri.forEach((t, i) => { g.beginPath(); t.forEach(([x, y]) => g.lineTo(x * u, y * u)); g.closePath(); g.fillStyle = g.strokeStyle = shadeHex(COLORS[b.col[i]][1], Math.sin(i * 12.99) * (b.col[i] === '$' ? 9 : 3)); g.fill(); g.stroke(); });
   const draw = () => { g.globalCompositeOperation = 'multiply'; g.drawImage(tex.cotton, 0, 0, 260, 260); g.drawImage(tex.cotton, 0, 260, 260, 260); }; if (tex.cotton) draw();
 }
+const swatch = i => `<canvas class="swatch" data-paper="${i}"></canvas>`, swatches = root => root.querySelectorAll('canvas[data-paper]').forEach(c => { c.width = c.height = 180; const g = c.getContext('2d'); drawPaper(g, 180, +c.dataset.paper); if (tex.back) { g.globalCompositeOperation = 'multiply'; g.drawImage(tex.back, 0, 0, 180, 180); } });
 const minisIn = root => root.querySelectorAll('canvas[data-src]').forEach(c => mini(c, c.dataset.src));
 
 // ---------- pages
@@ -59,52 +68,73 @@ const cut = n => { const pts = []; const k = 9 + n % 3; for (let i = 0; i <= k; 
 const flake = (x, y, s) => `<svg class="flake" style="left:${x}%;top:${y}px;width:${s}px" viewBox="0 0 100 100" aria-hidden="true">${[0, 60, 120, 180, 240, 300].map(a => `<path transform="rotate(${a} 50 50)" d="M50 50 44 38 47 38 47 28 38 20 47 22 50 4 53 22 62 20 53 28 53 38 56 38Z"/>`).join('')}</svg>`;
 
 function home() {
-  const ev = liveEvent(), nextEv = [...EVENTS].sort((a, b) => span(a).a - span(b).a).find(e => !span(e).live), c = ev ? ev.color : '#8ccbe0', d = daily(), ds = S.days[d.k];
+  const ev = liveEvent(), nextEv = [...EVENTS].sort((a, b) => span(a).a - span(b).a).find(e => !span(e).live), c = ev ? ev.color : '#8ccbe0', d = daily(), ds = S.days[d.k], run = streak();
   const evDone = ev && ev.puzzles.filter((_, i) => S.stars[`${ev.id}-${i}`]).length, tomorrow = new Date(); tomorrow.setHours(24, 0, 0, 0);
   app.innerHTML = `<div class="sky" ${theme(c)}>${ev && ev.id === 'lights' ? [[60, 66, 58], [85, 84, 36], [47, 48, 26], [3, 430, 40], [90, 425, 46], [40, 440, 26]].map(f => flake(...f)).join('') : ''}<div class="w">
-    <div class="top"><span class="total">${starSvg(true)}${total()}</span><div><button class="ico" data-go="collection" aria-label="Collection">${ico('box')}</button><button class="ico" data-settings aria-label="Sound settings">${ico('gear')}</button></div></div>
-    <h1>Unfold</h1><p class="lead">Fold the whole sheet into one color, in as few moves as you can.</p>
+    <div class="top"><span class="total">${starSvg(true)}${total()}</span><div><button class="ico" data-go="collection" aria-label="Collection">${ico('box')}</button><button class="ico" data-settings aria-label="Settings">${ico('gear')}</button></div></div>
+    <h1>Unfold</h1><p class="lead">Fold the whole sheet into one color, in as few moves as you can.</p>${mobile()}
     <div class="today">
-      <button class="card paper" data-go="play-daily"><canvas data-src="${d.src}"></canvas><span><h3>Daily puzzle</h3><p>${ds ? `Best is ${d.par} moves. New one in ${left(tomorrow).replace(' left', '')}.` : `Can you do it in ${d.par} moves?`}</p>${ds ? starRow(ds) : `<b>${left(tomorrow)}</b>`}</span></button>
+      <button class="card paper" data-go="play-daily"><canvas data-src="${d.src}"></canvas><span><h3>${d.w.name}</h3><p>${ds ? `Done. Tomorrow is ${WEEK[addDays(1).getDay()].name}.` : `Today’s puzzle takes ${d.par} moves. It wins you a new patterned paper.`}</p>${ds ? starRow(ds) : `<b>${left(tomorrow)}</b>`}${run > 1 ? `<b>${run} days in a row</b>` : ''}</span></button>
       <button class="card paper" data-go="events">${ev ? figure(ev.fig, evDone < 3) : figure(nextEv.fig, true)}<span><h3>${ev ? ev.name : nextEv.name}</h3><p>${ev ? `${evDone} of 3 puzzles folded` : `Opens ${short(nextEv.from)}`}</p>${ev ? `<b>${left(span(ev).b)}</b>` : ''}</span></button>
-    </div></div></div>
-    ${WORLDS.map((w, i) => { const st = worldStars(w), open = total() >= w.need || st, on = inkOn(w.color), tx = ['laid', 'washi', 'linen', 'cotton', 'washi'][i];
+    </div>${nextUp()}<nav class="tabs" aria-label="More">${[['play-relax', 'leaf', 'Relax'], ['make', 'pen', 'Make a puzzle'], ['calendar', 'cal', 'Calendar'], ['collection', 'box', 'Collection']].map(([h, i, n]) => `<button class="paper" data-go="${h}">${ico(i)}${n}</button>`).join('')}</nav></div></div>
+    ${WORLDS.map((w, i) => { const st = worldStars(w), open = total() >= w.need || st, on = inkOn(w.color), tx = ['laid', 'washi', 'linen', 'cotton', 'washi', 'laid', 'cotton'][i];
       return `<section class="land"><button data-go="${open ? 'world-' + w.id : ''}" ${open ? '' : `data-locked="${w.need}"`} style="--c:${w.color};--on:${on};--tx:url(tex/${tx}.jpg);--cut:${cut(i)}"><span class="w"><span><h2>${w.name}</h2><p>${open ? `${st} of 18 stars` : `Opens at ${w.need} stars`}</p><span class="bar" style="display:block"><i style="width:${open ? st / 18 * 100 : total() / w.need * 100}%"></i></span></span><span class="pic">${figure(w.fig[0], !open)}</span></span></button></section>`; }).join('')}`;
   minisIn(app);
 }
+// figures you have folded hang from the top of the home page
+function mobile() { const have = prizes().filter(p => p.have).slice(-5); return have.length ? `<div class="mobile" aria-label="Your origami">${have.map((p, i) => `<span style="--h:${[34, 70, 20, 56, 40][i]}px;--d:${-i * 1.3}s">${figure(p.id)}</span>`).join('')}</div>` : ''; }
+function nextUp() {
+  const t = total(), c = prizes().filter(p => !p.have && p.f > 0).map(p => ({ f: p.f, go: p.go, pic: figure(p.id, true), a: FIGS[p.id][0], b: p.more })), w = WORLDS.find(x => x.need > t && !worldStars(x)), k = CLOTHS.find(x => x[3] > t);
+  if (w) c.push({ f: t / w.need, go: '', pic: figure(w.fig[0], true), a: `${w.name} opens`, b: `${w.need - t} more ${w.need - t === 1 ? 'star' : 'stars'}` }); if (k) c.push({ f: t / k[3], go: 'collection', pic: `<i class="chip" style="--k:${k[2]}"></i>`, a: `${k[1]} cloth`, b: `${k[3] - t} more stars` });
+  const top = c.filter(x => x.f > 0).sort((a, b) => b.f - a.f).slice(0, 2); return top.length ? `<h3 class="almost">Nearly there</h3><div class="today near">${top.map(x => `<button class="card paper" data-go="${x.go || 'world-' + ([...WORLDS].reverse().find(y => t >= y.need) || WORLDS[0]).id}"><span>${x.pic}</span><span><h3>${x.a}</h3><p>${x.b}</p><span class="bar"><i style="width:${Math.min(100, x.f * 100)}%"></i></span></span></button>`).join('')}</div>` : '';
+}
+let shown; function calendar(ym) {
+  const now = day(); shown = ym || shown || now.slice(0, 7); const [y, m] = shown.split('-').map(Number), n = new Date(y, m, 0).getDate(), first = new Date(y, m - 1, 1).getDay(), key = i => `${shown}-${String(i).padStart(2, '0')}`; let got = 0, cells = '';
+  for (let i = 1; i <= n; i++) { const k = key(i), st = S.days[k], ok = k >= FIRST && k <= now; if (st) got++; cells += `<button ${ok ? `data-go="play-daily-${k}"` : 'disabled'} class="${st ? 'got' : ''} ${k === now ? 'now' : ''}" aria-label="${i} ${MON[m - 1]}${st ? `, ${st} stars` : ok ? ', not played' : ''}"><b>${i}</b>${st ? `<span>${'★'.repeat(st)}</span>` : ''}</button>`; }
+  const step = d => { const q = new Date(y, m - 1 + d, 1); return `${q.getFullYear()}-${String(q.getMonth() + 1).padStart(2, '0')}`; }, run = streak();
+  app.innerHTML = head('#5b8f9d', 'Calendar', 'Missed a day? Tap it to play that puzzle. It still earns stars and a patterned paper.') + `<div class="w cal on-cloth"><div class="mon"><button class="ico" data-month="${step(-1)}" aria-label="Earlier month" ${shown <= FIRST.slice(0, 7) ? 'disabled' : ''}>${ico('back')}</button><h2>${new Date(y, m - 1, 1).toLocaleString('en', { month: 'long' })} ${y}</h2><button class="ico flip" data-month="${step(1)}" aria-label="Later month" ${shown >= now.slice(0, 7) ? 'disabled' : ''}>${ico('back')}</button></div>
+    <div class="days paper">${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(x => `<small>${x}</small>`).join('')}${'<i></i>'.repeat(first)}${cells}</div><p class="tally"><b>${got} of ${n} folded.</b> ${got === n ? 'The whole month is done!' : ''} ${run ? `${run} ${run === 1 ? 'day' : 'days'} in a row.` : ''} One missed day a week won’t break a run.</p>
+    <h2>The week</h2><div class="week">${WEEK.map((w, i) => `<div class="paper ${i === new Date().getDay() ? 'now' : ''}"><h3>${w.name}</h3><p>${w.extra.includes('$') && w.extra.includes('~') ? 'Gold leaf and tracing paper' : w.extra.includes('$') ? 'Gold leaf' : w.extra ? 'Tracing paper' : ['', 'An easy start', '', 'Plain paper, more areas'][i]}${i === 0 ? ', and the longest of the week' : ''}</p></div>`).join('')}</div></div>`;
+}
+function make() {
+  const list = mine(); app.innerHTML = head('#f0812f', 'Make a puzzle', 'Draw a picture with colored paper. The game works out the fewest moves for you.') + `<div class="w"><div class="go2"><button class="btn" data-go="make-new">New puzzle</button>${S.draft ? '<button class="btn alt" data-go="make-draft">Continue your drawing</button>' : ''}</div><div class="grid">${list.map(([id, m]) => `<div class="pz paper own"><button data-go="play-mine-${esc(id)}" aria-label="Play ${esc(m.name)}"><canvas data-src="${esc(m.src)}"></canvas><h3>${esc(m.name)}</h3><small>${m.best ? `Your best ${m.best}, fewest ${m.par}` : `Fewest moves ${m.par}`}</small></button><div><button data-go="make-${esc(id)}">Edit</button><button data-code="${esc(id)}">Copy code</button><button data-del="${esc(id)}">Delete</button></div></div>`).join('')}</div><div class="paper ev"><h3>Add a puzzle from a code</h3><p>Someone can copy a code from their puzzle and send it to you.</p><div class="add"><input id="code" aria-label="Puzzle code" autocomplete="off" placeholder="Paste a code"><button class="btn" data-add>Add</button></div><p id="codemsg" role="status"></p></div></div>`; minisIn(app);
+}
+function openMaker(id) { const d = id === 'draft' ? S.draft : id === 'new' ? null : S.mine[id]; if (id !== 'new' && (!d || d.gone)) return go('make'); Maker.open(app, { ico, tex, draft: x => { S.draft = x; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { } }, save: x => { const k = x.id || 'p' + Date.now().toString(36), old = S.mine[k]; S.mine[k] = { name: x.name, src: x.src, par: x.par, at: Date.now(), ...(old && old.src === x.src && old.best ? { best: old.best } : {}) }; S.draft = null; save(); Sound.play('gift', 0); go('make'); } }, d && d.src, id === 'new' ? null : id === 'draft' ? d.id : id, d && d.name); }
+function addCode(t) { const m = /^\s*UNFOLD1\|([^|]{0,60})\|(raw:[0-9a-f]{30}:[^\s]{240})\s*$/.exec(t); let msg = 'That code isn’t complete. Copy the whole thing and try again.'; if (m && [...m[2].slice(35)].every(c => COLORS[c])) { const b = Engine.build(m[2]), s = b.paints.length > 6 ? {} : Engine.solve(b, b.col, { budget: 6e4 }); if (s.moves && s.moves.length > 1) { S.mine['p' + Date.now().toString(36)] = { name: m[1].slice(0, 24) || 'Puzzle', src: m[2], par: s.moves.length, at: Date.now() }; save(); make(); msg = 'Added.'; } else msg = 'That puzzle can’t be solved here.'; } $('#codemsg').textContent = msg; }
 const card = (w, p, i) => { const id = `${w.id}-${i}`, st = S.stars[id] || 0; return `<button class="pz paper" data-go="play-${id}"><canvas data-src="${p[1]}"></canvas><h3>${p[0]}</h3><small>${S.best[id] ? `Your best ${S.best[id]}, fewest ${PARS[id]}` : `3 stars in ${PARS[id]} moves`}</small>${starRow(st)}</button>`; };
 const prizeCard = p => `<div class="prize paper">${figure(p.id, !p.have)}<div><h3>${FIGS[p.id][0]}</h3><p>${p.have ? 'In your collection' : `${p.how}<br>${p.now} so far`}</p></div></div>`;
-function world(id) { const w = WORLDS.find(x => x.id === id); if (!w || (total() < w.need && !worldStars(w))) return go(''); app.innerHTML = head(w.color, w.name, `${worldStars(w)} of 18 stars`) + `<div class="w"><div class="grid">${w.puzzles.map((p, i) => card(w, p, i)).join('')}</div><div class="prizes">${prizes().filter(p => p.group === id).map(prizeCard).join('')}</div></div>`; minisIn(app); }
+function world(id) { const w = WORLDS.find(x => x.id === id); if (!w || (total() < w.need && !worldStars(w))) return go(''); app.innerHTML = head(w.color, w.name, `${worldStars(w)} of 18 stars${w.note ? '. ' + w.note : ''}`) + `<div class="w"><div class="grid">${w.puzzles.map((p, i) => card(w, p, i)).join('')}</div><div class="prizes">${prizes().filter(p => p.group === id).map(prizeCard).join('')}</div></div>`; minisIn(app); }
 function events() {
   const list = [...EVENTS].sort((a, b) => span(b).live - span(a).live || span(a).a - span(b).a);
   app.innerHTML = head(liveEvent()?.color || '#8ccbe0', 'Events', 'Each one is open for a short time every year. Its figure can only be folded while it is open.') + `<div class="w" style="padding-top:26px">${list.map(e => { const s = span(e), pz = prizes().find(p => p.group === e.id); return s.live ? `<h2 class="on-cloth">${e.name}</h2><p class="on-cloth">${e.blurb} <b>${left(s.b)}.</b></p><div class="grid">${e.puzzles.map((p, i) => card(e, p, i)).join('')}</div><div class="prizes">${prizeCard(pz)}</div>` : `<div class="ev paper prize">${figure(e.fig, !pz.have)}<div><h3>${e.name}</h3><p>${short(e.from)} to ${short(e.to)}. ${pz.have ? 'You have this one.' : `Opens in ${Math.ceil((s.a - Date.now()) / 864e5)} days.`}</p></div></div>`; }).join('')}</div>`; minisIn(app);
 }
 function collection() {
   const ps = prizes(), n = ps.filter(p => p.have).length, t = total();
-  app.innerHTML = head('#f2b233', 'Collection', `${n} of ${ps.length} figures folded`) + `<div class="w on-cloth"><div class="shelf">${ps.map(p => `<div>${figure(p.id, !p.have)}<h3>${FIGS[p.id][0]}</h3><small>${p.have ? 'Folded' : `${p.how} (${p.now})`}</small></div>`).join('')}</div><h2>Table cloths</h2><div class="sw">${CLOTHS.map(([id, nm, k, need]) => `<button data-cloth="${id}" aria-pressed="${S.cloth === id}" ${t < need ? 'disabled' : ''} style="--k:${k};${t < need ? 'opacity:.55;cursor:default' : ''}"><i></i>${nm}${t < need ? `<br>${need} stars` : ''}</button>`).join('')}</div></div>`;
+  app.innerHTML = head('#f2b233', 'Collection', `${n} of ${ps.length} figures folded`) + `<div class="w on-cloth"><div class="shelf">${ps.map(p => `<div>${figure(p.id, !p.have)}<h3>${FIGS[p.id][0]}</h3><small>${p.have ? 'Folded' : `${p.how} (${p.now})`}</small></div>`).join('')}</div><h2>Patterned papers</h2><p>You get one for every daily puzzle. Choose one to see it on the back of your sheets as they fold.</p><div class="sw pp"><button data-back="-1" aria-pressed="${S.back < 0}"><i style="--k:#fdf8ee"></i>Plain</button>${PAPERS.slice(0, papers()).map((p, i) => `<button data-back="${i}" aria-pressed="${S.back === i}">${swatch(i)}${p.name}</button>`).join('')}${papers() < 28 ? `<span class="more">${28 - papers()} still to find</span>` : ''}</div><h2>Table cloths</h2><div class="sw">${CLOTHS.map(([id, nm, k, need]) => `<button data-cloth="${id}" aria-pressed="${S.cloth === id}" ${t < need ? 'disabled' : ''} style="--k:${k};${t < need ? 'opacity:.55;cursor:default' : ''}"><i></i>${nm}${t < need ? `<br>${need} stars` : ''}</button>`).join('')}</div></div>`; swatches(app);
 }
 function dress() { const c = CLOTHS.find(x => x[0] === S.cloth) || CLOTHS[0]; document.documentElement.style.setProperty('--cloth', c[2]); document.documentElement.style.setProperty('--cink', inkOn(c[2])); }
 
 // ---------- playing
 let P = null, board = null; const tex = {};
 function startPlay(id, from) {
-  const L = level(id); if (!L) return go(EVENTS.some(e => id.startsWith(e.id)) ? 'events' : '');
+  const L = level(id); if (!L) return go(id.startsWith('mine-') ? 'make' : id.startsWith('daily') ? 'calendar' : EVENTS.some(e => id.startsWith(e.id)) ? 'events' : '');
   const b = Engine.build(L.src), first = id === 'shapes-0' && !S.stars[id];
-  P = { L, b, col: b.col.slice(), past: [], hinted: false, pick: b.colors[0], over: false }; if (from && from.id === id && from.key === L.key) { P.past = from.past; P.col = from.col; P.hinted = from.hinted; P.pick = from.pick; }
-  app.innerHTML = `<div class="play"><header><button class="ico" data-go="${L.home}" aria-label="Back">${ico('back')}</button><div><h3>${L.name}</h3><span id="st"></span><small id="mv"></small></div><button class="ico" data-settings aria-label="Sound settings">${ico('gear')}</button></header><div class="stage"><canvas id="cv" tabindex="0" role="application" aria-label="Paper board. Arrow keys move, Enter unfolds the chosen paper, number keys choose a paper."></canvas></div><p class="coach" id="co"></p><div class="stacks" role="group" aria-label="Papers">${b.colors.map((c, i) => `<button data-pick="${c}" aria-label="${COLORS[c][0]}" style="--k:${COLORS[c][1]};--tx:url(tex/${['laid', 'linen', 'washi', 'cotton'][Object.keys(COLORS).indexOf(c) % 4]}.jpg)"><i></i><i></i><i></i></button>`).join('')}</div><div class="tools"><button class="btn alt" data-undo>Undo</button><button class="btn alt" data-again>Restart</button><button class="btn" data-hint></button></div></div>`;
-  board = new Board($('#cv'), tex); fit(); board.set(b, P.col); if (first) P.pick = 'Y'; $('#co').textContent = first ? 'Tap the red diamond to unfold yellow paper over it.' : ''; status();
+  P = { L, b, col: b.col.slice(), past: [], hinted: false, pick: b.paints[0], over: false }; if (from && from.id === id && from.key === L.key) { P.past = from.past; P.col = from.col; P.hinted = from.hinted; P.pick = from.pick; }
+  app.innerHTML = `<div class="play"><header><button class="ico" data-go="${L.home}" aria-label="Back">${ico('back')}</button><div><h3>${esc(L.name)}</h3><span id="st"></span><small id="mv"></small></div><button class="ico" data-settings aria-label="Settings">${ico('gear')}</button></header><div class="stage"><canvas id="cv" tabindex="0" role="application" aria-label="Paper board. Arrow keys move, Enter unfolds the chosen paper, number keys choose a paper."></canvas></div><p class="coach" id="co"></p><div class="stacks" role="group" aria-label="Papers">${b.paints.map((c, i) => `<button data-pick="${c}" aria-label="${COLORS[c][0]}" style="--k:${COLORS[c][1]};--tx:url(tex/${stockOf(c)}.jpg)"><i></i><i></i><i></i></button>`).join('')}</div><div class="tools"><button class="btn alt" data-undo>Undo</button><button class="btn alt" data-again>Restart</button><button class="btn" data-hint></button></div></div>`;
+  Sound.scene(L.scene || 'home'); board = new Board($('#cv'), tex); board.pace = S.pace; board.back = S.back < papers() ? S.back : -1; fit(); board.set(b, P.col); if (first) P.pick = 'Y'; $('#co').textContent = first ? 'Tap the red diamond to unfold yellow paper over it.' : [b.col.includes('$') && 'Gold leaf stays put.', b.col.includes('~') && 'Tracing paper copies the color you unfold beside it.'].filter(Boolean).join(' '); status();
 }
 function fit() { if (!P || !board) return; const s = $('.stage').getBoundingClientRect(); board.size(Math.max(22, Math.min(62, (s.width - 6) / Engine.W, (s.height - 16) / Engine.H))); }
 const worth = () => { const n = P.past.length, over = n - P.L.par; return Math.max(1, 3 - (over > 2 ? 2 : over > 0 ? 1 : 0) - (P.hinted ? 1 : 0)); };
 function status() {
-  const n = P.past.length; $('#st').innerHTML = starRow(worth()); $('#mv').textContent = `${n} ${n === 1 ? 'move' : 'moves'}, fewest is ${P.L.par}`;
-  app.querySelectorAll('[data-pick]').forEach(x => { x.setAttribute('aria-pressed', x.dataset.pick === P.pick); x.classList.toggle('tip', x.dataset.pick === P.tip); }); $('[data-undo]').disabled = $('[data-again]').disabled = !n; $('[data-hint]').textContent = P.hinted ? 'Hint' : 'Hint, costs 1 star';
+  const n = P.past.length, calm = P.L.relax; $('#st').innerHTML = calm ? '' : starRow(worth()); $('#mv').textContent = calm ? 'No stars, no counting' : `${n} ${n === 1 ? 'move' : 'moves'}, fewest is ${P.L.par}`;
+  app.querySelectorAll('[data-pick]').forEach(x => { x.setAttribute('aria-pressed', x.dataset.pick === P.pick); x.classList.toggle('tip', x.dataset.pick === P.tip); }); $('[data-undo]').disabled = $('[data-again]').disabled = !n; $('[data-hint]').textContent = calm ? 'Show me' : P.hinted ? 'Hint' : 'Hint, costs 1 star';
 }
 function tap(t) {
-  if (!P || P.over || t < 0) return; const c = P.pick, region = Engine.flood(P.b, P.col, t);
+  if (!P || P.over || t < 0) return; const c = P.pick, sp = P.col[t]; if (Engine.special(sp)) { Sound.play('no'); $('#co').textContent = sp === '$' ? 'Gold leaf never changes. Match everything around it.' : 'Unfold a color next to the tracing paper and it will copy it.'; return; }
+  const region = Engine.touched(P.b, P.col, t);
   if (P.col[t] === c) { Sound.play('no'); $('#co').textContent = `That part is already ${COLORS[c][0].toLowerCase()}. Choose another paper.`; return; }
   P.past.push(P.col); P.col = Engine.play(P.b, P.col, t, c); P.tip = null; $('#co').textContent = ''; const won = Engine.done(P.col); P.over = won; const me = P;
-  board.spread(t, region, c, won ? () => { if (P === me) board.foldAway(() => { if (P === me) win(); }); } : null); if (won) credit(); status();
+  board.spread(t, region, c, won ? () => { if (P === me) board.foldAway(() => { if (P === me) (me.L.relax ? route() : win()); }); } : null); if (won) credit(); status();
   $('#say').textContent = won ? 'Solved' : `${COLORS[c][0]}. ${Engine.graph(P.b, P.col).nodes.length} areas left.`;
 }
 function hint() {
@@ -113,45 +143,53 @@ function hint() {
 }
 function undo(all) { if (!P || P.over || !P.past.length) return; P.col = all ? P.past[0] : P.past.pop(); if (all) P.past = []; P.tip = null; Sound.play('undo'); board.set(P.b, P.col); $('#co').textContent = ''; status(); }
 function credit() {                                          // saved the moment it is solved, before any animation
-  const { L } = P, n = P.past.length, st = worth(), had = new Set(prizes().filter(p => p.have).map(p => p.id)), t0 = total();
-  if (L.id === 'daily') S.days[L.key] = Math.max(S.days[L.key] || 0, st); else { S.stars[L.id] = Math.max(S.stars[L.id] || 0, st); S.best[L.id] = Math.min(S.best[L.id] || 99, n); }
-  P.end = { st, n, gifts: prizes().filter(p => p.have && !had.has(p.id)), cloth: CLOTHS.filter(c => c[3] > t0 && c[3] <= total()), worlds: WORLDS.filter(w => w.need > t0 && w.need <= total()) }; save();
+  const { L } = P, n = P.past.length, st = worth(); S.folds = (S.folds || 0) + 1; if (L.relax || L.own) { if (L.own) { const m = S.mine[L.own]; m.best = Math.min(m.best || 99, n); m.at = Date.now(); } P.end = { st, n, paper: -1, gifts: [], cloth: [], worlds: [] }; return save(); }
+  const p0 = papers(), had = new Set(prizes().filter(p => p.have).map(p => p.id)), t0 = total();
+  if (L.daily) { if (L.key === day()) S.on[L.key] = 1; S.days[L.key] = Math.max(S.days[L.key] || 0, st); } else { S.stars[L.id] = Math.max(S.stars[L.id] || 0, st); S.best[L.id] = Math.min(S.best[L.id] || 99, n); }
+  P.end = { st, n, paper: papers() > p0 ? p0 : -1, gifts: prizes().filter(p => p.have && !had.has(p.id)), cloth: CLOTHS.filter(c => c[3] > t0 && c[3] <= total()), worlds: WORLDS.filter(w => w.need > t0 && w.need <= total()) }; save();
 }
 function win() {
   const { L, end: e } = P, why = e.st === 3 ? 'Perfect fold. Nobody can do it in fewer.' : [e.n > L.par && `The fewest is ${L.par}.`, P.hinted && 'The hint cost one star.'].filter(Boolean).join(' ');
-  show(`<canvas data-src="${L.src}"></canvas><h2>${e.st === 3 ? 'Perfect!' : 'All folded'}</h2>${starRow(e.st, 'big')}<p><b>${e.n} moves.</b> ${why}</p>${e.gifts.map(g => `<div class="gift">${figure(g.id)}<h3>${FIGS[g.id][0]}</h3><p>New in your collection</p></div>`).join('')}${e.worlds.map(w => `<div class="gift"><h3>${w.name} is open</h3></div>`).join('')}${e.cloth.map(c => `<div class="gift"><h3>New table cloth: ${c[1]}</h3></div>`).join('')}<div class="go"><button class="btn alt" data-replay>Play again</button><button class="btn" data-go="${L.next ? 'play-' + L.next : L.home}">${L.next ? 'Next puzzle' : 'Done'}</button></div>`);
-  minisIn(modal); for (let i = 0; i < e.st; i++) Sound.play('star', .15 + i * .22, i); if (e.gifts.length) Sound.play('gift', .95);
+  show(`<canvas data-src="${L.src}"></canvas><h2>${e.st === 3 ? 'Perfect!' : 'All folded'}</h2>${starRow(e.st, 'big')}<p><b>${e.n} moves.</b> ${why}</p>${e.gifts.map(g => `<div class="gift">${figure(g.id)}<h3>${FIGS[g.id][0]}</h3><p>New in your collection</p></div>`).join('')}${e.paper >= 0 ? `<div class="gift row">${swatch(e.paper)}<div><h3>${PAPERS[e.paper].name}</h3><p>New patterned paper</p><button class="btn alt" data-back="${e.paper}">Fold with it</button></div></div>` : ''}${L.daily && L.key === day() ? `<p style="margin-top:14px"><b>${streak() > 1 ? `${streak()} days in a row. ` : ''}</b>Tomorrow is ${WEEK[addDays(1).getDay()].name}.</p>` : ''}${e.worlds.map(w => `<div class="gift"><h3>${w.name} is open</h3></div>`).join('')}${e.cloth.map(c => `<div class="gift"><h3>New table cloth: ${c[1]}</h3></div>`).join('')}<div class="go"><button class="btn alt" data-replay>Play again</button><button class="btn" data-go="${L.next ? 'play-' + L.next : L.home}">${L.next ? 'Next puzzle' : 'Done'}</button></div>`);
+  minisIn(modal); swatches(modal); for (let i = 0; i < e.st; i++) Sound.play('star', .15 + i * .22, i); if (e.gifts.length) Sound.play('gift', .95);
 }
 let back; function show(html) { back = document.activeElement; modal.innerHTML = `<div class="dlg paper" role="dialog" aria-modal="true" tabindex="-1">${html}</div>`; modal.hidden = false; $('.dlg').focus({ preventScroll: true }); }
 function hide() { modal.hidden = true; modal.innerHTML = ''; if (back && back.isConnected) back.focus({ preventScroll: true }); }
-function settings() { show(`<h2>Sound</h2><label for="v-music">Lo-fi music<input id="v-music" type="range" min="0" max="1" step=".05" value="${S.music}"></label><label for="v-fx">Paper sounds<input id="v-fx" type="range" min="0" max="1" step=".05" value="${S.fx}"></label><div class="go"><button class="btn" data-close>Done</button></div>`); }
+function settings() { show(`<h2>Settings</h2><label for="v-music">Lo-fi music<input id="v-music" type="range" min="0" max="1" step=".05" value="${S.music}"></label><label for="v-fx">Paper sounds<input id="v-fx" type="range" min="0" max="1" step=".05" value="${S.fx}"></label><label for="v-pace">Folding speed<input id="v-pace" type="range" min=".6" max="2.4" step=".1" value="${S.pace}"><span class="ends"><span>Slow</span><span>Quick</span></span></label><div class="go"><button class="btn" data-close>Done</button></div>`); }
 
 // ---------- moving between pages
 const go = h => { if (location.hash.slice(1) === h) route(); else location.hash = h; };
-function route(state) { const h = location.hash.slice(1); if (!modal.hidden) hide(); if (board) { board.flaps = []; board.after = null; board.hintSet = null; } P = board = null; dress(); scrollTo(0, 0); if (h.startsWith('play-')) startPlay(h.slice(5), state && state.id ? state : null); else if (h.startsWith('world-')) world(h.slice(6)); else if (h === 'events') events(); else if (h === 'collection') collection(); else home(); }
+function route(state) { const h = location.hash.slice(1); if (!modal.hidden) hide(); if (board) { board.flaps = []; board.after = null; board.hintSet = null; } P = board = null; Sound.scene(h.startsWith('world-') ? h.slice(6) : 'home'); dress(); scrollTo(0, 0); if (h.startsWith('play-')) startPlay(h.slice(5), state && state.id ? state : null); else if (h.startsWith('world-')) world(h.slice(6)); else if (h === 'events') events(); else if (h === 'calendar') calendar(); else if (h === 'make') make(); else if (h.startsWith('make-')) openMaker(h.slice(5)); else if (h === 'collection') collection(); else home(); }
 addEventListener('hashchange', () => route());
 addEventListener('pointerdown', () => Sound.start(), true); addEventListener('keydown', () => Sound.start(), true); addEventListener('click', () => Sound.start(), true);
 document.addEventListener('click', ev => {
   const t = ev.target.closest('button,#cv'); if (!t) { if (ev.target === modal && $('[data-close]')) hide(); return; } const d = t.dataset;
+  if (making() && Maker.click(d)) return;
   if (t.id === 'cv') { board.cursor = null; tap(board.hit(ev)); }
   else if (d.locked) { Sound.play('no'); const p = $('p', t); p.textContent = `Collect ${d.locked - total()} more stars to open this world.`; $('#say').textContent = p.textContent; }
   else if ('go' in d) { Sound.play('pick'); go(d.go); }
   else if (d.pick) { P.pick = d.pick; Sound.play('pick'); status(); }
   else if ('undo' in d) undo(); else if ('again' in d) undo(true); else if ('hint' in d) hint(); else if ('settings' in d) settings(); else if ('close' in d) hide(); else if ('replay' in d) route();
+  else if (d.month) calendar(d.month);
+  else if (d.back) { S.back = +d.back; save(); document.querySelectorAll('[data-back]').forEach(x => x.setAttribute('aria-pressed', +x.dataset.back === S.back)); if (!modal.hidden) t.textContent = 'Chosen'; Sound.play('flap'); }
+  else if (d.code) { const m = S.mine[d.code], c = `UNFOLD1|${m.name.replace(/\|/g, ' ')}|${m.src}`; Promise.resolve().then(() => navigator.clipboard.writeText(c)).then(() => t.textContent = 'Copied', () => { $('#code').value = c; $('#code').select(); $('#codemsg').textContent = 'Copy the code from this box.'; }); }
+  else if (d.del) { if (t.dataset.sure) { S.mine[d.del] = { gone: 1, at: Date.now() }; save(); make(); } else { t.dataset.sure = 1; t.textContent = 'Really?'; } }
+  else if ('add' in d) addCode($('#code').value);
   else if (d.cloth) { S.cloth = d.cloth; save(); dress(); app.querySelectorAll('[data-cloth]').forEach(x => x.setAttribute('aria-pressed', x.dataset.cloth === S.cloth)); Sound.play('pick'); }
 });
-modal.addEventListener('input', e => { const k = e.target.id.slice(2); S[k] = +e.target.value; Sound.set({ [k]: S[k] }); Sound.start(); if (k === 'fx') Sound.play('flap'); });
+modal.addEventListener('input', e => { const k = e.target.id.slice(2); S[k] = +e.target.value; if (k === 'pace') { if (board) board.pace = S.pace; return; } Sound.set({ [k]: S[k] }); Sound.start(); if (k === 'fx') Sound.play('flap'); });
 modal.addEventListener('change', save);
 addEventListener('keydown', e => {
   if (!modal.hidden) { if (e.key === 'Escape' && $('[data-close]')) hide(); if (e.key === 'Tab') { const f = [...modal.querySelectorAll('button,input')], i = f.indexOf(document.activeElement); if (e.shiftKey ? i <= 0 : i === f.length - 1) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); } } return; }
-  if (!P) return; const n = +e.key; if (n && P.b.colors[n - 1]) { P.pick = P.b.colors[n - 1]; Sound.play('pick'); return status(); }
+  if (!P) return; const n = +e.key; if (n && P.b.paints[n - 1]) { P.pick = P.b.paints[n - 1]; Sound.play('pick'); return status(); }
   if (document.activeElement !== $('#cv')) return; const mv = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
   if (mv) { e.preventDefault(); const c = board.cursor ?? Engine.W * Engine.H, k = c % 2, i = c >> 1, x = i % Engine.W, y = i / Engine.W | 0; if (mv[0] && (mv[0] > 0 ? !k : k)) board.cursor = 2 * i + (k ? 0 : 1); else { const nx = Math.max(0, Math.min(Engine.W - 1, x + mv[0])), ny = Math.max(0, Math.min(Engine.H - 1, y + mv[1])); board.cursor = 2 * (ny * Engine.W + nx) + (mv[0] ? (mv[0] > 0 ? 0 : 1) : k); } board.draw(performance.now()); const q = COLORS[P.col[board.cursor]][0]; $('#say').textContent = q; }
   else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (board.cursor != null) tap(board.cursor); }
 });
-addEventListener('resize', () => { if (P) { board.finish(); fit(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !P && !making() && modal.hidden) { const y = scrollY; route(); scrollTo(0, y); } });
+addEventListener('resize', () => { if (making()) return Maker.fit(); if (P) { board.finish(); fit(); } });
 const load = n => new Promise(r => { const i = new Image(); i.onload = () => { tex[n] = i; r(); }; i.onerror = r; i.src = `tex/${n}.jpg`; });
-window.claude?.hot?.snapshot?.(() => P && !P.over ? { id: P.L.id, key: P.L.key, past: P.past, col: P.col, hinted: P.hinted, pick: P.pick } : {});
+window.claude?.hot?.snapshot?.(() => P && !P.over && !P.L.relax ? { id: P.L.id, key: P.L.key, past: P.past, col: P.col, hinted: P.hinted, pick: P.pick } : {});
 async function boot(d) { Sound.set({ music: S.music, fx: S.fx }); await Promise.all(['laid', 'linen', 'washi', 'cotton', 'back'].map(load)); route(d); connect(); }
 if (window.claude?.hot?.ready) window.claude.hot.ready(d => boot(d || {})); else boot({});
 }

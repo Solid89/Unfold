@@ -6,7 +6,8 @@
 const COLORS = {
   C: ['Coral', '#e2563f'], Y: ['Mustard', '#f2b233'], T: ['Teal', '#12808a'], W: ['Cream', '#f6ecd6'], G: ['Leaf', '#4c9c57'],
   P: ['Blossom', '#f2a0ae'], N: ['Indigo', '#2b3f73'], B: ['Bark', '#8d5230'], O: ['Tangerine', '#f0812f'], S: ['Sky', '#8ccbe0'],
-  V: ['Plum', '#80406f'], L: ['Lime', '#b2cf4e'], K: ['Ink', '#3d3839'], R: ['Cherry', '#c92f35']
+  V: ['Plum', '#80406f'], L: ['Lime', '#b2cf4e'], K: ['Ink', '#3d3839'], R: ['Cherry', '#c92f35'],
+  $: ['Gold leaf', '#d8a632'], '~': ['Tracing paper', '#e6eef0']
 };
 const WORLDS = [
   { id: 'shapes', name: 'Shapes', color: '#e2563f', need: 0, fig: ['boat', 'star'], puzzles: [
@@ -23,6 +24,13 @@ const WORLDS = [
     ['Cactus', 'YO:h; G r 4,2 2,8; G R 1,4 1,3; G R 1,6 3,1; C p 2,9 8,9 7,12 3,12; W r 2,9 6,1; P k 5,2 1'],
     ['Sunflower', 'S; G r 4,8 2,4; L K 3,10 1; Y k 5,5 5; Y r 2,2 6,6; O r 3,3 4,4; B k 5,5 2'],
     ['Potted fern', 'SY:v; G k 5,4 4; L K 2,3 2; L k 5,5 2; Y k 5,3 1; B r 3,7 4,1; B p 3,8 7,8 6,11 4,11; W r 0,11 10,1; Y k 5,9 1']] },
+  { id: 'palace', name: 'Palace', color: '#a8324c', need: 10, fig: ['crown', 'lantern'], note: 'Gold leaf never changes. Match everything around it.', puzzles: [
+    ['Gilt frame', 'TC:q; $ r 2,2 6,8; W r 3,3 4,6; C k 5,6 2; T k 5,6 1'],
+    ['Crown', 'VP:h; $ p 1,3 3,5 5,2 7,5 9,3 9,9 1,9; R k 5,7 1; P K 3,8 1; V k 5,4 1; W r 1,10 8,1'],
+    ['Key', 'RP:v; $ k 5,3 3; N k 5,3 1; $ r 4,6 2,6; $ r 6,8 2,1; $ r 6,10 2,1; W K 1,2 1; N K 1,9 1; W k 9,6 1'],
+    ['Koi', 'TS:h; $ p 1,6 5,2 9,6 5,10; R p 3,6 5,4 7,6 5,8; W k 5,6 1; R P 0,9 2,11 0,11; W K 1,3 1; R k 5,1 1'],
+    ['Folding fan', 'NV:h; $ p 0,3 3,1 7,1 10,3 6,10 4,10; C p 1,3 3,2 4,2 5,9; W p 4,2 6,2 5,9; C p 6,2 7,2 9,3 5,9; N k 5,4 1; W K 1,9 1; W k 5,11 1'],
+    ['Temple gate', 'SP:h; $ r 0,2 10,1; R p 0,2 1,0 9,0 10,2; R r 2,3 1,8; R r 7,3 1,8; R r 1,5 8,1; W k 5,8 2; T k 5,8 1; T r 0,11 10,1']] },
   { id: 'kitchen', name: 'Kitchen', color: '#f2b233', need: 14, fig: ['cup', 'candy'], puzzles: [
     ['Watermelon', 'SY:h; G p 0,3 10,3 5,8; G p 0,3 10,3 10,4 5,9 0,4; W p 1,3 9,3 5,7; R p 2,3 8,3 5,6; K k 5,4 1'],
     ['Avocado', 'PC:q; G p 4,1 6,1 9,5 9,9 7,11 3,11 1,9 1,5; L p 4,2 6,2 8,5 8,9 7,10 3,10 2,9 2,5; B k 5,7 2; Y k 5,4 1'],
@@ -37,6 +45,13 @@ const WORLDS = [
     ['Hedgehog', 'YL:z; B p 1,9 1,6 3,3 5,2 7,3 9,6 9,9; K p 2,6 3,4 4,6 5,3 6,6 7,4 8,6 7,8 3,8; W p 3,7 7,7 8,10 2,10; K k 5,9 1; O K 1,10 1; O r 0,11 10,1'],
     ['Owl', 'NV:d; B p 2,1 4,2 6,2 8,1 8,9 6,11 4,11 2,9; W K 3.5,4 1.6; K K 3.5,4 .8; Y p 4,5 6,5 5,7; Y p 3,8 7,8 5,10; W k 5,9 1'],
     ['Woodpecker', 'SW:v; B r 7,0 3,12; K r 7,3 3,1; K r 7,8 3,1; R p 4,1 6,3 3,3; K p 3,3 6,3 5,8 3,11 2,8; W p 3,4 5,4 4,8 3,7; Y p 5,3 7,4 5,4; Y k 1,2 2; R k 1,11 2; Y r 7,5 3,1']] },
+  { id: 'glass', name: 'Glasshouse', color: '#5b8f9d', need: 27, fig: ['dragonfly', 'koi'], note: 'Tracing paper takes on the color you unfold beside it, and passes it along.', puzzles: [
+    ['Window', 'YW:f; ~ r 4,1 2,10; ~ r 1,5 8,2; C R 1,1 3,4; T R 1,7 3,4; C k 5,6 1'],
+    ['Lantern', 'NV:d; $ r 3,1 4,1; ~ p 3,2 7,2 9,4 9,8 7,10 3,10 1,8 1,4; R r 3,4 4,4; Y k 5,6 2; R K 2,6 .9; $ r 3,10 4,1; Y k 5,6 1'],
+    ['Dragonfly', 'SL:q; ~ P 5,3 1,1 0,3 4,5; ~ P 5,5 0,6 1,8 4,6; N r 4,2 2,9; T k 5,5 1; C k 5,2 1; T k 5,9 1; W K 2,10 1; W k 5,0 1'],
+    ['Rose window', 'KN:d; ~ k 5,6 5; R K 3,4 1; R K 3,8 1; Y k 5,6 3; ~ k 5,6 2; R k 5,6 1; Y k 5,2 1; Y k 5,10 1; W K 1,2 1; W K 1,10 1'],
+    ['Fish bowl', 'PY:h; ~ p 3,1 7,1 9,4 9,8 7,10 3,10 1,8 1,4; S p 2,4 8,4 8,8 7,9 3,9 2,8; O k 4,6 2; O p 5,6 8,4 8,8; W k 3,6 1; G r 6,8 1,1; Y k 5,2 1; W r 0,11 10,1'],
+    ['Moth', 'VN:h; ~ P 5,3 1,1 0,2 0,6 3,7 5,6; ~ P 5,6 2,7 1,10 3,11 5,9; C K 2,4 1; W K 3,8 1; B r 4,2 2,8; C k 5,4 1; W k 5,7 1; W k 5,1 1; B K 1,3 .9; C k 5,11 1']] },
   { id: 'ocean', name: 'Ocean', color: '#12808a', need: 32, fig: ['whale', 'turtle'], puzzles: [
     ['Fish', 'ST:h; O p 0,3 3,6 0,9; O k 6,6 4; W p 5,3 6,2 8,4 8,8 6,10 5,9; C p 6,2 8,4 8,8 6,10; K k 8,6 1; T k 5,6 1'],
     ['Whale', 'SW:d; N p 1,5 3,3 7,3 9,5 9,8 7,10 3,10 1,8; W p 1,7 9,7 9,8 7,10 3,10 1,8; K K 3,5 1; T r 0,10 10,2; S P 2,8 4,10 2,10; P k 5,8 1; W k 5,1 1; T K 0,3 1'],
@@ -65,4 +80,9 @@ const EVENTS = [
     ['Acorn', 'GY:q; B p 2,5 8,5 8,7 5,11 2,7; O p 3,5 5,5 5,10 3,7; K p 1,5 3,2 7,2 9,5; Y K 3,4 1; Y k 5,3 1; B r 4,0 2,2; R K 1,10 1']] }
 ];
 const DAILY_PALETTES = ['TYCW', 'NSWP', 'GLYR', 'VPOW', 'BYSW', 'COTW', 'NYPR', 'GWPC'];
-if (typeof module !== 'undefined') module.exports = { COLORS, WORLDS, EVENTS, DAILY_PALETTES };
+// Each weekday has its own kind of daily puzzle. extra: special papers used. Sunday first.
+const WEEK = [
+  { name: 'Big Sunday', extra: '$$', min: 6 }, { name: 'Gentle Monday', extra: '', min: 4, most: 4 }, { name: 'Tracing Tuesday', extra: '~', min: 4 },
+  { name: 'Midweek Fold', extra: '', min: 5 }, { name: 'Tracing Thursday', extra: '~~', min: 5 }, { name: 'Gilded Friday', extra: '$', min: 5 }, { name: 'Mixed Saturday', extra: '$~', min: 5 }
+];
+if (typeof module !== 'undefined') module.exports = { COLORS, WORLDS, EVENTS, DAILY_PALETTES, WEEK };

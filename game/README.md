@@ -9,8 +9,14 @@ The playable game. Plain HTML, CSS and JavaScript with no build step. To run it 
 | `engine.js` | Board, exact solver, hints and the daily puzzle generator |
 | `board.js` | Paper drawing and folding |
 | `audio.js` | Lo-fi music and paper sounds, generated live |
+| `papers.js` | Patterned papers won from daily puzzles |
+| `maker.js` | The puzzle maker |
 | `figures.js` | Origami collectables |
 | `app.js`, `style.css` | Screens, progress, stars |
 | `tools/` | Checks for the puzzles and dailies, and the texture baker |
 
 Stars: 3 for the fewest moves, 2 for one or two extra, 1 for finishing. Using hints costs one star for that try.
+
+Special papers: in `levels.js`, `$` is gold leaf (never changes) and `~` is tracing paper (copies the color unfolded beside it).
+
+Checks: `check.js` proves every minimum, `check_rules.js` compares the solver with brute force, `check_daily.js` solves a year of dailies, and `play_test.js` plays the game in a browser.
