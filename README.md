@@ -10,7 +10,8 @@ Mockups and motion tests for a personal puzzle game inspired by KAMI 2: turn the
 
 | Folder | Contents |
 | --- | --- |
-| `game/` | **Unfold, the playable game** |
+| `game/` | **Unfold, the playable game.** Installs to the home screen on Android and iPhone and plays offline |
+| `index.html` | Sends visitors of the web address on to the game |
 | `video/folding/` | The 3D folding-paper scene (Blender, run from Python) |
 | `mockups/screens/` | Seven phone screens: daily puzzle, monthly collection, limited-time event, collectables. Still in the earlier cloth style |
 | `mockups/src/` | Scripts that generate the screens, plus the puzzle generator and solver |

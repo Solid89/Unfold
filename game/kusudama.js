@@ -62,6 +62,8 @@ const KUSU = (() => {
     'k-sky': ['Five stars', ['C', 'Y', 'S', 'P', 'W'], beams], 'k-desert': ['Scorpion', ['O', 'B', 'Y'], scorpion, { tilt: .5, spin: -.6 }], 'k-snow': ['Snowflake', ['T', 'S', 'W'], snow, { flat: 1 }], 'k-carnival': ['Firework', ['C', 'Y', 'T', 'P'], firework, { flat: 1, tilt: .5 }],
     'k-music': ['Accordion', ['R', 'Y', 'P', 'O', 'V'], accordion, { flat: 1, tilt: .3 }], 'k-clock': ['Turning gears', ['O', 'Y', 'T', 'S'], gears, { flat: 1 }], 'k-city': ['Twisting tower', ['C', 'P', 'T', 'Y'], tower, { tilt: .28 }], 'k-story': ['Paper dragon', ['G', 'L', 'C', 'Y'], dragon, { flat: 1, tilt: .18 }], 'k-volcano': ['Phoenix', ['C', 'O', 'Y', 'R'], phoenix, { flat: 1, tilt: .1 }]
   };
+  // the second round: the same models folded again, in gold and a night sky of patterned papers
+  const GOLD = [48, 'N', 'W', 'Y', 64, 86]; for (const id of Object.keys(LIST)) { const [name, papers, at, view] = LIST[id]; LIST[id + '-2'] = ['Golden ' + name[0].toLowerCase() + name.slice(1), papers.map((_, i) => GOLD[i % GOLD.length]), at, view]; }
   // how the units lie on the blueprint: columns, rows, and the block in the middle kept free for the finished model
   const PLAN = { 8: [3, 3, 1, 1], 10: [4, 3, 2, 1], 12: [4, 4, 2, 2], 16: [6, 4, 4, 2], 18: [6, 5, 4, 3], 20: [6, 4, 2, 2], 24: [6, 5, 2, 3], 30: [7, 6, 3, 4] };
   const made = {};
@@ -76,6 +78,8 @@ const KUSU = (() => {
     return made[id] = { name, papers, at, view, units: rest.length, R, lie };
   }
   const tiles = new Map(), TILE = 120, tile = (g, c, tex) => { const key = c + (tex.cotton ? 1 : 0); if (!tiles.has(key)) { const t = document.createElement('canvas'); t.width = t.height = TILE; const x = t.getContext('2d'); if (typeof c === 'number') drawPaper(x, TILE, c); else { x.fillStyle = c === 'white' ? '#eee7db' : c === 'back' ? '#fbf6ec' : COLORS[c][1]; x.fillRect(0, 0, TILE, TILE); } const s = tex[c === 'white' ? 'back' : 'cotton']; if (s) { x.globalCompositeOperation = 'multiply'; x.globalAlpha = .8; x.drawImage(s, 0, 0, TILE, TILE); } tiles.set(key, t); } return g.createPattern(tiles.get(key), 'repeat'); };
+  // the colour of a crease: the paper's own colour in this light, a little paler
+  const tones = {}, edge = (c, l) => { const h = typeof c === 'number' ? DYES[PAPERS[c].d][1] : c === 'back' ? '#fbf6ec' : COLORS[c][1], q = max(0, min(9, l * 8 | 0)), k = h + q; return tones[k] || (tones[k] = `rgb(${[1, 3, 5].map(i => { const v = parseInt(h.slice(i, i + 2), 16) * (.32 + q * .085); return min(255, v + (255 - min(255, v)) * .2) | 0; })})`); };
   const LIGHT = unit([-.45, .75, .62]);
   // paints units: each has its geometry, a turn M about the point m, a place on the canvas and a size. ink: 1 in its own paper, 0 still colourless, between: the colour is soaking in
   function paintUnits(g, k, tex, list, S) {
@@ -88,8 +92,8 @@ const KUSU = (() => {
       const set = q => { const X = unit(sub(v[1], v[0])), Y = cross(cross(X, sub(v[2], v[0])).map((e, i, a) => e / (len(a) || 1)), X), K = u.s * .55 / TILE * (k.R || 1); q.setTransform(new DOMMatrix([X[0] * K, -X[1] * K, Y[0] * K, -Y[1] * K, p[0][0], p[0][1]])); return q; }, dye = f.c ?? u.g.c, own = f.b ? 'back' : typeof dye === 'string' ? dye : k.papers[dye];
       let l = max(0, dot(n, LIGHT)); l = .46 + .6 * l + f.k / 100; if (f.b) l = max(l, .74); g.lineWidth = max(.7, S / 420);
       if (u.ink < 1) { g.globalAlpha = u.faint ?? 1; trace(); g.fillStyle = g.strokeStyle = set(pat('white')); g.fill(); g.stroke(); g.globalAlpha = 1; }
-      if (u.ink > 0) { const q = set(pat(own)); if (u.ink < 1) for (const [r, a] of [[1.12, .35], [1, .55], [.86, 1]]) { g.save(); trace(); g.clip(); g.globalAlpha = a; g.beginPath(); for (let i = 0; i <= 40; i++) { const w = i / 40 * TAU, d = u.rad * 1.15 * u.ink * r * (1 + .1 * sin(w * 3 + 1) + .07 * sin(w * 7) + .04 * sin(w * 13 + 2)); g.lineTo(u.cx + d * cos(w), u.cy + d * sin(w)); } g.fillStyle = q; g.fill(); g.restore(); } else { trace(); g.fillStyle = g.strokeStyle = q; g.fill(); g.stroke(); } }
-      trace(); const dim = u.ink > 0 ? 1 : (u.faint ?? 1); g.fillStyle = l < 1 ? `rgba(30,14,18,${min(.7, (1 - l) * .78) * dim})` : `rgba(255,250,235,${min(.35, (l - 1) * 1.6) * dim})`; g.fill(); g.lineWidth = max(.5, S / 520); g.strokeStyle = u.ink > 0 ? 'rgba(255,248,232,.28)' : u.faint ? 'rgba(226,238,255,.75)' : 'rgba(255,255,255,.4)'; g.stroke();
+      if (u.ink > 0) { const q = set(pat(own)); if (u.ink < 1) for (const [r, a] of [[1.12, .35], [1, .55], [.86, 1]]) { g.save(); trace(); g.clip(); g.globalAlpha = a; g.beginPath(); for (let i = 0; i <= 40; i++) { const w = i / 40 * TAU, d = u.rad * 1.15 * u.ink * r * (1 + .1 * sin(w * 3 + 1) + .07 * sin(w * 7) + .04 * sin(w * 13 + 2)); g.lineTo(u.cx + d * cos(w), u.cy + d * sin(w)); } g.fillStyle = q; g.fill(); g.restore(); } else { trace(); g.fillStyle = q; g.fill(); } }
+      if (u.ink > 0 && u.ink < 1) trace(); const dim = u.ink > 0 ? 1 : (u.faint ?? 1); g.fillStyle = l < 1 ? `rgba(30,14,18,${min(.7, (1 - l) * .78) * dim})` : `rgba(255,250,235,${min(.35, (l - 1) * 1.6) * dim})`; g.fill(); g.lineWidth = max(.6, S / 460); g.strokeStyle = u.ink > 0 ? edge(own, l) : u.faint ? 'rgba(226,238,255,.75)' : 'rgba(255,255,255,.4)'; g.stroke();
     }
   }
   // free: how a finger has turned the model. From the first touch on (at time hold) it no longer turns by itself

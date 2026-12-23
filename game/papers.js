@@ -1,10 +1,13 @@
-/* Patterned papers (chiyogami). The first 28 come from daily puzzles, 15 from every tenth level, 9 from the seasons (one for each year), 26 from weekends.
+/* Patterned papers (chiyogami). The first 28 come from daily puzzles, 15 from every tenth level, 9 from the seasons (one for each year), 26 from weekends,
+   4 from the festivals, 11 from reaching the middle of a long origami.
    Any of them can be the reverse side of your sheets. Saves remember papers by number, so new ones only ever go on the end. */
 const MOTIFS = ['waves', 'rings', 'dots', 'stripes', 'checks', 'scales', 'blossoms', 'snowflakes', 'petals', 'suns', 'moons', 'zigzags', 'plaid', 'stars', 'hexagons', 'leaves'], DYES = [['Indigo', '#2b3f73', '#f6ecd6', '#8ccbe0'], ['Coral', '#e2563f', '#fbe3cf', '#f2b233'], ['Moss', '#3f7d53', '#f1efcf', '#b2cf4e'], ['Plum', '#80406f', '#f7d9de', '#f2a0ae'],
   ['Teal', '#13808b', '#eef3e6', '#f6bc2b'], ['Rust', '#b5532a', '#fbead2', '#3f9552'], ['Rose', '#b8456b', '#fbe6ea', '#f6bc2b'], ['Sky', '#3f86b5', '#f3f7ee', '#f2a7ba'], ['Night', '#1d2a55', '#cfe0f2', '#f6bc2b'], ['Golden', '#b5892b', '#fff6da', '#8a1a30']];
 const PAPERS = [...Array.from({ length: 28 }, (_, i) => [i * 3 % 7, i % 4]), ...Array.from({ length: 14 }, (_, i) => [i * 3 % 7, 4 + i % 2]), [6, 9], [7, 8], [7, 7], [7, 4], [8, 6], [8, 3], [9, 9], [9, 5], [10, 8], [10, 3],
-  ...Array.from({ length: 25 }, (_, i) => [11 + i % 5, 4 + (i + (i / 5 | 0)) % 5]), [13, 9]].map(([m, d]) => ({ name: `${DYES[d][0]} ${MOTIFS[m]}`, m, d }));
-const PAPER_FROM = { daily: 0, levels: 28, seasons: 43, weekends: 52, end: 78 };
+  ...Array.from({ length: 25 }, (_, i) => [11 + i % 5, 4 + (i + (i / 5 | 0)) % 5]), [13, 9],
+  [10, 5], [5, 7], [0, 6], [9, 8],
+  [12, 9], [8, 8], [14, 3], [15, 9], [2, 8], [7, 0], [4, 9], [6, 8], [3, 8], [13, 0], [11, 9]].map(([m, d]) => ({ name: `${DYES[d][0]} ${MOTIFS[m]}`, m, d }));
+const PAPER_FROM = { daily: 0, levels: 28, seasons: 43, weekends: 52, fests: 78, half: 82, end: 93 };
 function drawPaper(g, s, i) {                                // fills an s x s tile that repeats without a seam
   const { m, d } = PAPERS[i], [, a, b, c] = DYES[d], n = 6, u = s / n; g.fillStyle = b; g.fillRect(0, 0, s, s); g.lineCap = 'round';
   const disc = (x, y, r, f) => { g.fillStyle = f; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };

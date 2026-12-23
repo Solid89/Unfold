@@ -1,3 +1,6 @@
+@font-face { font-family: "Zen Maru Gothic"; font-weight: 500; font-display: swap; src: url(fonts/zen-maru-500.woff2) format("woff2") }
+@font-face { font-family: "Zen Maru Gothic"; font-weight: 700; font-display: swap; src: url(fonts/zen-maru-700.woff2) format("woff2") }
+@font-face { font-family: "Zen Maru Gothic"; font-weight: 900; font-display: swap; src: url(fonts/zen-maru-900.woff2) format("woff2") }
 :root { color-scheme: light; --ink: #33272a; --paper: #fdf6e7; --cloth: #d9cdb8; --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px) }
 * { box-sizing: border-box; min-width: 0 }
 [hidden] { display: none !important }
@@ -8,13 +11,14 @@ h1 { font-weight: 900; font-size: clamp(44px, 12vw, 76px); line-height: 1; lette
 h2 { font-weight: 900; font-size: clamp(28px, 6.5vw, 42px); line-height: 1.05 }
 h3 { font-weight: 900; font-size: 19px; line-height: 1.2 }
 button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; min-height: 44px; min-width: 44px; padding: 0; text-align: left; touch-action: manipulation; -webkit-tap-highlight-color: transparent }
-:focus-visible { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 6px #222 }
+:focus-visible { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 6px #222 } .dlg:focus, .dlg:focus-visible { outline: none; box-shadow: 0 1px 1px #2a130a40, 3px 7px 14px #2a130a45 }
+button, canvas, svg { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none } @media (display-mode: standalone) { html { overscroll-behavior-y: none } }
 .w { width: min(1040px, 100% - 32px); margin-inline: auto }
 .fig { width: 100%; height: auto; display: block; filter: drop-shadow(2px 4px 3px #2a130a55) }
 .paper { background: var(--paper) url(tex/cotton.jpg) 0 0/260px; background-blend-mode: multiply; color: var(--ink); box-shadow: 0 1px 1px #2a130a40, 3px 7px 14px #2a130a45; border-radius: 2px }
 .stars { display: inline-flex; gap: 3px; vertical-align: middle }
 .stars svg { width: 1.25em; height: 1.25em }
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 20px; font-weight: 900; background: #e2563f url(tex/laid.jpg) 0 0/220px; background-blend-mode: multiply; color: #fff; box-shadow: 0 1px 1px #2a130a50, 2px 5px 8px #2a130a45; border-radius: 2px; transition: transform .12s }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 20px; font-weight: 900; background: #cb4a35 url(tex/laid.jpg) 0 0/220px; background-blend-mode: multiply; color: #fff; box-shadow: 0 1px 1px #2a130a50, 2px 5px 8px #2a130a45; border-radius: 2px; transition: transform .12s }
 .btn:active { transform: translateY(2px) }
 .btn.alt { background-color: #fdf6e7; color: var(--ink) }
 .ico { display: grid; place-items: center; width: 46px; height: 46px; flex: none }
@@ -75,13 +79,13 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .ev { margin: 0 0 18px; padding: 18px }
 
 /* play */
-.play { height: 100dvh; min-height: 520px; display: flex; flex-direction: column; align-items: center; padding: calc(4px + var(--safe-t)) 10px calc(10px + var(--safe-b)); overflow: hidden; color: var(--cink, #33272a) }
+.play { height: 100dvh; min-height: 460px; display: flex; flex-direction: column; align-items: center; padding: calc(4px + var(--safe-t)) 10px calc(10px + var(--safe-b)); overflow: hidden; color: var(--cink, #33272a) }
 .play header { display: grid; grid-template-columns: 46px 1fr 46px; align-items: center; width: 100%; max-width: 620px; text-align: center }
 .play header small { display: block; font-size: 15px; font-weight: 700 }
 .play header .stars { font-size: 18px }
 .stage { flex: 1; min-height: 0; width: 100%; display: grid; place-items: center }
 .stage canvas { touch-action: manipulation; cursor: pointer }
-.coach { font-weight: 700; min-height: 40px; text-align: center; font-size: 15px; padding: 2px 0 14px }
+.coach { font-weight: 700; height: 60px; flex: none; display: grid; place-content: center; text-align: center; font-size: 15px; line-height: 1.35; padding: 2px 0 14px }
 .stacks { display: flex; justify-content: center; gap: 10px; width: 100%; max-width: 460px }
 .stacks button { flex: 1; max-width: 66px; aspect-ratio: 1; min-height: 0; position: relative; transition: transform .16s }
 .stacks i { position: absolute; inset: 0; background: var(--k) var(--tx) 0 0/150px; background-blend-mode: multiply; box-shadow: 0 1px 1px #2a130a66, 1px 3px 4px #2a130a40 }
@@ -161,3 +165,10 @@ body:not(.bare) { padding-bottom: calc(66px + var(--safe-b)) }
 .tile.plan { grid-column: 1 / -1; display: grid; grid-template-columns: 128px 1fr; gap: 16px; align-items: center; padding: 0; background: #1f4884; color: #fff; text-align: left; box-shadow: 2px 5px 10px #0004 } .tile.plan canvas { width: 128px; height: auto; margin: 0 }
 .prize button { display: block; width: 100% }
 .dlg .gift.plan canvas[data-done] { touch-action: none; cursor: grab } canvas[data-live]:active, canvas[data-done]:active { cursor: grabbing }
+/* pictures that open later, and taking progress along */
+.closed canvas { filter: grayscale(1); opacity: .35 } .closed p { font-size: 14px; font-weight: 700 }
+.add2 { grid-column: 1 / -1 }
+.keep { margin-top: 22px; padding-top: 16px; border-top: 2px dashed #33272a40; text-align: left } .keep p { margin: 2px 0 12px } .keep > .btn { width: 100%; margin-top: 10px } .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px } .two .btn { padding: 8px }
+.dlg textarea { display: block; width: 100%; height: 92px; margin: 14px 0 10px; padding: 10px; font: 500 16px/1.3 ui-monospace, monospace; border: 2px solid #33272a55; border-radius: 2px; background: #fff; color: #33272a; resize: none; word-break: break-all }
+.dlg label.pickfile { display: flex; margin: 0; position: relative; overflow: hidden; cursor: pointer } .dlg .pickfile input { position: absolute; inset: 0; height: 100%; opacity: 0; cursor: pointer } .pickfile:focus-within { outline: 3px solid #33272a }
+#bk { font-weight: 700; min-height: 1.5em; margin-top: 8px } .how { text-align: left; margin: 14px 0; padding-left: 22px } .how li { margin: 8px 0 }
