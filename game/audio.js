@@ -71,6 +71,8 @@ const Sound = (() => {
   const fx = {
     flap: (d = 0) => { const t = ac.currentTime + d, f = 1500 + Math.random() * 1700, b = hiss(ac, noise, t, 'bandpass', f, .9, .10 + Math.random() * .06, .012, .07, fxBus); b.frequency.exponentialRampToValueAtTime(f * .5, t + .09); hiss(ac, noise, t + .06, 'lowpass', 420, .4, .16, .002, .05, fxBus); },
     tick: () => hiss(ac, noise, ac.currentTime, 'bandpass', 2600 + Math.random() * 900, 1.2, .07, .003, .035, fxBus),
+    crumple: () => { for (let i = 0; i < 9; i++) hiss(ac, noise, ac.currentTime + i * .045 + Math.random() * .03, 'bandpass', 1800 + Math.random() * 3800, 1.4, .07 + Math.random() * .09, .004, .035 + Math.random() * .03, fxBus); },
+    bounce: (v = 1) => { const t = ac.currentTime; hiss(ac, noise, t, 'lowpass', 520, .5, .1 + .2 * v, .002, .06, fxBus); hiss(ac, noise, t, 'bandpass', 2600, 1.2, .03 + .06 * v, .002, .03, fxBus); },
     pick: () => { const t = ac.currentTime, b = hiss(ac, noise, t, 'bandpass', 2400, 1.1, .16, .02, .11, fxBus); b.frequency.linearRampToValueAtTime(5200, t + .12); },
     boop: () => { const m = [72, 74, 76, 79, 81][Math.random() * 5 | 0] + (scene.key || 0), t = ac.currentTime; tone(ac, t, hz(m), 'sine', .16, .004, .5, fxBus); tone(ac, t + .1, hz(m + 7), 'sine', .1, .004, .6, fxBus); fx.flap(.02); },
     no: () => { hiss(ac, noise, ac.currentTime, 'lowpass', 300, .6, .3, .002, .07, fxBus); },
