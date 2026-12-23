@@ -155,8 +155,8 @@ body:not(.bare) { padding-bottom: calc(66px + var(--safe-b)) }
 /* origami halves, event goals */
 .half { position: relative } .half::after { content: ''; position: absolute; top: 0; right: 0; width: 17px; height: 17px; background: #2f86b8; clip-path: polygon(0 0, 100% 0, 100% 100%) }
 .parts span { display: block } .parts .ok { text-decoration: line-through; opacity: .6 }
-.slide { animation: meet .9s cubic-bezier(.5, 0, .3, 1) .75s both } @keyframes meet { 0% { transform: translate(var(--dx), var(--dy)); opacity: 0 } 35% { transform: translate(var(--dx), var(--dy)); opacity: 1 } 100% { transform: none } }
-.dlg .gift .fig { overflow: visible } .whole .fig { animation: click .45s ease-out 1.62s both } @keyframes click { 0% { transform: none } 35% { transform: scale(1.14) rotate(-2deg) } 100% { transform: none } }
+.kusu { padding-top: 4px } .dlg .kusu canvas, .dlg canvas.big { display: block; width: min(230px, 100%); box-shadow: none; background: none; border-radius: 0; height: auto; margin: 0 auto; touch-action: pan-y; cursor: grab; filter: drop-shadow(3px 7px 6px #2a130a55) }
+.shelf button { display: block; width: 100% }
 .goals { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; padding: 14px 10px; margin: 0 0 20px; text-align: center; max-width: 560px } .goal div { height: 62px; display: grid; place-items: center } .goal .fig { width: 62px } .goal .swatch { width: 54px; height: 54px; margin: 0 } .goal i { width: 56px; height: 50px; background: var(--k) url(tex/cloth.jpg) 0 0/120px; background-blend-mode: multiply; box-shadow: 1px 3px 6px #0005 } .goal b { display: block; margin-top: 6px; font-size: 14px } .goal small { display: block; font-size: 13px; line-height: 1.25 } .goal.ok b { color: #2b7a43 } .goal:not(.ok) div { opacity: .72 }
 .ev .swatch { width: 84px; height: 84px; margin: 0 }
-.whole h3, .whole p { animation: named .35s ease-out 1.7s both } @keyframes named { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
+.dlg canvas.big { width: min(300px, 100%) }

@@ -36,4 +36,4 @@ Seventeen bonus worlds of six puzzles each. Four have a paper of their own, writ
 
 **Levels and events.** 150 levels: the first 100 teach ten strategies (`ladder.js`), the last 50 mix the special papers (`extra.js`). Every weekend has three puzzles about one paper, and each of the four seasons has seven: three pictures that return and four that are new each year, made up to the end of 2028. `tools/make_extra.js` builds these and `tools/check_extra.js` proves them.
 
-**Rewards.** The 39 origami come in two halves. Every third level gives the first half of a world's figure, and the world gives the second. Patterned papers come from dailies, every tenth level, weekends and seasons.
+**Rewards.** Each world has a figure folded from one sheet (9 stars) and a kusudama: modular origami in 3D, built from 12 to 60 separate units (`kusudama.js`). Every sixth level gives the first half of a kusudama and 18 stars in its world give the second; the tabs of one half slide into the pockets of the other. Patterned papers come from dailies, every tenth level, weekends and seasons.
