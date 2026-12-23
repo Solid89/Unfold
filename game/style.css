@@ -1,0 +1,113 @@
+:root { color-scheme: light; --ink: #33272a; --paper: #fdf6e7; --cloth: #d9cdb8; --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px) }
+* { box-sizing: border-box; min-width: 0 }
+[hidden] { display: none !important }
+html { -webkit-text-size-adjust: 100% }
+body { margin: 0; font: 500 16px/1.45 "Zen Maru Gothic", "Hiragino Maru Gothic ProN", ui-rounded, system-ui, sans-serif; color: var(--ink); background: var(--cloth) url(tex/cloth.jpg) 0 0/300px; background-blend-mode: multiply; overflow-x: clip; min-height: 100dvh }
+h1, h2, h3, p { margin: 0 }
+h1 { font-weight: 900; font-size: clamp(44px, 12vw, 76px); line-height: 1; letter-spacing: -.02em }
+h2 { font-weight: 900; font-size: clamp(28px, 6.5vw, 42px); line-height: 1.05 }
+h3 { font-weight: 900; font-size: 19px; line-height: 1.2 }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; min-height: 44px; min-width: 44px; padding: 0; text-align: left; touch-action: manipulation; -webkit-tap-highlight-color: transparent }
+:focus-visible { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 6px #222 }
+.w { width: min(1040px, 100% - 32px); margin-inline: auto }
+.fig { width: 100%; height: auto; display: block; filter: drop-shadow(2px 4px 3px #2a130a55) }
+.paper { background: var(--paper) url(tex/cotton.jpg) 0 0/260px; background-blend-mode: multiply; color: var(--ink); box-shadow: 0 1px 1px #2a130a40, 3px 7px 14px #2a130a45; border-radius: 2px }
+.stars { display: inline-flex; gap: 3px; vertical-align: middle }
+.stars svg { width: 1.25em; height: 1.25em }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 20px; font-weight: 900; background: #e2563f url(tex/laid.jpg) 0 0/220px; background-blend-mode: multiply; color: #fff; box-shadow: 0 1px 1px #2a130a50, 2px 5px 8px #2a130a45; border-radius: 2px; transition: transform .12s }
+.btn:active { transform: translateY(2px) }
+.btn.alt { background-color: #fdf6e7; color: var(--ink) }
+.ico { display: grid; place-items: center; width: 46px; height: 46px; flex: none }
+.ico svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round }
+
+/* world map */
+.sky { position: relative; padding: calc(18px + var(--safe-t)) 0 96px; background: var(--c) url(tex/washi.jpg) 0 0/420px; background-blend-mode: multiply; color: var(--on); overflow: hidden }
+.sky .w { position: relative }
+.sky .flake { position: absolute; fill: #fff; opacity: .9; filter: drop-shadow(1px 3px 2px #0005) }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 8px }
+.top > div { display: flex; align-items: center }
+.total { font-weight: 900; font-size: 20px; display: inline-flex; align-items: center; gap: 6px }
+.total svg { width: 26px; height: 26px }
+.sky h1 { margin: 14px 0 6px }
+.sky .lead { max-width: 34ch; font-size: 17px }
+.today { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 16px; margin-top: 24px }
+.card { display: grid; grid-template-columns: 104px 1fr; gap: 16px; align-items: center; padding: 14px; width: 100% }
+.card canvas, .card .fig { width: 100%; display: block }
+.card p { font-size: 15px }
+.card b { display: block; margin-top: 6px }
+.land { position: relative; margin-top: -64px; filter: drop-shadow(0 -3px 4px #2a130a50) }
+.land button { display: block; width: 100%; padding: 92px 0 100px; background: var(--c) var(--tx) 0 0/360px; background-blend-mode: multiply; color: var(--on); clip-path: var(--cut) }
+.land .w { display: grid; grid-template-columns: 1fr minmax(110px, 220px); gap: 20px; align-items: center }
+.land:nth-of-type(even) .w { grid-template-columns: minmax(110px, 220px) 1fr }
+.land:nth-of-type(even) .pic { order: -1 }
+.land .fig { transition: transform .25s }
+.land button:hover .fig { transform: rotate(-3deg) scale(1.04) }
+.land p { margin-top: 8px; font-weight: 700 }
+.land .bar { margin-top: 10px }
+.bar { height: 10px; background: #0003; max-width: 260px }
+.bar i { display: block; height: 100%; background: currentColor }
+.land:last-child button { padding-bottom: calc(60px + var(--safe-b)) }
+
+/* inner pages */
+.head { background: var(--c) url(tex/washi.jpg) 0 0/420px; background-blend-mode: multiply; color: var(--on); padding: calc(10px + var(--safe-t)) 0 26px; box-shadow: 0 3px 8px #2a130a50 }
+.head .row { display: flex; align-items: center; gap: 6px; margin-left: -12px }
+.head .row + * { margin-top: 6px }
+.head p { max-width: 56ch; margin-top: 6px }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 18px; padding: 26px 0 }
+.pz { padding: 10px 10px 12px; width: 100%; transition: transform .15s }
+.pz:hover { transform: translateY(-3px) rotate(-.6deg) }
+.pz canvas { width: 100%; display: block; margin-bottom: 10px }
+.pz small { display: block; font-size: 14px }
+.prizes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; padding-bottom: 40px }
+.prize { display: grid; grid-template-columns: 84px 1fr; gap: 14px; align-items: center; padding: 12px }
+.shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 22px 16px; padding: 26px 0; text-align: center }
+.shelf .fig { width: 78%; margin: 0 auto 8px }
+.shelf small { display: block; font-size: 14px }
+.on-cloth { color: var(--cink, #33272a) }
+.sw { display: flex; flex-wrap: wrap; gap: 14px; padding: 14px 0 50px }
+.sw button { width: 108px; font-size: 14px; text-align: center; font-weight: 700 }
+.sw i { display: block; height: 76px; background: var(--k) url(tex/cloth.jpg) 0 0/170px; background-blend-mode: multiply; box-shadow: 2px 4px 8px #0005; margin-bottom: 6px }
+.sw [aria-pressed=true] i { outline: 4px solid #fff; outline-offset: -8px }
+.ev { margin: 0 0 18px; padding: 18px }
+
+/* play */
+.play { height: 100dvh; min-height: 520px; display: flex; flex-direction: column; align-items: center; padding: calc(4px + var(--safe-t)) 10px calc(10px + var(--safe-b)); overflow: hidden; color: var(--cink, #33272a) }
+.play header { display: grid; grid-template-columns: 46px 1fr 46px; align-items: center; width: 100%; max-width: 620px; text-align: center }
+.play header small { display: block; font-size: 15px; font-weight: 700 }
+.play header .stars { font-size: 18px }
+.stage { flex: 1; min-height: 0; width: 100%; display: grid; place-items: center }
+.stage canvas { touch-action: manipulation; cursor: pointer }
+.coach { font-weight: 700; min-height: 24px; text-align: center; font-size: 15px; padding: 2px 0 14px }
+.stacks { display: flex; justify-content: center; gap: 10px; width: 100%; max-width: 460px }
+.stacks button { flex: 1; max-width: 66px; aspect-ratio: 1; min-height: 0; position: relative; transition: transform .16s }
+.stacks i { position: absolute; inset: 0; background: var(--k) var(--tx) 0 0/150px; background-blend-mode: multiply; box-shadow: 0 1px 1px #2a130a66, 1px 3px 4px #2a130a40 }
+.stacks i:nth-child(1) { transform: rotate(4deg) translate(1px, 3px) }
+.stacks i:nth-child(2) { transform: rotate(-3deg) translate(-1px, 1px) }
+.stacks [aria-pressed=true] { transform: translateY(-9px) scale(1.08) }
+.stacks [aria-pressed=true] i:nth-child(3) { outline: 3px solid #fff; outline-offset: -7px }
+.stacks .tip i:nth-child(3) { animation: nod .7s infinite alternate }
+@keyframes nod { to { transform: translateY(-7px) } }
+.tools { display: flex; gap: 10px; margin-top: 14px; width: 100%; max-width: 460px }
+.tools .btn { flex: 1; padding: 6px 8px; font-size: 15px; line-height: 1.15; text-align: center }
+.tools .btn:disabled { opacity: .5; cursor: default }
+
+/* dialogs */
+#modal { position: fixed; inset: 0; display: grid; place-items: center; padding: 16px; background: #2a130a8c; overflow: auto; z-index: 5 }
+.dlg { width: min(400px, 100%); padding: 24px; text-align: center; animation: open .35s cubic-bezier(.2, 1.3, .5, 1) }
+@keyframes open { from { transform: perspective(700px) rotateX(-70deg); opacity: 0 } }
+.dlg .big { font-size: 46px; margin: 14px 0 8px; gap: 8px }
+.big svg { animation: pop .45s backwards cubic-bezier(.2, 1.7, .5, 1) }
+.big svg:nth-child(2) { animation-delay: .22s } .big svg:nth-child(3) { animation-delay: .44s }
+@keyframes pop { from { transform: scale(0) rotate(-80deg) } }
+.dlg canvas { width: 118px; display: block; margin: 0 auto 14px; box-shadow: 2px 5px 9px #0005 }
+.dlg .gift { margin: 16px 0 0; padding: 14px; background: #f2b23355 }
+.dlg .gift .fig { width: 112px; margin: 0 auto 6px }
+.dlg .go { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px }
+.dlg .go .btn { flex: 1 1 120px }
+.dlg label { display: grid; gap: 4px; text-align: left; font-weight: 700; margin-top: 16px }
+.dlg input { width: 100%; height: 44px; accent-color: #e2563f }
+#say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+@media (max-width: 500px) { .land .w, .land:nth-of-type(even) .w { grid-template-columns: 1fr 1fr } .land h2 { font-size: 27px } }
+@media (max-width: 420px) { .card { grid-template-columns: 84px 1fr } }
+@media (min-width: 800px) { .land button { padding: 110px 0 120px } }
+@media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important } }
