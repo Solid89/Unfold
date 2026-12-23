@@ -10,7 +10,7 @@ The playable game. Plain HTML, CSS and JavaScript with no build step. To run it 
 | `board.js` | Paper drawing and folding |
 | `audio.js` | Lo-fi music and paper sounds, generated live |
 | `papers.js` | Patterned papers won from daily puzzles |
-| `mural.js` | The twelve monthly murals |
+| `mural.js` | The monthly murals: 24 moving scenes in two sets; three-star days get gold edges |
 | `maker.js` | The puzzle maker |
 | `figures.js` | Origami collectables |
 | `app.js`, `style.css` | Screens, progress, stars |
