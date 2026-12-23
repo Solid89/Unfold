@@ -44,6 +44,7 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .land:nth-of-type(even) .w { grid-template-columns: minmax(200px, 400px) 1fr }
 .land:nth-of-type(even) .pic { order: -1 }
 .land .pic { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: center } .land .pic .fig { width: 100%; height: auto; max-height: 190px }
+.more { padding: 24px 0 34px; text-align: center }
 .land .fig { transition: transform .25s }
 @media (hover: hover) { .land button:hover .fig { transform: rotate(-3deg) scale(1.04) } }
 .land p { margin-top: 8px; font-weight: 700 }

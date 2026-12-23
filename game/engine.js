@@ -22,13 +22,17 @@ const Engine = (() => {
   }
   function build(src) {
     if (src.startsWith('raw:')) { const [, d, c] = src.split(':'); if (!/^[0-9a-f]{30}$/.test(d) || c.length !== N) throw Error('bad puzzle'); return finish([...d].flatMap(h => [...parseInt(h, 16).toString(2).padStart(4, '0')].map(Number)), [...c]); }
-    const at = painter(src), diag = [], col = [];
+    const parts = src.split(';').map(s => s.trim()), mark = k => parts.filter(s => s[0] === k).map(s => s.slice(1).trim().split(/\s+/).map(p => p.split(',').map(Number)));
+    const at = painter(parts.filter(s => !/^[?&]/.test(s)).join(';')), diag = [], col = [];
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       const n = at(x + .5, y + .17), e = at(x + .83, y + .5), s = at(x + .5, y + .83), w = at(x + .17, y + .5);
       let d = n === w && s === e && n !== s ? 0 : n === e && s === w && n !== s ? 1 : (x + y) % 2;
       diag.push(d); col.push(d ? n : n, s);
     }
-    return finish(diag, col);
+    const b = finish(diag, col), id = ([x, y]) => { const i = (y | 0) * W + (x | 0), fx = x % 1, fy = y % 1; return 2 * i + (diag[i] ? (fy > fx ? 1 : 0) : (fx + fy > 1 ? 1 : 0)); };
+    b.veil = new Set(mark('?').flat().flatMap(p => flood(b, col, id(p))));                       // glow paper: its colour is hidden until something is unfolded beside it
+    const links = mark('&').map(g => g.flatMap(p => flood(b, col, id(p)))); if (links.length) b.link = new Map(links.flatMap(g => g.map(i => [i, g])));   // linked paper: the pieces always change together
+    return b;
   }
   // d=0: cut "/", triangles top-left + bottom-right.  d=1: cut "\", top-right + bottom-left.
   function finish(diag, col) {
@@ -45,12 +49,13 @@ const Engine = (() => {
       if (x < W - 1) link(side[i].e, side[i + 1].w, [x + 1, y], [x + 1, y + 1]);
       if (y < H - 1) link(side[i].s, side[i + W].n, [x, y + 1], [x + 1, y + 1]);
     }
-    return { diag, col, tri, adj, paints: [...new Set(col)].filter(c => c !== '$' && c !== '~') };
+    return { diag, col, tri, adj, paints: [...new Set(col.map(c => c[0]))].filter(c => c !== '$' && c !== '~') };
   }
-  const flood = (b, col, start) => { const seen = new Set([start]); for (const i of seen) for (const [j] of b.adj[i]) if (col[j] === col[start]) seen.add(j); return [...seen]; };
+  // A colour letter can carry a mark: 'T*' is teal under ice, 'T!' is teal ember. Pieces join by letter alone.
+  const flood = (b, col, start) => { const seen = new Set([start]), k = col[start][0]; for (const i of seen) { for (const [j] of b.adj[i]) if (col[j][0] === k) seen.add(j); if (b.link && b.link.has(i)) for (const j of b.link.get(i)) if (col[j][0] === k) seen.add(j); } return [...seen]; };
   function graph(b, col) {
     const id = Array(N).fill(-1), nodes = [];
-    for (let i = 0; i < N; i++) if (id[i] < 0) { const t = flood(b, col, i); t.forEach(k => id[k] = nodes.length); nodes.push({ c: col[i] === '$' ? 30 : col[i] === '~' ? 31 : b.paints.indexOf(col[i]), t: t[0], size: t.length, adj: 0 }); }
+    for (let i = 0; i < N; i++) if (id[i] < 0) { const t = flood(b, col, i); t.forEach(k => id[k] = nodes.length); nodes.push({ c: col[i] === '$' ? 30 : col[i] === '~' ? 31 : b.paints.indexOf(col[i][0]), t: t[0], size: t.length, adj: 0 }); }
     if (nodes.length <= 31) for (let i = 0; i < N; i++) for (const [j] of b.adj[i]) if (id[i] !== id[j]) nodes[id[i]].adj |= 1 << id[j];
     return { id, nodes };
   }
@@ -60,12 +65,33 @@ const Engine = (() => {
   const special = c => c === '$' || c === '~';
   // every triangle that changes when region t becomes c
   function touched(b, col, t) { const r = flood(b, col, t), s = new Set(r); for (const i of r) for (const [j] of b.adj[i]) if (col[j] === '~' && !s.has(j)) flood(b, col, j).forEach(k => s.add(k)); return [...s]; }
-  function play(b, col, t, c) { const o = col.slice(); touched(b, col, t).forEach(i => o[i] = c); return o; }
-  const done = col => { const f = col.find(c => c !== '$'); return f !== '~' && col.every(c => c === '$' || c === f); };
+  // ice only cracks the first time and keeps its colour; ember that is still burning moves on to the next colour after every move
+  const after = (b, c) => b.paints[(b.paints.indexOf(c[0]) + 1) % b.paints.length] + '!';
+  function play(b, col, t, c) { const o = col.slice(); touched(b, col, t).forEach(i => o[i] = o[i][1] === '*' ? o[i][0] : c); for (let i = 0; i < N; i++) if (o[i][1] === '!') o[i] = after(b, o[i]); return o; }
+  const done = col => { const f = col.find(c => c !== '$')[0]; return f !== '~' && col.every(c => c === '$' || c[0] === f); };
+
+  // exact solver for ice and ember, whose pieces do not simply melt together: tries every move, one depth at a time
+  function solveTwist(b, col, { max = 12, budget = 4e5 } = {}) {
+    const id = Array(N).fill(-1), nodes = [], K = b.paints.length; for (let i = 0; i < N; i++) if (id[i] < 0) { const q = new Set([i]); for (const x of q) for (const [j] of b.adj[x]) if (col[j] === col[i]) q.add(j); q.forEach(x => id[x] = nodes.length); nodes.push({ t: i, c: b.paints.indexOf(col[i][0]), f: col[i][1] === '*' ? 1 : col[i][1] === '!' ? 2 : 0 }); }
+    const n = nodes.length; if (n > 31) return { moves: null, exact: false, n }; const adj = Array(n).fill(0); for (let i = 0; i < N; i++) for (const [j] of b.adj[i]) if (id[i] !== id[j]) adj[id[i]] |= 1 << id[j];
+    const bound = s => { let m = 0, a = 0, k = 0; for (const v of s) { a |= 1 << (v >> 2); if ((v & 3) !== 2) m |= 1 << (v >> 2); } if (!(a & a - 1)) return 0; for (; m; m &= m - 1) k++; return Math.max(1, k - 1); };
+    let count = 0, stop = false, seen; const s0 = nodes.map(v => v.c << 2 | v.f), path = [];
+    const dfs = (s, left) => {
+      const lb = bound(s); if (!lb) return true; if (lb > left) return false; if (++count > budget) { stop = true; return false; }
+      const key = String.fromCharCode(...s.map(v => v + 1)); if (seen.get(key) >= left) return false; seen.set(key, left);
+      const opts = []; for (let did = 0, v = 0; v < n; v++) { if (did >> v & 1) continue; let r = 1 << v, f = r, ring = 0; while (f) { let nx = 0; for (let m = f; m; m &= m - 1) nx |= adj[31 - Math.clz32(m & -m)]; ring |= nx; f = 0; for (let m = nx & ~r; m; m &= m - 1) { const u = 31 - Math.clz32(m & -m); if (s[u] >> 2 === s[v] >> 2) f |= 1 << u; } r |= f; } did |= r; ring &= ~r; const by = Array(K).fill(0); for (let m = ring; m; m &= m - 1) by[s[31 - Math.clz32(m & -m)] >> 2]++; for (let c = 0; c < K; c++) if (c !== s[v] >> 2) opts.push([by[c], v, c, r]); }
+      opts.sort((p, q) => q[0] - p[0]);
+      for (const [, v, c, r] of opts) { const o = s.slice(); for (let i = 0; i < n; i++) { if (r >> i & 1) o[i] = (o[i] & 3) === 1 ? o[i] & ~3 : c << 2; if ((o[i] & 3) === 2) o[i] = ((o[i] >> 2) + 1) % K << 2 | 2; } path.push([v, c]); if (dfs(o, left - 1)) return true; path.pop(); if (stop) return false; }
+      return false;
+    };
+    const lb = bound(s0); for (let d = lb; d <= max; d++) { seen = new Map(); if (dfs(s0, d)) return { moves: path.map(([v, c]) => ({ t: nodes[v].t, c: b.paints[c] })), exact: true, lb, n, count }; if (stop) break; }
+    return { moves: null, exact: false, lb, n, count };
+  }
 
   // ---- exact solver: iterative deepening. Gold is a wall, so it is left out of the graph.
   // A position needs at least max(colours - 1, the summed radius of its separate parts) moves.
   function solve(b, col, { max = 12, budget = 4e5, anyColour = false } = {}) {
+    if (col.some(c => c.length > 1)) return solveTwist(b, col, { max, budget });
     const { nodes } = graph(b, col), n = nodes.length, K = b.paints.length, V = 31;
     if (n > 31) return { moves: null, exact: false, n };
     let alive0 = 0, vel = false; nodes.forEach((v, i) => { if (v.c !== 30) alive0 |= 1 << i; if (v.c === V) vel = true; });

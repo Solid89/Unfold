@@ -20,7 +20,9 @@ const Sound = (() => {
     m9: { key: -3, bpm: 64, air: 'wind', extra: 'owl', lead: 'glass' }, m10: { key: -5, bpm: 70, air: 'wind', extra: 'owl', lead: 'pluck' }, m11: { key: 3, bpm: 66, air: 'rain', extra: 'clink' }, m12: { key: 0, bpm: 60, air: 'wind', extra: 'bell', lead: 'glass' },
     m13: { key: -4, bpm: 56, air: 'wind', extra: 'chime', lead: 'glass', drums: 0 }, m14: { key: 6, bpm: 80, air: 'hush', extra: 'clink', lead: 'pluck' }, m15: { key: 2, bpm: 82, air: 'wind', extra: 'birds', lead: 'pluck' }, m16: { key: -1, bpm: 64, air: 'rain', extra: 'birds' },
     m17: { key: 3, bpm: 62, air: 'wind', extra: 'bell', lead: 'glass' }, m18: { key: 5, bpm: 80, air: 'hush', extra: 'clink' }, m19: { key: 1, bpm: 74, air: 'waves', extra: 'bell', lead: 'pluck' }, m20: { key: -5, bpm: 60, air: 'waves', extra: 'bell', lead: 'glass' },
-    m21: { key: 4, bpm: 84, air: 'wind', extra: 'clink', lead: 'pluck' }, m22: { key: -3, bpm: 68, air: 'wind', extra: 'owl', lead: 'glass' }, m23: { key: -2, bpm: 58, air: 'hush', extra: 'birds', lead: 'glass', drums: 0 }, m24: { key: 0, bpm: 70, air: 'hush', extra: 'chime', lead: 'pluck' }
+    m21: { key: 4, bpm: 84, air: 'wind', extra: 'clink', lead: 'pluck' }, m22: { key: -3, bpm: 68, air: 'wind', extra: 'owl', lead: 'glass' }, m23: { key: -2, bpm: 58, air: 'hush', extra: 'birds', lead: 'glass', drums: 0 }, m24: { key: 0, bpm: 70, air: 'hush', extra: 'chime', lead: 'pluck' },
+    quilt: { key: 1, bpm: 70, air: 'hush', extra: 'clink', lead: 'pluck' }, sky: { key: -1, bpm: 58, air: 'wind', extra: 'chime', lead: 'glass', drums: 0 }, desert: { key: -6, bpm: 74, air: 'wind', extra: 'bell', lead: 'pluck' }, snow: { key: 3, bpm: 64, air: 'wind', extra: 'chime', lead: 'glass' },
+    carnival: { key: 6, bpm: 86, air: 'hush', extra: 'bell', lead: 'pluck' }, music: { key: 0, bpm: 82, extra: 'clink', lead: 'pluck' }, clock: { key: -2, bpm: 78, air: 'hush', extra: 'tick', lead: 'pluck' }, city: { key: -4, bpm: 80, air: 'rain', extra: 'clink' }, story: { key: 2, bpm: 66, air: 'hush', extra: 'chime', lead: 'glass' }, volcano: { key: -7, bpm: 72, air: 'simmer', extra: 'bell' }
   };
   let scene = SCENES.home, airStop = null, sceneName = 'home', lick = [];
   function air(c, nb, kind, out) {                          // returns a function that fades it out
@@ -34,6 +36,7 @@ const Sound = (() => {
     owl: (c, nb, t, o) => { for (const d of [0, .34, .55]) { const q = tone(c, t + d, 392, 'sine', .035, .05, .24, o); q.frequency.linearRampToValueAtTime(360, t + d + .25); } },
     bell: (c, nb, t, o) => [1, 2.76, 5.4].forEach((k, i) => tone(c, t, 330 * k, 'sine', .035 / (i + 1), .004, 2.6 / (i + 1), o)),
     clink: (c, nb, t, o) => [0, .09].forEach(d => tone(c, t + d, 2700 + Math.random() * 500, 'sine', .016, .002, .16, o)),
+    tick: (c, nb, t, o) => { for (let i = 0; i < 6; i++) tone(c, t + i * .5, i % 2 ? 1500 : 1900, 'triangle', .02, .001, .04, o); },
     chime: (c, nb, t, o) => { for (let i = 0; i < 4; i++) tone(c, t + i * .16, hz(84 + [0, 2, 4, 7, 9][Math.random() * 5 | 0] + (scene.key || 0)), 'sine', .018, .004, 1.6, o); }
   };
   function setScene(n) { const s = SCENES[n] || SCENES.home; if (n === sceneName) return; sceneName = n; scene = s; if (ac) { if (airStop) airStop(); airStop = air(ac, noise, s.air, musicBus); } }
