@@ -9,28 +9,22 @@ const Sound = (() => {
   // ---- music
   const A = [[50, 60, 64, 65, 69], [43, 59, 64, 65, 69], [48, 59, 62, 64, 67], [45, 55, 60, 64, 71]], B = [[41, 57, 60, 64, 67], [40, 55, 59, 62, 67], [50, 57, 60, 64, 65], [43, 57, 59, 62, 65]];
   const SCALE = [72, 74, 76, 79, 81, 84];
-  // Every world has its own key, tempo, lead sound and air. drums 0 = none.
+  // Every world has its own key, tempo, lead sound and small extra sound. drums 0 = none. No rain, waves, wind or tape hiss: only notes.
   const SCENES = {
-    home: {}, shapes: { bpm: 76 }, garden: { key: 2, bpm: 70, air: 'rain', extra: 'birds' }, palace: { key: -2, bpm: 72, lead: 'pluck', air: 'hush', extra: 'bell' },
-    kitchen: { key: 5, bpm: 80, air: 'simmer', extra: 'clink' }, woodland: { key: -3, bpm: 68, air: 'wind', extra: 'owl' }, glass: { key: 4, bpm: 66, air: 'hush', extra: 'chime', lead: 'glass' },
-    ocean: { key: -5, bpm: 64, air: 'waves', lead: 'glass' }, lights: { key: 0, bpm: 72, air: 'wind', extra: 'chime', lead: 'glass' }, blossom: { key: 3, bpm: 72, extra: 'birds', air: 'hush', lead: 'pluck' },
-    midsummer: { key: 5, bpm: 78, extra: 'birds', air: 'waves' }, harvest: { key: -4, bpm: 68, air: 'wind', extra: 'owl' }, relax: { key: -2, bpm: 58, air: 'rain', drums: 0, lead: 'glass' },
-    m1: { key: 1, bpm: 62, air: 'wind', extra: 'chime', lead: 'glass', drums: 0 }, m2: { key: -2, bpm: 68, air: 'waves', extra: 'bell', lead: 'pluck' }, m3: { key: 4, bpm: 70, air: 'hush', extra: 'birds', lead: 'pluck' }, m4: { key: 7, bpm: 78, air: 'wind', extra: 'birds' },
-    m5: { key: 2, bpm: 60, air: 'hush', extra: 'chime', lead: 'pluck' }, m6: { key: 5, bpm: 76, air: 'waves', extra: 'birds' }, m7: { key: -6, bpm: 56, air: 'waves', extra: 'chime', lead: 'glass', drums: 0 }, m8: { key: -1, bpm: 72, air: 'waves', lead: 'pluck' },
-    m9: { key: -3, bpm: 64, air: 'wind', extra: 'owl', lead: 'glass' }, m10: { key: -5, bpm: 70, air: 'wind', extra: 'owl', lead: 'pluck' }, m11: { key: 3, bpm: 66, air: 'rain', extra: 'clink' }, m12: { key: 0, bpm: 60, air: 'wind', extra: 'bell', lead: 'glass' },
-    m13: { key: -4, bpm: 56, air: 'wind', extra: 'chime', lead: 'glass', drums: 0 }, m14: { key: 6, bpm: 80, air: 'hush', extra: 'clink', lead: 'pluck' }, m15: { key: 2, bpm: 82, air: 'wind', extra: 'birds', lead: 'pluck' }, m16: { key: -1, bpm: 64, air: 'rain', extra: 'birds' },
-    m17: { key: 3, bpm: 62, air: 'wind', extra: 'bell', lead: 'glass' }, m18: { key: 5, bpm: 80, air: 'hush', extra: 'clink' }, m19: { key: 1, bpm: 74, air: 'waves', extra: 'bell', lead: 'pluck' }, m20: { key: -5, bpm: 60, air: 'waves', extra: 'bell', lead: 'glass' },
-    m21: { key: 4, bpm: 84, air: 'wind', extra: 'clink', lead: 'pluck' }, m22: { key: -3, bpm: 68, air: 'wind', extra: 'owl', lead: 'glass' }, m23: { key: -2, bpm: 58, air: 'hush', extra: 'birds', lead: 'glass', drums: 0 }, m24: { key: 0, bpm: 70, air: 'hush', extra: 'chime', lead: 'pluck' },
-    quilt: { key: 1, bpm: 70, air: 'hush', extra: 'clink', lead: 'pluck' }, sky: { key: -1, bpm: 58, air: 'wind', extra: 'chime', lead: 'glass', drums: 0 }, desert: { key: -6, bpm: 74, air: 'wind', extra: 'bell', lead: 'pluck' }, snow: { key: 3, bpm: 64, air: 'wind', extra: 'chime', lead: 'glass' },
-    carnival: { key: 6, bpm: 86, air: 'hush', extra: 'bell', lead: 'pluck' }, music: { key: 0, bpm: 82, extra: 'clink', lead: 'pluck' }, clock: { key: -2, bpm: 78, air: 'hush', extra: 'tick', lead: 'pluck' }, city: { key: -4, bpm: 80, air: 'rain', extra: 'clink' }, story: { key: 2, bpm: 66, air: 'hush', extra: 'chime', lead: 'glass' }, volcano: { key: -7, bpm: 72, air: 'simmer', extra: 'bell' }
+    home: {}, shapes: { bpm: 76 }, garden: { key: 2, bpm: 70, extra: 'birds' }, palace: { key: -2, bpm: 72, lead: 'pluck', extra: 'bell' },
+    kitchen: { key: 5, bpm: 80, extra: 'clink' }, woodland: { key: -3, bpm: 68, extra: 'owl' }, glass: { key: 4, bpm: 66, extra: 'chime', lead: 'glass' },
+    ocean: { key: -5, bpm: 64, lead: 'glass' }, lights: { key: 0, bpm: 72, extra: 'chime', lead: 'glass' }, blossom: { key: 3, bpm: 72, extra: 'birds', lead: 'pluck' },
+    midsummer: { key: 5, bpm: 78, extra: 'birds' }, harvest: { key: -4, bpm: 68, extra: 'owl' }, relax: { key: -2, bpm: 58, drums: 0, lead: 'glass' },
+    m1: { key: 1, bpm: 62, extra: 'chime', lead: 'glass', drums: 0 }, m2: { key: -2, bpm: 68, extra: 'bell', lead: 'pluck' }, m3: { key: 4, bpm: 70, extra: 'birds', lead: 'pluck' }, m4: { key: 7, bpm: 78, extra: 'birds' },
+    m5: { key: 2, bpm: 60, extra: 'chime', lead: 'pluck' }, m6: { key: 5, bpm: 76, extra: 'birds' }, m7: { key: -6, bpm: 56, extra: 'chime', lead: 'glass', drums: 0 }, m8: { key: -1, bpm: 72, lead: 'pluck' },
+    m9: { key: -3, bpm: 64, extra: 'owl', lead: 'glass' }, m10: { key: -5, bpm: 70, extra: 'owl', lead: 'pluck' }, m11: { key: 3, bpm: 66, extra: 'clink' }, m12: { key: 0, bpm: 60, extra: 'bell', lead: 'glass' },
+    m13: { key: -4, bpm: 56, extra: 'chime', lead: 'glass', drums: 0 }, m14: { key: 6, bpm: 80, extra: 'clink', lead: 'pluck' }, m15: { key: 2, bpm: 82, extra: 'birds', lead: 'pluck' }, m16: { key: -1, bpm: 64, extra: 'birds' },
+    m17: { key: 3, bpm: 62, extra: 'bell', lead: 'glass' }, m18: { key: 5, bpm: 80, extra: 'clink' }, m19: { key: 1, bpm: 74, extra: 'bell', lead: 'pluck' }, m20: { key: -5, bpm: 60, extra: 'bell', lead: 'glass' },
+    m21: { key: 4, bpm: 84, extra: 'clink', lead: 'pluck' }, m22: { key: -3, bpm: 68, extra: 'owl', lead: 'glass' }, m23: { key: -2, bpm: 58, extra: 'birds', lead: 'glass', drums: 0 }, m24: { key: 0, bpm: 70, extra: 'chime', lead: 'pluck' },
+    quilt: { key: 1, bpm: 70, extra: 'clink', lead: 'pluck' }, sky: { key: -1, bpm: 58, extra: 'chime', lead: 'glass', drums: 0 }, desert: { key: -6, bpm: 74, extra: 'bell', lead: 'pluck' }, snow: { key: 3, bpm: 64, extra: 'chime', lead: 'glass' },
+    carnival: { key: 6, bpm: 86, extra: 'bell', lead: 'pluck' }, music: { key: 0, bpm: 82, extra: 'clink', lead: 'pluck' }, clock: { key: -2, bpm: 78, extra: 'tick', lead: 'pluck' }, city: { key: -4, bpm: 80, extra: 'clink' }, story: { key: 2, bpm: 66, extra: 'chime', lead: 'glass' }, volcano: { key: -7, bpm: 72, extra: 'bell' }
   };
-  let scene = SCENES.home, airStop = null, sceneName = 'home', lick = [];
-  function air(c, nb, kind, out) {                          // returns a function that fades it out
-    if (!kind) return null; const s = c.createBufferSource(), g = c.createGain(), f = c.createBiquadFilter(), f2 = c.createBiquadFilter(), lfo = c.createOscillator(), lg = c.createGain();
-    s.buffer = nb; s.loop = true; const [t1, fr, t2, fr2, lev, rate, dep] = { rain: ['highpass', 900, 'lowpass', 6500, .05, .07, .012], waves: ['lowpass', 620, 'highpass', 60, .16, .09, .13], wind: ['bandpass', 380, 'lowpass', 900, .16, .06, .1], simmer: ['bandpass', 240, 'lowpass', 700, .12, 3.1, .03], hush: ['lowpass', 500, 'highpass', 90, .035, .05, .015] }[kind];
-    f.type = t1; f.frequency.value = fr; f2.type = t2; f2.frequency.value = fr2; g.gain.setValueAtTime(0, c.currentTime); g.gain.linearRampToValueAtTime(lev, c.currentTime + 2.5); lfo.frequency.value = rate; lg.gain.value = dep; lfo.connect(lg); lg.connect(g.gain);
-    s.connect(f); f.connect(f2); f2.connect(g); g.connect(out); s.start(); lfo.start(); return () => { const t = c.currentTime; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, .5); lg.gain.setTargetAtTime(0, t, .3); s.stop(t + 3); lfo.stop(t + 3); };
-  }
+  let scene = SCENES.home, sceneName = 'home', lick = [];
   const extras = {
     birds: (c, nb, t, o) => { const f = 2300 + Math.random() * 1400; for (let i = 0; i < 2 + Math.random() * 3; i++) { const q = tone(c, t + i * .13, f, 'sine', .022, .01, .07, o); q.frequency.linearRampToValueAtTime(f * (1.15 + Math.random() * .2), t + i * .13 + .06); } },
     owl: (c, nb, t, o) => { for (const d of [0, .34, .55]) { const q = tone(c, t + d, 392, 'sine', .035, .05, .24, o); q.frequency.linearRampToValueAtTime(360, t + d + .25); } },
@@ -39,12 +33,11 @@ const Sound = (() => {
     tick: (c, nb, t, o) => { for (let i = 0; i < 6; i++) tone(c, t + i * .5, i % 2 ? 1500 : 1900, 'triangle', .02, .001, .04, o); },
     chime: (c, nb, t, o) => { for (let i = 0; i < 4; i++) tone(c, t + i * .16, hz(84 + [0, 2, 4, 7, 9][Math.random() * 5 | 0] + (scene.key || 0)), 'sine', .018, .004, 1.6, o); }
   };
-  function setScene(n) { const s = SCENES[n] || SCENES.home; if (n === sceneName) return; sceneName = n; scene = s; if (ac) { if (airStop) airStop(); airStop = air(ac, noise, s.air, musicBus); } }
+  function setScene(n) { const s = SCENES[n] || SCENES.home; if (n === sceneName) return; sceneName = n; scene = s; }
   function warm(c, out) {                                   // tape-ish colour for the whole band
     const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3800; lp.Q.value = .3;
     const comp = c.createDynamicsCompressor(); comp.threshold.value = -20; comp.ratio.value = 3; lp.connect(comp); comp.connect(out);
-    const b = c.createBuffer(1, c.sampleRate * 5, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() - .5) * .006 + (Math.random() < .00009 ? (Math.random() - .5) * .5 : 0);
-    const s = c.createBufferSource(); s.buffer = b; s.loop = true; s.connect(comp); s.start(); return lp;
+    return lp;
   }
   function sixteenth(c, nb, n, t0, out) {
     const S16 = 15 / (scene.bpm || 74), key = scene.key || 0, bar = n / 16 | 0, s = n % 16, t = t0 + (s % 2 ? S16 * .28 : 0), sect = (bar / 8 | 0) % 2 ? B : A, ch = sect[bar % 4], quiet = bar % 16 < 2, r = Math.random;
@@ -61,7 +54,7 @@ const Sound = (() => {
   }
   function pump() { while (next < ac.currentTime + .35) { sixteenth(ac, noise, step++, next, musicBus.in); next += 15 / (scene.bpm || 74); } }
   function start() {                                        // call from a tap or key press
-    if (!ac) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; ac = new C(); noise = makeNoise(ac); const lim = ac.createDynamicsCompressor(); lim.threshold.value = -6; lim.ratio.value = 16; lim.attack.value = .002; lim.connect(ac.destination); musicBus = ac.createGain(); musicBus.connect(lim); musicBus.in = warm(ac, musicBus); fxBus = ac.createGain(); fxBus.connect(lim); set(vol); airStop = air(ac, noise, scene.air, musicBus); }
+    if (!ac) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; ac = new C(); noise = makeNoise(ac); const lim = ac.createDynamicsCompressor(); lim.threshold.value = -6; lim.ratio.value = 16; lim.attack.value = .002; lim.connect(ac.destination); musicBus = ac.createGain(); musicBus.connect(lim); musicBus.in = warm(ac, musicBus); fxBus = ac.createGain(); fxBus.connect(lim); set(vol); }
     if (ac.state !== 'running') ac.resume().catch(() => {});
     if (vol.music > 0 && !timer) { next = ac.currentTime + .1; timer = setInterval(pump, 90); }
   }
@@ -83,5 +76,5 @@ const Sound = (() => {
     gift: d => [67, 72, 76, 79, 84].forEach((m, i) => tone(ac, ac.currentTime + d + i * .07, hz(m), 'sine', .13, .004, .9, fxBus))
   };
   const play = (k, ...a) => { if (ac && ac.state === 'running' && vol.fx) fx[k](...a); };
-  return { start, set, play, scene: setScene, _test: { makeNoise, warm, sixteenth, air, SCENES, use: n => scene = SCENES[n] } };
+  return { start, set, play, scene: setScene, _test: { makeNoise, warm, sixteenth, SCENES, use: n => scene = SCENES[n] } };
 })();
