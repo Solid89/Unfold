@@ -1,0 +1,4 @@
+const fs=require('fs');const {chromium}=require('playwright');const [,,f,o,C='#27348B,#C93522,#F5BE2E,#F2A3B8,#7DB4E8',cols='10']=process.argv;const P=JSON.parse(fs.readFileSync(f)),c=C.split(',');
+const tri=(N,d,i)=>{const q=i>>1,x=q%N,y=q/N|0,k=i&1;return d[q]?(k?`M${x} ${y}v1h1z`:`M${x} ${y}h1v1z`):(k?`M${x+1} ${y}v1h-1z`:`M${x} ${y}h1l-1 1z`)};
+const h=P.map((p,i)=>`<div><svg viewBox="0 0 ${p.N} ${p.N}" width=120>${p.col.map((k,t)=>`<path d="${tri(p.N,p.diag,t)}" fill="${c[k]}" stroke="${c[k]}" stroke-width=".02"/>`).join('')}</svg><br>${i} par${p.par} r${p.n} ${p.nodes}</div>`).join('');
+(async()=>{const b=await chromium.launch();const g=await b.newPage({viewport:{width:132*cols+20,height:800}});await g.setContent(`<body style="margin:8px;font:11px sans-serif;display:grid;grid-template-columns:repeat(${cols},120px);gap:12px">${h}`);await g.screenshot({path:o,fullPage:true});await b.close()})();

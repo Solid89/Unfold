@@ -1,0 +1,2 @@
+const {nbrs,regions,solve}=require('./engine.js');const src=solve.toString();const alt=src.replace('for(const q of grp)for(const z of nb[q])tgt.add(z);','for(let m=mask,z=0;m;m>>=1,z++)if(m&1)tgt.add(z);');if(alt===src)throw 1;const s2=eval('('+alt+')');
+const a=require('./c5.json')[7],b=require('./c4.json')[9];console.log('daily any-dye check',s2(8,a.diag,a.col,[],5,4e7).par);console.log('night any-dye',s2(8,b.diag,b.col,[[3,95]],5,4e7).par);

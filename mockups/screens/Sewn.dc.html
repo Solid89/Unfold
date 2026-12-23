@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Puzzle finished</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400..900&display=swap">
+<style>
+body{margin:0}
+a{color:#171E52}a:hover{color:#171E52}
+button{font-family:inherit}
+button:focus-visible,a:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+@keyframes sew{from{opacity:0}}
+.sew{animation:sew .25s backwards}
+@media (prefers-reduced-motion:reduce){.sew{animation:none}}
+</style>
+</helmet>
+<sc-if value="{{ playing }}" hint-placeholder-val="{{ false }}">
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; background: #EAF0F8; color: #171E52; font-family: Gabarito, 'Trebuchet MS', sans-serif; line-height: 1.25">
+<header style="position: absolute; left: 10px; right: 10px; top: 44px; height: 44px; display: grid; grid-template-columns: 44px 1fr 44px; align-items: center">
+<a href="Main.dc.html" aria-label="Back" style="width: 44px; height: 44px; display: grid; place-items: center; color: #171E52"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block; width: 24px; height: 24px"><path d="M15 5l-7 7 7 7"/></svg></a>
+<h1 style="margin: 0; text-align: center; font-size: 20px; font-weight: 800">Wednesday’s patch</h1>
+<button aria-label="Fabric prints on the dyes" aria-pressed="{{ prints }}" onClick="{{ togglePrints }}" style="width: 44px; height: 44px; padding: 0; border: 0; background: none; color: #171E52; display: grid; place-items: center; cursor: pointer"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block; width: 24px; height: 24px"><path d="M4 4h16v16H4z"/><path d="M8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01" stroke-width="2.6"/></svg></button>
+</header>
+<div style="position: absolute; left: 20px; right: 20px; top: 100px; height: 36px; display: flex; align-items: center; justify-content: space-between; gap: 14px">
+<div style="flex: 1; display: flex; gap: 5px"><sc-for list="{{ slots }}" as="s" hint-placeholder-count="5"><span style="flex: 1; max-width: 34px; height: 34px; box-sizing: border-box; background: {{ s.c }}; border: {{ s.b }}"></span></sc-for></div>
+<p style="margin: 0; flex: none; font-size: 17px; font-weight: 700">{{ count }}</p>
+</div>
+<div style="position: absolute; left: 0; top: 152px; width: 390px; height: 390px">
+<svg role="img" aria-label="Quilt board, 8 by 8 blocks" viewBox="0 0 390 390" style="display: block; width: 390px; height: 390px">
+<defs><pattern id="pr0" width="12" height="12" patternUnits="userSpaceOnUse"><g fill="rgba(255,255,255,.34)" stroke="none"><circle cx="3" cy="3" r="1.5"/><circle cx="9" cy="9" r="1.5"/></g></pattern><pattern id="pr1" width="12" height="12" patternUnits="userSpaceOnUse"><g fill="none" stroke="rgba(255,255,255,.2)"><path d="M-3 9 9 -3M3 15 15 3M-3 21" stroke-width="1.6"/></g></pattern><pattern id="pr2" width="12" height="12" patternUnits="userSpaceOnUse"><g fill="none" stroke="rgba(23,30,82,.26)"><path d="M3 1v4M1 3h4M9 7v4M7 9h4" stroke-width="1.3"/></g></pattern><pattern id="pr3" width="12" height="12" patternUnits="userSpaceOnUse"><g fill="none" stroke="rgba(201,53,34,.17)"><path d="M0 3h12M3 0v12" stroke-width="2.4"/></g></pattern><pattern id="pr4" width="12" height="12" patternUnits="userSpaceOnUse"><g fill="none" stroke="rgba(255,255,255,.34)"><path d="M3 0v12M9 0v12" stroke-width="1.8"/></g></pattern><pattern id="weave" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 .5h2M2 2.5h2" stroke="#fff" stroke-opacity=".13"/><path d="M0 1.5h2M2 3.5h2" stroke="#000" stroke-opacity=".08"/></pattern></defs>
+<sc-for list="{{ tris }}" as="t" hint-placeholder-count="0"><path d="{{ t.d }}" stroke-width=".8" style="fill: {{ t.c }}; stroke: {{ t.c }}; transition: {{ t.tr }}"/></sc-for>
+<sc-for list="{{ cloth }}" as="q" hint-placeholder-count="0"><path d="{{ q.d }}" fill="{{ q.f }}"/></sc-for>
+<rect width="390" height="390" fill="url(#weave)"/>
+<path d="{{ seams }}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.5" stroke-dasharray="5 4.75"/>
+<sc-for list="{{ sew }}" as="w" hint-placeholder-count="0"><path class="sew" d="{{ w.d }}" fill="none" stroke="{{ thread }}" stroke-width="2.4" stroke-dasharray="6 3.75" stroke-linecap="round" style="animation-delay: {{ w.dl }}"/></sc-for>
+
+<path d="{{ ring }}" fill="none" stroke="#10163D" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/><path d="{{ ring }}" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>
+<sc-for list="{{ hits }}" as="h" hint-placeholder-count="0"><button aria-label="{{ h.l }}" onClick="{{ h.tap }}" onFocus="{{ h.focus }}" onBlur="{{ blur }}" style="position: absolute; left: 0; top: 0; width: 390px; height: 390px; padding: 0; border: 0; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; clip-path: {{ h.clip }}"></button></sc-for>
+</div>
+<p role="status" style="position: absolute; left: 20px; right: 20px; top: 556px; margin: 0; font-size: 17px; line-height: 1.3; font-weight: 600; text-wrap: balance; text-align: center">{{ msg }}</p>
+<sc-if value="{{ open }}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; left: 20px; right: 20px; top: 628px; display: flex; justify-content: center; gap: 10px"><sc-for list="{{ dyes }}" as="d" hint-placeholder-count="5"><button aria-pressed="{{ d.on }}" onClick="{{ d.pick }}" style="width: 62px; padding: 0; border: 0; background: none; color: #171E52; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 14px; font-weight: {{ d.w }}; transform: {{ d.y }}"><svg aria-hidden="true" viewBox="0 0 62 62" style="display: block; width: 62px; height: 62px; clip-path: polygon(0px 4.4px, 3.88px 0px, 7.75px 4.4px, 11.63px 0px, 15.5px 4.4px, 19.38px 0px, 23.25px 4.4px, 27.13px 0px, 31px 4.4px, 34.88px 0px, 38.75px 4.4px, 42.63px 0px, 46.5px 4.4px, 50.38px 0px, 54.25px 4.4px, 58.13px 0px, 57.6px 4.4px, 62px 3.88px, 57.6px 7.75px, 62px 11.63px, 57.6px 15.5px, 62px 19.38px, 57.6px 23.25px, 62px 27.13px, 57.6px 31px, 62px 34.88px, 57.6px 38.75px, 62px 42.63px, 57.6px 46.5px, 62px 50.38px, 57.6px 54.25px, 62px 58.13px, 62px 57.6px, 58.13px 62px, 54.25px 57.6px, 50.38px 62px, 46.5px 57.6px, 42.63px 62px, 38.75px 57.6px, 34.88px 62px, 31px 57.6px, 27.13px 62px, 23.25px 57.6px, 19.38px 62px, 15.5px 57.6px, 11.63px 62px, 7.75px 57.6px, 3.88px 62px, 4.4px 57.6px, 0px 58.13px, 4.4px 54.25px, 0px 50.38px, 4.4px 46.5px, 0px 42.63px, 4.4px 38.75px, 0px 34.88px, 4.4px 31px, 0px 27.13px, 4.4px 23.25px, 0px 19.38px, 4.4px 15.5px, 0px 11.63px, 4.4px 7.75px, 0px 3.88px)"><rect width="62" height="62" fill="{{ d.c }}"/><rect width="62" height="62" fill="{{ d.f }}"/></svg><span style="padding-bottom: 2px; border-bottom: {{ d.u }}">{{ d.n }}</span></button></sc-for></div>
+<div style="position: absolute; left: 20px; right: 20px; top: 744px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+<button onClick="{{ undo }}" style="height: 52px; padding: 0; border: 2px dashed #171E52; background: none; color: #171E52; font-size: 17px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block; width: 21px; height: 21px"><path d="M8 5 4 9l4 4"/><path d="M4 9h10a5.5 5.5 0 0 1 0 11H9"/></svg>Undo</button>
+<button onClick="{{ nudge }}" style="height: 52px; padding: 0; border: 2px dashed #171E52; background: none; color: #171E52; font-size: 17px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block; width: 21px; height: 21px"><path d="M5 19 16 8"/><path d="M14 6l4 4 2.5-2.5-4-4z"/><path d="M5 12v-.01M9 6v-.01M18 16v-.01"/></svg>Nudge</button>
+<button onClick="{{ again }}" style="height: 52px; padding: 0; border: 2px dashed #171E52; background: none; color: #171E52; font-size: 17px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block; width: 21px; height: 21px"><path d="M19 12a7 7 0 1 1-2.2-5.1"/><path d="M19 4v4h-4"/></svg>Restart</button>
+</div>
+</sc-if>
+<sc-if value="{{ done }}" hint-placeholder-val="{{ false }}"><button onClick="{{ finish }}" style="position: absolute; left: 20px; right: 20px; top: 636px; height: 64px; border: 0; background: #171E52; color: #EAF0F8; font-size: 21px; font-weight: 800; cursor: pointer">See your finished patch</button></sc-if>
+</div>
+</sc-if>
+<sc-if value="{{ sewn }}" hint-placeholder-val="{{ true }}">
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; background: {{ ground }}; color: {{ ink }}; font-family: Gabarito, 'Trebuchet MS', sans-serif; line-height: 1.25">
+<a href="Main.dc.html" aria-label="Close" style="position: absolute; left: 10px; top: 44px; width: 44px; height: 44px; display: grid; place-items: center; color: {{ ink }}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block; width: 24px; height: 24px"><path d="M15 5l-7 7 7 7"/></svg></a>
+<main style="position: absolute; left: 20px; right: 20px; top: 98px; display: flex; flex-direction: column">
+<h1 style="margin: 0; font-size: 76px; line-height: .95; font-weight: 900; letter-spacing: -0.035em">{{ cheer }}</h1>
+<p style="margin: 8px 0 0; font-size: 18px; font-weight: 600">{{ verdict }}</p>
+<div style="margin-top: 20px; display: flex; justify-content: space-between; height: 296px">
+<div style="width: 296px; height: 296px; box-sizing: border-box; padding: 12px; border: 3px dashed {{ ink }}"><svg role="img" aria-label="The finished patch" viewBox="0 0 8 8" style="display: block; width: 100%; height: 100%"><path d="M0 0h1v1h-1zM7 0h1v1h-1zM4 2v1h-1zM4 2v1h1zM3 5h1v1zM4 5h1l-1 1zM0 7h1v1h-1zM7 7h1v1h-1z" fill="#27348B" stroke="#27348B" stroke-width=".03"/><path d="M1 0h1v1h-1zM2 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM0 1h1v1h-1zM1 1h1v1h-1zM2 1h1l-1 1zM5 1h1v1zM6 1h1v1h-1zM7 1h1v1h-1zM0 2h1v1zM1 2h1v1h-1zM2 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM7 2h1l-1 1zM1 5v1h-1zM1 5h1v1h-1zM2 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM7 5v1h1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6v1h1zM6 6v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM1 7h1v1h-1zM2 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1z" fill="#C93522" stroke="#C93522" stroke-width=".03"/><path d="M4 1v1h-1zM4 1v1h1zM3 2h1l-1 1zM4 2h1v1zM1 3v1h-1zM7 3v1h1zM0 4h1v1zM7 4h1l-1 1zM3 5v1h1zM5 5v1h-1zM3 6h1v1zM4 6h1l-1 1z" fill="#F5BE2E" stroke="#F5BE2E" stroke-width=".03"/><path d="M3 0h1v1h-1zM4 0h1v1h-1zM3 1v1h-1zM3 1h1l-1 1zM4 1h1v1zM5 1v1h1zM0 2v1h1zM8 2v1h-1zM0 3h1l-1 1zM1 3h1v1h-1zM2 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1zM0 4v1h1zM1 4h1v1h-1zM2 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM8 4v1h-1zM0 5h1l-1 1zM7 5h1v1zM2 6h1v1zM3 6v1h1zM5 6v1h-1zM5 6h1l-1 1zM3 7h1v1h-1zM4 7h1v1h-1z" fill="#F2A3B8" stroke="#F2A3B8" stroke-width=".03"/><path d="M3 3h1v1h-1zM4 3h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1z" fill="#7DB4E8" stroke="#7DB4E8" stroke-width=".03"/></svg></div>
+<div role="img" aria-label="The dyes you used, in order" style="width: 40px; display: flex; flex-direction: column; gap: 6px"><sc-for list="{{ used }}" as="u" hint-placeholder-count="5"><span style="flex: 1; max-height: 54px; box-sizing: border-box; background: {{ u.c }}; border: 2px solid {{ ink }}"></span></sc-for></div>
+</div>
+<sc-if value="{{ perfect }}" hint-placeholder-val="{{ true }}"><a href="Tin.dc.html" style="margin-top: 20px; height: 68px; display: flex; align-items: center; gap: 14px; color: {{ ink }}; text-decoration: none"><svg aria-hidden="true" viewBox="0 0 64 68" style="display: block; flex: none; width: 68px; height: 68px"><path d="M29 3h6v7c16 1 25 9 25 19c0 3-2 5-5 5c-1 14-11 22-23 27c-12-5-22-13-23-27c-3 0-5-2-5-5c0-10 9-18 25-19z" fill="#6E3110" transform="translate(0 4)"/><path d="M29 3h6v7c16 1 25 9 25 19c0 3-2 5-5 5c-1 14-11 22-23 27c-12-5-22-13-23-27c-3 0-5-2-5-5c0-10 9-18 25-19z" fill="#A8501F"/><path d="M29 3h6v7c16 1 25 9 25 19c0 3-2 5-5 5H9c-3 0-5-2-5-5c0-10 9-18 25-19z" fill="#6E3110"/><path d="M27.4 41.4h.01M36.6 41.4h.01M27.4 50.6h.01M36.6 50.6h.01" stroke="#6E3110" stroke-width="6.5" stroke-linecap="round"/></svg><span style="flex: 1; display: flex; flex-direction: column"><strong style="font-size: 20px; font-weight: 800">New button: Acorn</strong><span style="font-size: 16px; font-weight: 500">It’s in your tin.</span></span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block; width: 22px; height: 22px"><path d="M9 5l7 7-7 7"/></svg></a></sc-if>
+<sc-if value="{{ imperfect }}" hint-placeholder-val="{{ false }}"><button onClick="{{ retry }}" style="margin-top: 20px; height: 68px; padding: 0; border: 0; background: none; color: {{ ink }}; text-align: left; font-size: 17px; line-height: 1.3; font-weight: 600; cursor: pointer">The Acorn button is waiting for a 5-dip finish. <u>Try again</u></button></sc-if>
+<a href="Quilt.dc.html" style="margin-top: 20px; height: 58px; background: {{ ink }}; color: {{ ground }}; font-size: 20px; font-weight: 800; text-decoration: none; display: grid; place-items: center">Add to December quilt</a>
+<button onClick="{{ share }}" style="margin-top: 10px; height: 54px; border: 2px dashed {{ ink }}; background: none; color: {{ ink }}; font-size: 18px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block; width: 21px; height: 21px"><path d="M12 15V4M8 7.5 12 4l4 3.5"/><path d="M6 12v7.5h12V12"/></svg>{{ shareLabel }}</button>
+</main>
+</div>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+const N=8,U=48.75,PAR=5,LINKS=[];
+const DIAG='0111000111001100111010000100110110110010000101110011001110001110'.split('').map(Number),START='00111133331111001111133232131111131111202011111332333344443333322333334444333323311111020211113111113123233111110011113333111100'.split('').map(Number);
+const DY=[{"n":"Indigo","c":"#27348B","t":"#F6F7FB"},{"n":"Madder","c":"#C93522","t":"#F6F7FB"},{"n":"Weld","c":"#F5BE2E","t":"#171E52"},{"n":"Blush","c":"#F2A3B8","t":"#171E52"},{"n":"Sky","c":"#7DB4E8","t":"#171E52"}];
+function nbrs(N,diag){const own=(x,y,s)=>{const d=diag[y*N+x];const k= s==='t'?0: s==='b'?1: s==='r'?(d?0:1):(d?1:0);return (y*N+x)*2+k};
+ const A=Array.from({length:N*N*2},()=>[]);
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=(y*N+x)*2;A[i].push(i+1);A[i+1].push(i);
+  if(x<N-1){const a=own(x,y,'r'),b=own(x+1,y,'l');A[a].push(b);A[b].push(a)}
+  if(y<N-1){const a=own(x,y,'b'),b=own(x,y+1,'t');A[a].push(b);A[b].push(a)}}
+ return A}
+function regions(A,col){const id=new Array(col.length).fill(-1),R=[];for(let s=0;s<col.length;s++){if(id[s]>=0)continue;const r=R.length,q=[s];id[s]=r;for(const t of q)for(const n of A[t])if(id[n]<0&&col[n]===col[s]){id[n]=r;q.push(n)}R.push({c:col[s],t:q})}
+ const adj=R.map(()=>new Set());for(let t=0;t<col.length;t++)for(const n of A[t])if(id[n]!==id[t])adj[id[t]].add(id[n]);return{id,R,adj}}
+function solve(N,diag,col,links=[],max=7,budget=3e6){const A=nbrs(N,diag);const g=regions(A,col);const n=g.R.length;const adj=g.adj.map(s=>[...s]);
+ const L=links.map(([a,b])=>[g.id[a],g.id[b]]);let nodes=0,out=null;
+ const comp=(c)=>{const id=new Int8Array(n).fill(-1);let k=0;const seeds=[];for(let s=0;s<n;s++){if(id[s]>=0)continue;const q=[s];id[s]=k;seeds.push(s);for(const t of q)for(const m of adj[t])if(id[m]<0&&c[m]===c[t]){id[m]=k;q.push(m)}k++}return{id,k,seeds}};
+ function dfs(c,left,seen,path){if(++nodes>budget)return null;let mask=0;for(const x of c)mask|=1<<x;let cc=0;for(let m=mask;m;m&=m-1)cc++;if(cc===1)return path;if(cc-1>left)return false;
+  const key=c.join('');if((seen.get(key)??-1)>=left)return false;seen.set(key,left);
+  const {id,k}=comp(c);const nb=Array.from({length:k},()=>new Set());for(let i=0;i<n;i++)for(const m of adj[i])if(id[m]!==id[i])nb[id[i]].add(c[m]);
+  const order=[...Array(k).keys()].sort((a,b)=>{let da=0,db=0;for(let i=0;i<n;i++){if(id[i]===a)da+=adj[i].length;if(id[i]===b)db+=adj[i].length}return db-da});
+  for(const r of order){const grp=new Set([r]);let ch=true;while(ch){ch=false;for(const[a,b]of L){const x=id[a],y=id[b];if(grp.has(x)!==grp.has(y)){grp.add(x);grp.add(y);ch=true}}}
+   const tgt=new Set();for(const q of grp)for(const z of nb[q])tgt.add(z);
+   for(const z of tgt){if([...grp].every(q=>{for(let i=0;i<n;i++)if(id[i]===q)return c[i]===z}))continue;const c2=c.slice();for(let i=0;i<n;i++)if(grp.has(id[i]))c2[i]=z;let sd=0;while(id[sd]!==r)sd++;const v=dfs(c2,left-1,seen,[...path,[sd,z]]);if(v)return v;if(v===null)return null}}
+  return false}
+ const c0=g.R.map(r=>r.c);for(let d=0;d<=max;d++){const v=dfs(c0,d,new Map(),[]);if(v)return{par:d,path:v.map(([r,z])=>[g.R[r].t[0],z]),nodes,n};if(v===null)return{par:null,n,nodes}}return{par:null,n,nodes}}
+const ADJ=nbrs(N,DIAG);
+const T=START.map((_,i)=>{const q=i>>1,x=q%N*U,y=(q/N|0)*U,k=i&1,e=x+U,f=y+U;const P=DIAG[q]?(k?[[x,y],[x,f],[e,f]]:[[x,y],[e,y],[e,f]]):(k?[[e,y],[e,f],[x,f]]:[[x,y],[e,y],[x,f]]);return{P,d:'M'+P.map(a=>a.join(' ')).join('L')+'z',m:[(P[0][0]+P[1][0]+P[2][0])/3,(P[0][1]+P[1][1]+P[2][1])/3]}});
+const SEG=[];T.forEach((t,a)=>{for(let i=0;i<3;i++){const p=t.P[i],q=t.P[(i+1)%3];const has=n=>T[n].P.some(r=>r[0]===p[0]&&r[1]===p[1])&&T[n].P.some(r=>r[0]===q[0]&&r[1]===q[1]);const b=ADJ[a].find(has);if(b===undefined||a<b)SEG.push({a,b:b===undefined?-1:b,d:'M'+p.join(' ')+'L'+q.join(' '),r:Math.hypot((p[0]+q[0])/2-195,(p[1]+q[1])/2-195)})}});
+const SEAM=SEG.filter(s=>s.b>=0&&START[s.a]!==START[s.b]);
+const SEAMS=SEAM.map(s=>s.d).join('');
+const calm=()=>window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const group=(g,r)=>{const G=new Set([r]);for(let k=0;k<=LINKS.length;k++)for(const[a,b]of LINKS){if(G.has(g.id[a]))G.add(g.id[b]);if(G.has(g.id[b]))G.add(g.id[a])}return G};
+const HELLO="Pick a dye, then tap a patch. The dye soaks through everything it touches in that color.";
+const FRESH={col:START,dye:0,dips:[],hist:[],dl:{},msg:HELLO,ring:-1,view:'play',shared:false};
+class Component extends DCLogic {
+state={...FRESH,prints:true,col:START.map(()=>2),dips:[3,1,0,3,2],view:'sewn'};
+componentWillUnmount(){clearTimeout(this.tm)}
+dip(t){const s=this.state,z=s.dye,g=regions(ADJ,s.col),G=group(g,g.id[t]);
+if([...G].every(r=>g.R[r].c===z)){this.setState({msg:'That patch is already '+DY[z].n.toLowerCase()+'. Pick another dye.',ring:-1});return}
+const at={[t]:0},q=[t];for(const u of q){for(const n of ADJ[u])if(g.id[n]===g.id[u]&&at[n]===undefined){at[n]=at[u]+1;q.push(n)}for(const[a,b]of LINKS)for(const[m,o]of[[a,b],[b,a]])if(g.id[m]===g.id[u]&&!q.some(w=>g.id[w]===g.id[o])){at[o]=at[u]+3;q.push(o)}}
+const col=s.col.map((c,i)=>G.has(g.id[i])?z:c),left=new Set(col).size,n=s.dips.length+1,far=Math.max(...Object.values(at)),still=calm();
+const dl={};if(!still)for(const k in at)dl[k]=at[k]*30;
+this.setState({col,dl,dips:[...s.dips,z],hist:[...s.hist,s.col],ring:-1,msg:left===1?(n<=PAR?'One color in '+n+' dips. Nobody can beat that.':'One color in '+n+' dips. The best is '+PAR+'.'):left+' colors left.'});
+clearTimeout(this.tm);if(!still)this.tm=setTimeout(()=>this.setState({dl:{}}),far*30+260)}
+where(e,r,g){const b=e.currentTarget.getBoundingClientRect();if(!e.detail||!b.width)return g.R[r].t[0];const x=(e.clientX-b.left)/b.width*390,y=(e.clientY-b.top)/b.height*390;let best=g.R[r].t[0],bd=1e9;for(const t of g.R[r].t){const d=Math.hypot(T[t].m[0]-x,T[t].m[1]-y);if(d<bd){bd=d;best=t}}return best}
+renderVals(){const s=this.state,g=regions(ADJ,s.col),solved=g.R.length===1,wet=Object.keys(s.dl).length>0,end=DY[s.dips[s.dips.length-1]??0],n=s.dips.length;
+const outline=r=>{const G=group(g,r);return SEG.filter(k=>G.has(g.id[k.a])!==(k.b>=0&&G.has(g.id[k.b]))).map(k=>k.d).join('')};
+return{
+playing:s.view==='play',sewn:s.view==='sewn',open:!solved,done:solved,
+slots:Array.from({length:Math.max(PAR,n)},(_,i)=>i<n?{c:DY[s.dips[i]].c,b:'2px solid #171E52'}:{c:'transparent',b:'2px dashed #171E52'}),
+count:n?n+(n===1?' dip':' dips')+', best '+PAR:'Best is '+PAR,
+tris:T.map((t,i)=>({d:t.d,c:DY[s.col[i]].c,tr:s.dl[i]===undefined?'none':'fill .2s ease-out '+s.dl[i]+'ms, stroke .2s ease-out '+s.dl[i]+'ms'})),
+cloth:s.prints?DY.map((_,k)=>({f:'url(#pr'+k+')',d:T.filter((t,i)=>s.col[i]===k&&s.dl[i]===undefined).map(t=>t.d).join('')||'M0 0'})):[],
+seams:solved?'M0 0':SEAMS,sew:solved&&!wet?SEAM.map(k=>({d:k.d,dl:Math.round(k.r*4)+'ms'})):[],thread:end.t,
+ring:s.ring<0||solved?'M0 0':outline(g.id[s.ring]),
+hits:solved?[]:g.R.map((r,i)=>({l:DY[r.c].n+' patch, '+r.t.length+' pieces',clip:'path("'+r.t.map(t=>T[t].d).join('')+'")',tap:e=>this.dip(this.where(e,i,g)),focus:e=>{if(e.target.matches(':focus-visible'))this.setState({ring:r.t[0]})}})),
+blur:()=>this.setState({ring:-1}),
+msg:s.msg,prints:s.prints,togglePrints:()=>this.setState({prints:!s.prints}),
+dyes:DY.map((d,k)=>({...d,on:k===s.dye,f:s.prints?'url(#pr'+k+')':'none',w:k===s.dye?800:500,y:k===s.dye?'translateY(-8px)':'none',u:k===s.dye?'3px solid #171E52':'3px solid transparent',pick:()=>this.setState({dye:k})})),
+undo:()=>n&&this.setState({col:s.hist[n-1],hist:s.hist.slice(0,-1),dips:s.dips.slice(0,-1),dl:{},ring:-1,msg:'Undone. Undo as often as you like.'}),
+nudge:()=>{const v=solve(N,DIAG,s.col,LINKS,7,60000);if(!v.path||!v.path.length){this.setState({msg:'This one is tangled. Undo a dip or two, then ask again.'});return}const[t,z]=v.path[0];this.setState({ring:t,dye:z,msg:'Try '+DY[z].n.toLowerCase()+' on the outlined patch.'})},
+again:()=>this.setState({...FRESH}),retry:()=>this.setState({...FRESH}),finish:()=>this.setState({view:'sewn'}),
+ground:end.c,ink:end.t,used:s.dips.map(k=>({c:DY[k].c})),perfect:n<=PAR,imperfect:n>PAR,
+cheer:n<=PAR?'Perfect.':n+' dips.',verdict:n<=PAR?n+' dips, the fewest possible.':'Sewn. The fewest possible is '+PAR+'.',
+shareLabel:s.shared?'Result copied':'Share your result',
+share:()=>{try{navigator.clipboard.writeText('Colorfast, 23 December: sewn in '+n+' dips. The best is '+PAR+'.').catch(()=>{})}catch(e){}this.setState({shared:true})}
+}}
+}
+</script>
+</body>
+</html>

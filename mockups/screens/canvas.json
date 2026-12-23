@@ -1,0 +1,96 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-23T04:25:12Z"
+ },
+ "title": "Colorfast puzzle game mockups",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Today",
+   "is_interactive": true
+  },
+  "Play.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Daily puzzle",
+   "is_interactive": true
+  },
+  "Sewn.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Puzzle finished",
+   "is_interactive": true
+  },
+  "Quilt.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "December quilt",
+   "is_interactive": true
+  },
+  "Event.dc.html": {
+   "x": 0,
+   "y": 1204,
+   "w": 390,
+   "h": 844,
+   "title": "Event: The Longest Night",
+   "is_interactive": true
+  },
+  "NightPatch.dc.html": {
+   "x": 470,
+   "y": 1204,
+   "w": 390,
+   "h": 844,
+   "title": "Event puzzle: gold thread",
+   "is_interactive": true
+  },
+  "Tin.dc.html": {
+   "x": 940,
+   "y": 1204,
+   "w": 390,
+   "h": 844,
+   "title": "Button tin",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Play.dc.html",
+  "Sewn.dc.html",
+  "Quilt.dc.html",
+  "Event.dc.html",
+  "NightPatch.dc.html",
+  "Tin.dc.html"
+ ],
+ "notes": {
+  "daily": {
+   "x": 0,
+   "y": -250,
+   "text": "The daily puzzle",
+   "kind": "title1",
+   "maxW": 1800
+  },
+  "extras": {
+   "x": 0,
+   "y": 954,
+   "text": "Limited-time event and collectables",
+   "kind": "title1",
+   "maxW": 1330
+  }
+ },
+ "designSystems": []
+}
