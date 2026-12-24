@@ -36,6 +36,6 @@ const Maker = (() => {
     else if ('mksave' in d) { if (best) api.save({ id, name: name.trim() || 'My puzzle', src: Engine.pack(Engine.finish(b.diag, col)), par: best }); return true; } else return false;
     marks(); return true;
   }
-  function fit() { const s = q('.stage').getBoundingClientRect(); board.size(Math.max(18, Math.min(74, (s.width - 6) / Engine.W, (s.height - 12) / Engine.H))); }
+  function fit() { const s = q('.stage'); board.size(Math.max(18, Math.min(74, (s.clientWidth - 6) / Engine.W, (s.clientHeight - 12) / Engine.H))); }
   return { open, click, fit };
 })();
