@@ -9,6 +9,8 @@ The playable game. Plain HTML, CSS and JavaScript with no build step. To run it 
 | `engine.js` | Board, exact solver, hints and the daily puzzle generator |
 | `board.js` | Paper drawing and folding |
 | `audio.js` | Lo-fi music and paper sounds, generated live |
+| `names.js` | The names of the worlds, each made of its own material |
+| `letters.js` | Their outlines, from `tools/make_names.py` |
 | `papers.js` | Patterned papers |
 | `mural.js` | The monthly murals: 24 moving scenes in two sets; three-star days get gold edges |
 | `fold.js` | The rules of folding, and the short text that describes a shape |
@@ -53,3 +55,5 @@ Seventeen bonus worlds of six puzzles each. Four have a paper of their own, writ
 **Rewards.** Each world has a figure folded from one sheet (9 stars) and a modular model of 8 to 30 units, 332 units in all (`kusudama.js`). Every puzzle won for the first time adds one unit to the blueprint in work (it rises to the middle, soaks into color, and lands with a flash of gold), in the order of `ORDER` in `app.js`. The last unit makes them assemble, and the finished model moves. A drag turns it freely, two fingers zoom, a tap makes it hurry. Units are counted from the wins in the save, so nothing extra is stored; `S.whole` holds models finished under older rules. 
 
 **Treats.** Papers and cloths are one kind of treat (`TREATS` in `app.js`). The first comes with the fifth win, the rest about ten new wins apart (`GAPS`), and never on a win that finishes an origami or opens a world. Weekends, seasons and festivals have goals of their own, which start the wait again. Save version 6 keeps whatever the older rules had given.
+
+**Lettering.** The world names use letter shapes from fonts under open licenses (SIL OFL or Apache 2.0) in github.com/google/fonts: Bungee, Chicle, Cinzel Decorative, Lobster, Ranchers, Limelight, Chango, Sniglet, Righteous, Sancreek, Bowlby One, Titan One, Oleo Script, Black Ops One, Pacifico, Uncial Antiqua and Luckiest Guy, in the order of the worlds.
