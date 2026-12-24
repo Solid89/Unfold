@@ -112,8 +112,8 @@ button, canvas, svg { -webkit-user-select: none; user-select: none; -webkit-touc
 .dlg .go .btn { flex: 1 1 100px }
 .dlg label { display: grid; gap: 4px; text-align: left; font-weight: 700; margin-top: 16px }
 .dlg input { width: 100%; height: 44px; accent-color: #e2563f }
-#say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
-@media (max-width: 500px) { .land .w { grid-template-columns: 2fr 3fr } .land:nth-of-type(even) .w { grid-template-columns: 3fr 2fr } .land h2 { font-size: 27px } }
+#say { position: fixed; top: 0; left: 0; margin: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+@media (max-width: 699px) { .land .w { grid-template-columns: 2fr 3fr } .land:nth-of-type(even) .w { grid-template-columns: 3fr 2fr } .land h2 { font-size: 27px } }
 @media (max-width: 420px) { .card { grid-template-columns: 84px 1fr } }
 @media (min-width: 800px) { .land button { padding: 110px 0 120px } }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important } }
@@ -172,3 +172,24 @@ body:not(.bare) { padding-bottom: calc(66px + var(--safe-b)) }
 #bk { font-weight: 700; min-height: 1.5em; margin-top: 8px } .how { text-align: left; margin: 14px 0; padding-left: 22px } .how li { margin: 8px 0 }
 .dlg .line { font-weight: 700; font-size: 17px; margin-bottom: 4px; text-wrap: balance }
 .dlg .gift .swatch.cloth { height: 96px; background: var(--k) url(tex/cloth.jpg) 0 0/170px; background-blend-mode: multiply }
+
+/* the notch, when an iPhone lies on its side */
+.w { width: min(1040px, 100% - max(32px, 2 * env(safe-area-inset-left, 0px) + 12px, 2 * env(safe-area-inset-right, 0px) + 12px)) }
+/* iPad */
+@media (min-width: 700px) {
+  .today { max-width: none; grid-template-columns: 1.25fr 1fr; align-items: stretch } .today > .slims, .today > .plan { grid-column: 2 } .today > .next { grid-column: 1; grid-row: 1 / span 2; padding: 22px; gap: 26px } .tile.next canvas { height: 250px } .next h2 { font-size: 36px } .next p { font-size: 18px } .next .btn { font-size: 19px; padding: 12px 34px } .slims .tile, .today .add2 { padding: 18px 8px; align-content: center }
+  .nums { max-width: none; grid-template-columns: repeat(10, 1fr) } .goals { max-width: none } .shelf { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)) } .drawer { grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)) } #tabs button { max-width: 170px }
+}
+@media (min-width: 700px) and (orientation: portrait) { .grid { grid-template-columns: repeat(3, 1fr); gap: 22px } .pz { padding: 14px 14px 16px } .pz small { font-size: 16px } }
+@media (min-width: 700px) and (min-height: 700px) {
+  .frame { max-width: min(760px, (100dvh - 300px) * 1.09) } .dlg { width: 480px; padding: 28px } .dlg .go { margin: 16px -28px -28px !important; padding: 14px 28px 26px } .dlg canvas.big { width: min(420px, 100%) }
+  .play header h3 { font-size: 24px } .play header small, .coach { font-size: 18px } .stacks, .tools, .dyes { max-width: 580px } .stacks { gap: 14px } .stacks button { max-width: 88px } .tools .btn { font-size: 18px; min-height: 54px } .dyes button { height: 52px }
+}
+@media (min-width: 700px) and (min-height: 700px) and (orientation: landscape) { .dlg .gift.plan canvas { width: 78%; margin-inline: auto } }
+/* sideways, the papers and buttons stand beside the board, which gets the whole height */
+@media (orientation: landscape) and (min-width: 560px) {
+  .play { display: grid; grid-template-columns: minmax(0, 1fr) clamp(240px, 30vw, 360px); grid-template-rows: auto 1fr repeat(4, auto) 1fr; column-gap: 16px; min-height: 300px; justify-items: center; position: relative; padding-left: calc(10px + env(safe-area-inset-left, 0px)); padding-right: calc(10px + env(safe-area-inset-right, 0px)) }
+  .play > * { grid-column: 2 } .play .stage { grid-area: 1 / 1 / -1 / 2; height: 100% } .play header { grid-row: 1; grid-template-columns: 1fr; padding: 0 46px } .play .coach { grid-row: 3 } .play .stacks, .play .dyes { grid-row: 4 } .play .tools { grid-row: 5 } .make .tools ~ .tools { grid-row: 6 }
+  .play header .ico { position: absolute; top: calc(4px + var(--safe-t)); right: calc(6px + env(safe-area-inset-right, 0px)) } .play header .ico[aria-label=Back] { right: auto; left: calc(6px + env(safe-area-inset-left, 0px)); z-index: 1 }
+}
+@media (orientation: landscape) and (max-height: 500px) { .sky h1 { margin: 0 0 4px; font-size: 34px } .dlg { width: min(520px, 100%) } #tabs button { height: 52px } body:not(.bare) { padding-bottom: calc(52px + var(--safe-b)) } }
