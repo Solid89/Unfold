@@ -5,7 +5,7 @@
 * { box-sizing: border-box; min-width: 0 }
 [hidden] { display: none !important }
 html { -webkit-text-size-adjust: 100% }
-body { margin: 0; font: 500 16px/1.45 "Zen Maru Gothic", "Hiragino Maru Gothic ProN", ui-rounded, system-ui, sans-serif; color: var(--ink); background: var(--cloth) url(tex/cloth.jpg) 0 0/300px; background-blend-mode: multiply; overflow-x: clip; min-height: 100dvh }
+body { margin: 0; font: 500 16px/1.45 "Zen Maru Gothic", "Hiragino Maru Gothic ProN", ui-rounded, system-ui, sans-serif; color: var(--ink); background: var(--cloth) url(tex/cloth.webp) 0 0/300px; overflow-x: clip; min-height: 100dvh }
 h1, h2, h3, p { margin: 0 }
 h1 { font-weight: 900; font-size: clamp(44px, 12vw, 76px); line-height: 1; letter-spacing: -.02em }
 h2 { font-weight: 900; font-size: clamp(28px, 6.5vw, 42px); line-height: 1.05 }
@@ -15,17 +15,17 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 button, canvas, svg { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none } @media (display-mode: standalone) { html { overscroll-behavior-y: none } }
 .w { width: min(1040px, 100% - 32px); margin-inline: auto }
 .fig { width: 100%; height: auto; display: block; filter: drop-shadow(2px 4px 3px #2a130a55) }
-.paper { background: var(--paper) url(tex/cotton.jpg) 0 0/260px; background-blend-mode: multiply; color: var(--ink); box-shadow: 0 1px 1px #2a130a40, 3px 7px 14px #2a130a45; border-radius: 2px }
+.paper { background: var(--paper) url(tex/cotton.webp) 0 0/260px; color: var(--ink); box-shadow: 0 1px 1px #2a130a40, 3px 7px 14px #2a130a45; border-radius: 2px }
 .stars { display: inline-flex; gap: 3px; vertical-align: middle }
 .stars svg { width: 1.25em; height: 1.25em }
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 20px; font-weight: 900; background: #cb4a35 url(tex/laid.jpg) 0 0/220px; background-blend-mode: multiply; color: #fff; box-shadow: 0 1px 1px #2a130a50, 2px 5px 8px #2a130a45; border-radius: 2px; transition: transform .12s }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 20px; font-weight: 900; background: #cb4a35 url(tex/laid.webp) 0 0/220px; color: #fff; box-shadow: 0 1px 1px #2a130a50, 2px 5px 8px #2a130a45; border-radius: 2px; transition: transform .12s }
 .btn:active { transform: translateY(2px) }
 .btn.alt { background-color: #fdf6e7; color: var(--ink) }
 .ico { display: grid; place-items: center; width: 46px; height: 46px; flex: none }
 .ico svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round }
 
 /* world map */
-.sky { position: relative; padding: calc(18px + var(--safe-t)) 0 96px; background: var(--c) url(tex/washi.jpg) 0 0/420px; background-blend-mode: multiply; color: var(--on); overflow: hidden }
+.sky { position: relative; padding: calc(18px + var(--safe-t)) 0 96px; background: var(--c) url(tex/washi.webp) 0 0/420px; color: var(--on); overflow: hidden }
 .sky .w { position: relative }
 .sky .flake { position: absolute; fill: #fff; opacity: .9; filter: drop-shadow(1px 3px 2px #0005) }
 .top { display: flex; align-items: center; justify-content: space-between; gap: 8px }
@@ -43,7 +43,7 @@ button, canvas, svg { -webkit-user-select: none; user-select: none; -webkit-touc
 .coach button { font-weight: 700; padding: 0 14px; min-height: 40px; text-decoration: underline; text-underline-offset: 3px } #lb { width: auto; box-shadow: none; margin: -8px auto 0 } #lb-t { font-weight: 700; min-height: 1.5em; margin-bottom: 10px } .why { padding: 6px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px }
 .land { position: relative; margin-top: -64px }
 .land::before { content: ''; position: absolute; inset: -4px 0 0; background: #2a130a40; clip-path: var(--cut) }
-.land button { display: block; position: relative; width: 100%; padding: 74px 0 80px; background: var(--c) var(--tx) 0 0/360px; background-blend-mode: multiply; color: var(--on); clip-path: var(--cut) }
+.land button { display: block; position: relative; width: 100%; padding: 74px 0 80px; background: var(--c) var(--tx) 0 0/360px; color: var(--on); clip-path: var(--cut) }
 .land .w { display: grid; grid-template-columns: 1fr minmax(200px, 400px); gap: 20px; align-items: center }
 .land:nth-of-type(even) .w { grid-template-columns: minmax(200px, 400px) 1fr }
 .land:nth-of-type(even) .pic { order: -1 }
@@ -57,7 +57,7 @@ button, canvas, svg { -webkit-user-select: none; user-select: none; -webkit-touc
 .land:last-child button { padding-bottom: 60px }
 
 /* inner pages */
-.head { background: var(--c) url(tex/washi.jpg) 0 0/420px; background-blend-mode: multiply; color: var(--on); padding: calc(10px + var(--safe-t)) 0 26px; box-shadow: 0 3px 8px #2a130a50 }
+.head { background: var(--c) url(tex/washi.webp) 0 0/420px; color: var(--on); padding: calc(10px + var(--safe-t)) 0 26px; box-shadow: 0 3px 8px #2a130a50 }
 .head .row { display: flex; align-items: center; gap: 6px; margin-left: -12px }
 .head .row + * { margin-top: 6px }
 .head p { max-width: 56ch; margin-top: 6px }
@@ -74,7 +74,7 @@ button, canvas, svg { -webkit-user-select: none; user-select: none; -webkit-touc
 .on-cloth { color: var(--cink, #33272a) }
 .sw { display: flex; flex-wrap: wrap; gap: 14px; padding: 14px 0 50px }
 .sw button { width: 108px; font-size: 14px; text-align: center; font-weight: 700 }
-.sw i { display: block; height: 76px; background: var(--k) url(tex/cloth.jpg) 0 0/170px; background-blend-mode: multiply; box-shadow: 2px 4px 8px #0005; margin-bottom: 6px }
+.sw i { display: block; height: 76px; background: var(--k) url(tex/cloth.webp) 0 0/170px; box-shadow: 2px 4px 8px #0005; margin-bottom: 6px }
 .sw [aria-pressed=true] i { outline: 4px solid #fff; outline-offset: -8px }
 .ev { margin: 0 0 18px; padding: 18px }
 
@@ -88,7 +88,7 @@ button, canvas, svg { -webkit-user-select: none; user-select: none; -webkit-touc
 .coach { font-weight: 700; height: 60px; flex: none; display: grid; place-content: center; text-align: center; font-size: 15px; line-height: 1.35; padding: 2px 0 14px }
 .stacks { display: flex; justify-content: center; gap: 10px; width: 100%; max-width: 460px }
 .stacks button { flex: 1; max-width: 66px; aspect-ratio: 1; min-height: 0; position: relative; transition: transform .16s }
-.stacks i { position: absolute; inset: 0; background: var(--k) var(--tx) 0 0/150px; background-blend-mode: multiply; box-shadow: 0 1px 1px #2a130a66, 1px 3px 4px #2a130a40 }
+.stacks i { position: absolute; inset: 0; background: var(--k) var(--tx) 0 0/150px; box-shadow: 0 1px 1px #2a130a66, 1px 3px 4px #2a130a40 }
 .stacks i:nth-child(1) { transform: rotate(4deg) translate(1px, 3px) }
 .stacks i:nth-child(2) { transform: rotate(-3deg) translate(-1px, 1px) }
 .stacks [aria-pressed=true] { transform: translateY(-9px) scale(1.08) }
@@ -108,7 +108,7 @@ button, canvas, svg { -webkit-user-select: none; user-select: none; -webkit-touc
 .dlg canvas { width: 118px; display: block; margin: 0 auto 14px; box-shadow: 2px 5px 9px #0005 }
 .dlg .gift { margin: 16px 0 0; padding: 14px; background: #f2b23355 }
 .dlg .gift .fig { width: 112px; margin: 0 auto 6px }
-.dlg .go { position: sticky; bottom: -16px; z-index: 2; margin: 14px -24px -24px !important; padding: 12px 24px 22px; background: inherit; background-blend-mode: inherit; display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px }
+.dlg .go { position: sticky; bottom: -16px; z-index: 2; margin: 14px -24px -24px !important; padding: 12px 24px 22px; background: inherit; display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px }
 .dlg .go .btn { flex: 1 1 100px }
 .dlg label { display: grid; gap: 4px; text-align: left; font-weight: 700; margin-top: 16px }
 .dlg input { width: 100%; height: 44px; accent-color: #e2563f }
@@ -127,12 +127,12 @@ button, canvas, svg { -webkit-user-select: none; user-select: none; -webkit-touc
 .go2 { display: flex; flex-wrap: wrap; gap: 12px; padding-top: 24px } .own > button { display: block; width: 100% } .own > div { display: flex; justify-content: space-between; margin-top: 4px } .own > div button { font-size: 14px; font-weight: 700; text-decoration: underline }
 .add { display: flex; gap: 10px; margin: 12px 0 6px } input[id=code], .nm input { flex: 1; font: inherit; font-size: 16px; height: 44px; padding: 0 12px; border: 2px solid #33272a55; background: #fff; color: #33272a; border-radius: 2px; width: 100% }
 .nm { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center; font-weight: 700; padding: 0 6px } .make .stage canvas { touch-action: none }
-.dyes { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; width: 100%; max-width: 460px } .dyes button { min-width: 0; min-height: 0; height: 38px; background: var(--k) var(--tx) 0 0/120px; background-blend-mode: multiply; box-shadow: 0 2px 3px #2a130a55 } .dyes [aria-pressed=true] { outline: 3px solid #fff; outline-offset: -6px; transform: scale(1.12) }
+.dyes { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; width: 100%; max-width: 460px } .dyes button { min-width: 0; min-height: 0; height: 38px; background: var(--k) var(--tx) 0 0/120px; box-shadow: 0 2px 3px #2a130a55 } .dyes [aria-pressed=true] { outline: 3px solid #fff; outline-offset: -6px; transform: scale(1.12) }
 .make .tools { margin-top: 10px } .btn[aria-pressed=true] { background-color: #33272a; color: #fff }
 
 /* mural */
 .mural { display: block; width: 100%; aspect-ratio: 120/110; height: auto; box-shadow: 1px 3px 6px #0004 }
-.wall { padding: 26px 0 40px } .frame { position: relative; max-width: 660px; margin-inline: auto; padding: 12px; background: #fdf6e7 url(tex/cotton.jpg) 0 0/260px; background-blend-mode: multiply; box-shadow: 0 2px 2px #2a130a55, 4px 12px 22px #2a130a66 } .gilt { background: linear-gradient(135deg, #f3d679, #b07a1c 30%, #f6dd8a 52%, #a87016 78%, #eecb66) }
+.wall { padding: 26px 0 40px } .frame { position: relative; max-width: 660px; margin-inline: auto; padding: 12px; background: #fdf6e7 url(tex/cotton.webp) 0 0/260px; box-shadow: 0 2px 2px #2a130a55, 4px 12px 22px #2a130a66 } .gilt { background: linear-gradient(135deg, #f3d679, #b07a1c 30%, #f6dd8a 52%, #a87016 78%, #eecb66) }
 .bits { position: absolute; inset: 12px } .bits button { position: absolute; min-width: 0; min-height: 0 } .bits button:hover { background: #f2b23344 } .bits .now { outline: 4px solid #e2563f; outline-offset: -5px }
 .wall .tally { text-align: center; margin: 18px auto 0 } .wall .go2 { justify-content: center; padding: 14px 0 26px }
 .dlg .gift .mural { width: min(230px, 100%); margin: 0 auto 10px } .pz .mural { margin-bottom: 10px } .pz[aria-current] { outline: 3px solid #e2563f }
@@ -156,7 +156,7 @@ body:not(.bare) { padding-bottom: calc(66px + var(--safe-b)) }
 
 /* origami halves, event goals */
 .shelf button { display: block; width: 100% }
-.goals { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; padding: 14px 10px; margin: 0 0 20px; text-align: center; max-width: 560px } .goal div { height: 62px; display: grid; place-items: center } .goal .fig { width: 62px } .goal .swatch { width: 54px; height: 54px; margin: 0 } .goal i { width: 56px; height: 50px; background: var(--k) url(tex/cloth.jpg) 0 0/120px; background-blend-mode: multiply; box-shadow: 1px 3px 6px #0005 } .goal b { display: block; margin-top: 6px; font-size: 14px } .goal small { display: block; font-size: 13px; line-height: 1.25 } .goal.ok b { color: #2b7a43 } .goal:not(.ok) div { opacity: .72 }
+.goals { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; padding: 14px 10px; margin: 0 0 20px; text-align: center; max-width: 560px } .goal div { height: 62px; display: grid; place-items: center } .goal .fig { width: 62px } .goal .swatch { width: 54px; height: 54px; margin: 0 } .goal i { width: 56px; height: 50px; background: var(--k) url(tex/cloth.webp) 0 0/120px; box-shadow: 1px 3px 6px #0005 } .goal b { display: block; margin-top: 6px; font-size: 14px } .goal small { display: block; font-size: 13px; line-height: 1.25 } .goal.ok b { color: #2b7a43 } .goal:not(.ok) div { opacity: .72 }
 .ev .swatch { width: 84px; height: 84px; margin: 0 }
 .dlg canvas.big { display: block; width: min(320px, 100%); height: auto; margin: 0 auto 12px; box-shadow: none; touch-action: none; cursor: grab; filter: drop-shadow(3px 7px 6px #2a130a55) } .dlg canvas.sheet { cursor: default; filter: none; box-shadow: 2px 5px 10px #0005 }
 .dlg .gift.plan { margin-top: 12px; padding: 0 0 12px; background: #1f4884; color: #fff } .dlg .gift.plan canvas { width: 100%; height: auto; margin: 0 0 6px; box-shadow: none; touch-action: pan-y } .dlg .gift.plan p { margin: 0 }
@@ -171,7 +171,7 @@ body:not(.bare) { padding-bottom: calc(66px + var(--safe-b)) }
 .dlg label.pickfile { display: flex; margin: 0; position: relative; overflow: hidden; cursor: pointer } .dlg .pickfile input { position: absolute; inset: 0; height: 100%; opacity: 0; cursor: pointer } .pickfile:focus-within { outline: 3px solid #33272a }
 #bk { font-weight: 700; min-height: 1.5em; margin-top: 8px } .how { text-align: left; margin: 14px 0; padding-left: 22px } .how li { margin: 8px 0 }
 .dlg .line { font-weight: 700; font-size: 17px; margin-bottom: 4px; text-wrap: balance }
-.dlg .gift .swatch.cloth { height: 96px; background: var(--k) url(tex/cloth.jpg) 0 0/170px; background-blend-mode: multiply }
+.dlg .gift .swatch.cloth { height: 96px; background: var(--k) url(tex/cloth.webp) 0 0/170px; }
 
 /* the notch, when an iPhone lies on its side */
 .w { width: min(1040px, 100% - max(32px, 2 * env(safe-area-inset-left, 0px) + 12px, 2 * env(safe-area-inset-right, 0px) + 12px)) }
@@ -197,15 +197,15 @@ body:not(.bare) { padding-bottom: calc(66px + var(--safe-b)) }
 /* the names of the worlds, painted by names.js, and the small paper tags under them */
 .said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
 canvas.name, .dlg canvas.name { display: block; width: auto; height: auto; max-width: 100%; max-height: 138px; margin: 0; box-shadow: none } .land h2 { line-height: 1; text-align: center } .land .w > span:first-child { text-align: center } .land canvas.name { margin: 0 auto }
-.land p, .tag { display: inline-block; margin: 4px 0 0; padding: 3px 12px 4px; font-size: 15px; font-weight: 700; color: var(--ink); background: var(--paper) url(tex/cotton.jpg) 0 0/200px; background-blend-mode: multiply; box-shadow: 0 1px 1px #2a130a50, 1px 3px 5px #2a130a50; transform: rotate(-1.2deg) }
-.head canvas.name { max-height: 104px; max-width: min(300px, 70vw) } .dlg .gift.new { background: var(--c) url(tex/washi.jpg) 0 0/360px; background-blend-mode: multiply } .dlg .gift.new canvas.name { margin: 0 auto; max-height: 120px }
+.land p, .tag { display: inline-block; margin: 4px 0 0; padding: 3px 12px 4px; font-size: 15px; font-weight: 700; color: var(--ink); background: var(--paper) url(tex/cotton.webp) 0 0/200px; box-shadow: 0 1px 1px #2a130a50, 1px 3px 5px #2a130a50; transform: rotate(-1.2deg) }
+.head canvas.name { max-height: 104px; max-width: min(300px, 70vw) } .dlg .gift.new { background: var(--c) url(tex/washi.webp) 0 0/360px; } .dlg .gift.new canvas.name { margin: 0 auto; max-height: 120px }
 @media (min-width: 700px) { .land canvas.name { max-height: 190px; max-width: min(100%, 400px) } .land p { font-size: 17px } .head canvas.name { max-height: 130px; max-width: 360px } }
 
 /* starting over */
 .wipes { display: flex; justify-content: center; flex-wrap: wrap; gap: 0 22px; margin-top: 12px } .wipes button { font-size: 15px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; text-align: center }
-.warn { position: relative } .warn::before, .tape { content: ''; position: absolute; left: -9px; right: -9px; top: 10px; height: 24px; background: url(tex/cotton.jpg) 0 0/200px, repeating-linear-gradient(-45deg, #f7b928 0 17px, #33272a 17px 34px); background-blend-mode: multiply; box-shadow: 0 2px 4px #2a130a66; transform: rotate(-1.6deg) } .tape { top: 22px; transform: rotate(2.1deg) }
+.warn { position: relative } .warn::before, .tape { content: ''; position: absolute; left: -9px; right: -9px; top: 10px; height: 24px; background: url(tex/cotton.webp) 0 0/200px, repeating-linear-gradient(-45deg, #f7b928 0 17px, #33272a 17px 34px); box-shadow: 0 2px 4px #2a130a66; transform: rotate(-1.6deg) } .tape { top: 22px; transform: rotate(2.1deg) }
 .dlg canvas.sign { width: 176px; height: auto; margin: 34px auto 6px; box-shadow: none } .dlg:not(.warn) canvas.sign { margin-top: 0 } .unroll { animation: unroll .6s cubic-bezier(.2, 1.4, .5, 1) } @keyframes unroll { from { transform: scale(.25) rotate(-50deg) } }
-.loot { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 10px 0 14px; padding: 0 } .loot li { padding: 4px 12px; font-weight: 700; background: #fff url(tex/laid.jpg) 0 0/200px; background-blend-mode: multiply; box-shadow: 1px 2px 4px #2a130a55 } .loot li:nth-child(odd) { transform: rotate(-1.8deg) } .loot li:nth-child(even) { transform: rotate(1.5deg) } .loot b { font-size: 19px; color: #b93a26 } .stays { font-size: 15px }
+.loot { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 10px 0 14px; padding: 0 } .loot li { padding: 4px 12px; font-weight: 700; background: #fff url(tex/laid.webp) 0 0/200px; box-shadow: 1px 2px 4px #2a130a55 } .loot li:nth-child(odd) { transform: rotate(-1.8deg) } .loot li:nth-child(even) { transform: rotate(1.5deg) } .loot b { font-size: 19px; color: #b93a26 } .stays { font-size: 15px }
 .hold { position: relative; overflow: hidden; touch-action: none; --k: 0 } .hold::before { content: ''; position: absolute; inset: 0; background: #cb4a35; opacity: .85; transform: scaleX(var(--k)); transform-origin: 0 50% } .hold span { position: relative }
 
 /* only in the app */

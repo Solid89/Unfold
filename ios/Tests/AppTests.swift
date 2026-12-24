@@ -23,7 +23,7 @@ final class AppTests: XCTestCase {
         try await Task.sleep(nanoseconds: 2_500_000_000)
         let want = URL(fileURLWithPath: folder).appendingPathComponent("\(UIDevice.current.userInterfaceIdiom == .pad ? "ipad" : "iphone")-\(name).want")
         try device.write(to: want, atomically: true, encoding: .utf8)
-        let end = Date().addingTimeInterval(20)
+        let end = Date().addingTimeInterval(60)
         while Date() < end, FileManager.default.fileExists(atPath: want.path) { try await Task.sleep(nanoseconds: 200_000_000) }
     }
 
