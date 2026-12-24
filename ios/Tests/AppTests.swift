@@ -24,14 +24,20 @@ final class AppTests: XCTestCase {
     }
 
     private func home() async throws {
-        try await wait("the front page") { game.ready && (try await js("return document.querySelectorAll('.land').length")) as? Int == 17 }
+        try await wait("the front page") {
+            guard game.ready else { return false }
+            return try await js("return document.querySelectorAll('.land').length") as? Int == 17
+        }
     }
 
     func test1StartsAndShowsItself() async throws {
         try await home()
-        XCTAssertEqual(try await js("return document.querySelectorAll('.land canvas.name').length") as? Int, 17)
-        XCTAssertEqual(try await js("return document.documentElement.scrollWidth <= innerWidth") as? Bool, true)
-        XCTAssertEqual(try await js("localStorage.setItem('probe', 'x'); return localStorage.getItem('probe')") as? String, "x")
+        let seen1 = try await js("return document.querySelectorAll('.land canvas.name').length")
+        XCTAssertEqual(seen1 as? Int, 17)
+        let seen2 = try await js("return document.documentElement.scrollWidth <= innerWidth")
+        XCTAssertEqual(seen2 as? Bool, true)
+        let seen3 = try await js("localStorage.setItem('probe', 'x'); return localStorage.getItem('probe')")
+        XCTAssertEqual(seen3 as? String, "x")
         try await shot("home")
         _ = try await js("window.scrollTo(0, 700)"); try await shot("worlds")
     }
@@ -68,7 +74,8 @@ final class AppTests: XCTestCase {
         // even with the web view's storage gone, the file brings progress back
         _ = try await js("localStorage.clear()")
         game.load(); try await home()
-        let total = Int((try await js("return document.querySelector('.total').innerText.trim()")) as? String ?? "") ?? 0
+        let text = try await js("return document.querySelector('.total').innerText.trim()") as? String
+        let total = Int(text ?? "") ?? 0
         XCTAssertGreaterThanOrEqual(total, 8)
     }
 
@@ -89,7 +96,8 @@ final class AppTests: XCTestCase {
     func test5Settings() async throws {
         try await home()
         _ = try await js("document.querySelector('[data-settings]').click()")
-        XCTAssertEqual(try await js("return !!document.querySelector('#v-bell') && !document.querySelector('[data-install]')") as? Bool, true)
+        let seen4 = try await js("return !!document.querySelector('#v-bell') && !document.querySelector('[data-install]')")
+        XCTAssertEqual(seen4 as? Bool, true)
         try await shot("settings")
         _ = try await js("document.querySelector('[data-reset]')?.click()"); try await shot("reset")
         _ = try await js("document.querySelector('[data-close]')?.click()")
