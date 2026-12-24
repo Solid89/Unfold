@@ -1,5 +1,5 @@
-/* Patterned papers (chiyogami). The first 28 come from daily puzzles, 15 from every tenth level up to 150, 9 from the seasons (one for each year), 26 from weekends,
-   4 from the festivals, 11 from reaching the middle of a long origami, 15 from every tenth level from 160 to 300.
+/* Patterned papers (chiyogami). 9 come from the seasons (one for each year), 26 from weekends and 4 from the festivals. The rest turn up along the way,
+   see TREATS in app.js. The names in PAPER_FROM tell where they came from before that.
    Any of them can be the reverse side of your sheets. Saves remember papers by number, so new ones only ever go on the end. */
 const MOTIFS = ['waves', 'rings', 'dots', 'stripes', 'checks', 'scales', 'blossoms', 'snowflakes', 'petals', 'suns', 'moons', 'zigzags', 'plaid', 'stars', 'hexagons', 'leaves'], DYES = [['Indigo', '#2b3f73', '#f6ecd6', '#8ccbe0'], ['Coral', '#e2563f', '#fbe3cf', '#f2b233'], ['Moss', '#3f7d53', '#f1efcf', '#b2cf4e'], ['Plum', '#80406f', '#f7d9de', '#f2a0ae'],
   ['Teal', '#13808b', '#eef3e6', '#f6bc2b'], ['Rust', '#b5532a', '#fbead2', '#3f9552'], ['Rose', '#b8456b', '#fbe6ea', '#f6bc2b'], ['Sky', '#3f86b5', '#f3f7ee', '#f2a7ba'], ['Night', '#1d2a55', '#cfe0f2', '#f6bc2b'], ['Golden', '#b5892b', '#fff6da', '#8a1a30']];

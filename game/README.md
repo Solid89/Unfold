@@ -9,7 +9,7 @@ The playable game. Plain HTML, CSS and JavaScript with no build step. To run it 
 | `engine.js` | Board, exact solver, hints and the daily puzzle generator |
 | `board.js` | Paper drawing and folding |
 | `audio.js` | Lo-fi music and paper sounds, generated live |
-| `papers.js` | Patterned papers won from daily puzzles |
+| `papers.js` | Patterned papers |
 | `mural.js` | The monthly murals: 24 moving scenes in two sets; three-star days get gold edges |
 | `fold.js` | The rules of folding, and the short text that describes a shape |
 | `ladder.js` | The first 100 levels, ten per lesson, and a demonstration of each. Made by `tools/make_ladder.js`, checked by `tools/check_ladder.js` |
@@ -44,8 +44,10 @@ Seventeen bonus worlds of six puzzles each. Four have a paper of their own, writ
 
 **Progress** is saved on the device after every solved puzzle, with a second copy, and an unfinished puzzle is kept after every move. Settings has Back up and Restore: a backup is text to copy or save as a file, and restoring adds it to what is there. On iPhone the icon has its own save, separate from Safari's, so move progress over with a backup. Deleting the icon there deletes its save.
 
-**Pace.** Worlds open between 0 and 250 stars. A world's first three pictures open with it, the others 12, 24 and 36 stars later. Long and short origami take turns, long ones win a paper halfway, and after all 17 the same models come back in gold. Save version 5 keeps open whatever was open under the older rules.
+**Pace.** Worlds open between 0 and 250 stars. A world's first three pictures open with it, the others 12, 24 and 36 stars later. Long and short origami take turns, and after all 17 the same models come back in gold. Save version 5 keeps open whatever was open under the older rules.
 
 **Festivals.** Four small ones fill the gaps between the seasons (`FESTS` in `levels.js`): 6 to 15 February, 1 to 10 May, 4 to 13 August, 30 October to 8 November. They bring the same three pictures each year.
 
-**Rewards.** Each world has a figure folded from one sheet (9 stars) and a modular model of 8 to 30 units, 332 units in all (`kusudama.js`). Every puzzle won for the first time adds one unit to the blueprint in work (it rises to the middle, soaks into color, and lands with a flash of gold), in the order of `ORDER` in `app.js`. The last unit makes them assemble, and the finished model moves. A drag turns it freely, two fingers zoom, a tap makes it hurry. Units are counted from the wins in the save, so nothing extra is stored; `S.whole` holds models finished under older rules. Patterned papers come from dailies, every tenth level, weekends and seasons.
+**Rewards.** Each world has a figure folded from one sheet (9 stars) and a modular model of 8 to 30 units, 332 units in all (`kusudama.js`). Every puzzle won for the first time adds one unit to the blueprint in work (it rises to the middle, soaks into color, and lands with a flash of gold), in the order of `ORDER` in `app.js`. The last unit makes them assemble, and the finished model moves. A drag turns it freely, two fingers zoom, a tap makes it hurry. Units are counted from the wins in the save, so nothing extra is stored; `S.whole` holds models finished under older rules. 
+
+**Treats.** Papers and cloths are one kind of treat (`TREATS` in `app.js`). The first comes with the fifth win, the rest about ten new wins apart (`GAPS`), and never on a win that finishes an origami or opens a world. Weekends, seasons and festivals have goals of their own, which start the wait again. Save version 6 keeps whatever the older rules had given.
