@@ -170,3 +170,4 @@ body:not(.bare) { padding-bottom: calc(66px + var(--safe-b)) }
 .dlg textarea { display: block; width: 100%; height: 92px; margin: 14px 0 10px; padding: 10px; font: 500 16px/1.3 ui-monospace, monospace; border: 2px solid #33272a55; border-radius: 2px; background: #fff; color: #33272a; resize: none; word-break: break-all }
 .dlg label.pickfile { display: flex; margin: 0; position: relative; overflow: hidden; cursor: pointer } .dlg .pickfile input { position: absolute; inset: 0; height: 100%; opacity: 0; cursor: pointer } .pickfile:focus-within { outline: 3px solid #33272a }
 #bk { font-weight: 700; min-height: 1.5em; margin-top: 8px } .how { text-align: left; margin: 14px 0; padding-left: 22px } .how li { margin: 8px 0 }
+.dlg .line { font-weight: 700; font-size: 17px; margin-bottom: 4px; text-wrap: balance }

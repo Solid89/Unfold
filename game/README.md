@@ -36,6 +36,8 @@ Seventeen bonus worlds of six puzzles each. Four have a paper of their own, writ
 
 **Levels and events.** 150 levels: the first 100 teach ten strategies (`ladder.js`), the last 50 mix the special papers (`extra.js`). Every weekend has three puzzles about one paper, and each of the four seasons has seven: three pictures that return and four that are new each year, made up to the end of 2028. `tools/make_extra.js` builds these and `tools/check_extra.js` proves them.
 
+**Sayings** (`sayings.js`). The headline and line on the win card, a set for each number of stars. Add more anywhere in a list; keep the number of headlines from dividing by 5 and of lines by 7, so all come up before one repeats.
+
 **Stars** (`stars.js`). On the win card, blank stars are tapped one after the other and unfold into gold. A lost star crumples into a ball, drops, bounces on a button (the middle star on the left one, the last star on the right one) and rolls off the screen. The new origami unit or mural piece waits its turn.
 
 **On the home screen, without internet.** The game is a web app that installs from the browser on Android and iPhone (`manifest.webmanifest`, `icons/`). `sw.js` keeps the whole game, about 1.2 MB, on the phone. After any change, run `node tools/make_sw.js` last, or players keep the old version. A new version is fetched whole before it takes over, and never touches progress.
