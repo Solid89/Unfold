@@ -60,3 +60,9 @@ const RULES2 = [
   (b, s, demo) => s.length > (demo ? 4 : 6) && few(b, s, demo ? .2 : .12)
 ];
 module.exports.RULES2 = RULES2;
+
+// the tips of levels 11 to 40, whose sheets were first picked by the simpler RULES above
+const orders = a => a.length < 2 ? [a] : a.flatMap((x, i) => orders([...a.slice(0, i), ...a.slice(i + 1)]).map(p => [x, ...p]));
+module.exports.TIPS = { 1: (b, s) => { let c = b.col; return s.some(m => { const { id, nodes } = E.graph(b, c), me = nodes[id[m.t]], k = b.paints.indexOf(m.c); c = E.play(b, c, m.t, m.c); return nodes.filter((v, i) => me.adj >> i & 1 && v.c === k).length > 1 && nodes.filter(v => v.c === me.c).length === 1; }); },   // one fold joins pieces and uses up a color
+  2: (b, s) => { let good = 0, bad = 0; facts(b).nodes.forEach(v => orders(s.map(m => m.c)).forEach(p => { let c = b.col; for (const x of p) if (c[v.t][0] !== x) c = E.play(b, c, v.t, x); E.done(c) ? good++ : bad++; })); return good > 0 && bad > good; },   // the same colors in another order mostly fail
+  3: (b, s) => s.length >= b.paints.length && firsts(b, s.length).best.some(m => { const v = facts(b).nodes; return v.filter(x => x.c === v[m.i].c).length > 1; }) };   // more moves than colors minus one, and the first may leave its color behind

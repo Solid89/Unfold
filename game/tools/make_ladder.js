@@ -4,6 +4,8 @@ const PAL = ['TYCWNP', 'NSWPCY', 'GLYRWK', 'VPOWNY', 'BYSWCT', 'COTWVY', 'NYPRWS
 //            fewest moves, colors, areas, special papers
 const PLAN = [[[1, 1, 2, 2, 2, 2, 3, 3, 3, 3], 4, [2, 12], ''], [[2, 3, 3, 3, 3, 3, 3, 4, 4, 4], 4, [5, 16], ''], [[3, 3, 3, 4, 4, 4, 4, 4, 4, 4], 4, [8, 20], ''], [[4, 4, 4, 4, 4, 4, 5, 5, 5, 5], 5, [11, 22], ''], [[4, 4, 4, 4, 5, 5, 5, 5, 5, 5], 6, [11, 24], ''],
   [[4, 4, 4, 5, 5, 5, 5, 5, 5, 5], 5, [11, 24], ''], [[4, 4, 4, 5, 5, 5, 5, 5, 5, 5], 5, [11, 27], '~'], [[4, 4, 5, 5, 5, 5, 5, 6, 6, 6], 5, [10, 26], '$'], [[5, 5, 5, 5, 6, 6, 6, 6, 6, 6], 5, [14, 28], ''], [[5, 6, 6, 6, 6, 6, 7, 7, 7, 7], 6, [15, 30], '*']];
+// steps 2 to 4 have a tip of their own (TIPS in rules.js), so their small sheets are chosen by hand
+const DEMOS = [, 'VW:k;P k 5,6 3;N R 0,4 3,3;N R 0,5 3,3', 'CY:q;N k 5,6 3;L K 4,1 2;L K 4,11 2;Y k 5,6 2', 'TY:h;T R 4,1 2,2;T R 4,9 2,2;W P 4,0 7,3 4,3;W P 4,12 7,9 4,9'];
 function choose(k, pool) {
   // pick levels that do not look alike, then sort them by how hard they really are
   const want = {}; PLAN[k][0].forEach(p => want[p] = (want[p] || 0) + 1); const got = []; for (const p in want) { const a = (pool[p] || []).slice(); a.sort((x, y) => y.n - x.n); for (let i = 0; i < want[p]; i++) { let best = null, bs = -1; for (const c of a) { if (c.used) continue; const d = Math.min(240, ...got.map(q => { let z = 0; for (let j = 0; j < 240; j++) if (q.col[j] !== c.col[j]) z++; return z; })); if (d > bs) { bs = d; best = c; } } if (!best || bs < 30) break; best.used = 1; got.push(best); } }
@@ -35,6 +37,6 @@ if (process.argv[2] !== undefined) {
   Promise.all([1, 2, 3, 4].map(worker)).then(() => {
     const out = got.map((g, k) => ({ demo: g.demo, levels: choose(k, g.pool) })); out.forEach((s, k) => console.log(k + 1, s.levels.length, 'levels, moves', s.levels.map(l => l[1]).join(''), 'hard', s.levels[0]?.[2], '-', s.levels.at(-1)?.[2], 'demo', s.demo?.par, 'found', JSON.stringify(Object.fromEntries(Object.entries(got[k].pool).map(([p, a]) => [p, a.length])))));
     if (out.some(s => s.levels.length < 10 || !s.demo)) return console.log('not enough levels, nothing written');
-    fs.writeFileSync(path.join(__dirname, '../ladder.js'), `// The first 100 levels, ten for each lesson, and a small demonstration of each: picture and fewest moves. Made by tools/make_ladder.js\nconst LADDER = ${JSON.stringify(out.map(s => ({ demo: s.demo.src, levels: s.levels.map(l => [l[0], l[1]]) }))).replace(/\{"demo/g, '\n{"demo')};\nif (typeof module !== 'undefined') module.exports = LADDER;\n`);
+    fs.writeFileSync(path.join(__dirname, '../ladder.js'), `// The first 100 levels, ten for each lesson, and a small demonstration of each: picture and fewest moves. Made by tools/make_ladder.js\nconst LADDER = ${JSON.stringify(out.map((s, k) => ({ demo: DEMOS[k] || s.demo.src, levels: s.levels.map(l => [l[0], l[1]]) }))).replace(/\{"demo/g, '\n{"demo')};\nif (typeof module !== 'undefined') module.exports = LADDER;\n`);
   }).catch(e => { console.log(e.message.slice(0, 600)); process.exit(1); });
 }
