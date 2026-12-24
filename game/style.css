@@ -162,7 +162,7 @@ body:not(.bare) { padding-bottom: calc(66px + var(--safe-b)) }
 .dlg .gift.plan { margin-top: 12px; padding: 0 0 12px; background: #1f4884; color: #fff } .dlg .gift.plan canvas { width: 100%; height: auto; margin: 0 0 6px; box-shadow: none; touch-action: pan-y } .dlg .gift.plan p { margin: 0 }
 .tile.plan { grid-column: 1 / -1; display: grid; grid-template-columns: 128px 1fr; gap: 16px; align-items: center; padding: 0; background: #1f4884; color: #fff; text-align: left; box-shadow: 2px 5px 10px #0004 } .tile.plan canvas { width: 128px; height: auto; margin: 0 }
 .prize button { display: block; width: 100% }
-.dlg .gift.plan canvas[data-done] { touch-action: none; cursor: grab } canvas[data-live]:active, canvas[data-done]:active { cursor: grabbing }
+.dlg .gift.plan canvas[data-done] { cursor: grab } canvas[data-live]:active, canvas[data-done]:active { cursor: grabbing }
 /* pictures that open later, and taking progress along */
 .closed canvas { filter: grayscale(1); opacity: .35 } .closed p { font-size: 14px; font-weight: 700 }
 .add2 { grid-column: 1 / -1 }
