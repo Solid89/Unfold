@@ -18,7 +18,9 @@ jobs:
           xcodebuild -version
           mkdir -p "$RUNNER_TEMP/shots"
           pick() { xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for r in sorted(d) if 'iOS' in r for x in d[r] if x['name'].startswith(sys.argv[1])][-1])" "$1"; }
-          TEST_RUNNER_SHOTS="$RUNNER_TEMP/shots" xcodebuild test -project Unfold.xcodeproj -scheme Unfold -destination "id=$(pick 'iPhone 16')" -destination "id=$(pick 'iPad')" -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGN_IDENTITY=- > "$RUNNER_TEMP/shots/log.txt" 2>&1 || { grep -E "error:|failed|FAILED|waited" "$RUNNER_TEMP/shots/log.txt" | sort -u | head -40; exit 1; }
+          ( cd "$RUNNER_TEMP/shots"; while true; do for w in *.want; do [ -f "$w" ] || continue; xcrun simctl io "$(cat "$w")" screenshot --type=jpeg "${w%.want}.jpg" > /dev/null 2>&1; rm -f "$w"; done; sleep 0.3; done ) & SHOOT=$!
+          trap 'kill $SHOOT' EXIT
+          TEST_RUNNER_SHOTS="$RUNNER_TEMP/shots" xcodebuild test -parallel-testing-enabled NO -project Unfold.xcodeproj -scheme Unfold -destination "id=$(pick 'iPhone 16')" -destination "id=$(pick 'iPad')" -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGN_IDENTITY=- > "$RUNNER_TEMP/shots/log.txt" 2>&1 || { grep -E "error:|failed|FAILED|waited" "$RUNNER_TEMP/shots/log.txt" | sort -u | head -40; exit 1; }
       - name: Build for real devices
         if: always()
         working-directory: ios
@@ -26,6 +28,6 @@ jobs:
       - name: Keep the pictures on the branch ios-check
         if: always()
         run: |
-          cd "$RUNNER_TEMP/shots"; for f in log release; do [ -f $f.txt ] && grep -E "error:|warning:|Test Case|TEST |BUILD |waited" $f.txt | sort -u | tail -c 60000 > $f-short.txt; rm -f $f.txt; done
+          cd "$RUNNER_TEMP/shots"; for f in log release; do [ -f $f.txt ] && grep -v 'not stripping' $f.txt | grep -E "error:|warning:|Test [Cc]ase|TEST |BUILD |waited" | sort -u | tail -c 60000 > $f-short.txt; rm -f $f.txt; done
           git init -q; git checkout -q -b ios-check; git add -A; git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -q --allow-empty -m "Result of ${{ github.sha }}"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ios-check

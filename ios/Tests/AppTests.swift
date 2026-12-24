@@ -16,16 +16,21 @@ final class AppTests: XCTestCase {
         XCTFail("waited in vain: " + what)
     }
 
+    /// Asks the Mac for a picture of the simulator's real screen (see ios.yml): it takes one for each file named <picture>.want
     private func shot(_ name: String) async throws {
-        try await Task.sleep(nanoseconds: 900_000_000)
-        let window = game.view.window!, image = UIGraphicsImageRenderer(bounds: window.bounds).image { _ in window.drawHierarchy(in: window.bounds, afterScreenUpdates: true) }
-        let kept = XCTAttachment(image: image); kept.lifetime = .keepAlways; add(kept)
-        if let folder = ProcessInfo.processInfo.environment["SHOTS"] { try image.jpegData(compressionQuality: 0.7)?.write(to: URL(fileURLWithPath: folder).appendingPathComponent("\(UIDevice.current.userInterfaceIdiom == .pad ? "ipad" : "iphone")-\(name).jpg")) }
+        let env = ProcessInfo.processInfo.environment
+        guard let folder = env["SHOTS"], let device = env["SIMULATOR_UDID"] else { return }
+        try await Task.sleep(nanoseconds: 2_500_000_000)
+        let want = URL(fileURLWithPath: folder).appendingPathComponent("\(UIDevice.current.userInterfaceIdiom == .pad ? "ipad" : "iphone")-\(name).want")
+        try device.write(to: want, atomically: true, encoding: .utf8)
+        let end = Date().addingTimeInterval(20)
+        while Date() < end, FileManager.default.fileExists(atPath: want.path) { try await Task.sleep(nanoseconds: 200_000_000) }
     }
 
     private func home() async throws {
         try await wait("the front page") {
             guard game.ready else { return false }
+            _ = try await js("if (!document.querySelector('.land')) Native.open('')")
             return try await js("return document.querySelectorAll('.land').length") as? Int == 17
         }
     }
