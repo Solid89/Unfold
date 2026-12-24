@@ -1,0 +1,17 @@
+// The only file to change before publishing.
+
+// Your Team ID: developer.apple.com/account, under Membership details.
+DEVELOPMENT_TEAM =
+
+// Any name of your own that nobody else uses, written backwards like a web address.
+APP_ID = com.example.unfold
+
+// The name under the icon.
+APP_NAME = Unfold
+
+// Raise BUILD by one for every upload.
+MARKETING_VERSION = 1.0
+CURRENT_PROJECT_VERSION = 1
+
+// Follows from the above.
+APP_GROUP = group.$(APP_ID)

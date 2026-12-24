@@ -75,6 +75,6 @@ const Sound = (() => {
     win: (len = 1) => { for (let t = .1; t < len; t += .12) fx.flap(t + Math.random() * .03); },
     gift: d => [67, 72, 76, 79, 84].forEach((m, i) => tone(ac, ac.currentTime + d + i * .07, hz(m), 'sine', .13, .004, .9, fxBus))
   };
-  const play = (k, ...a) => { if (ac && ac.state === 'running' && vol.fx) fx[k](...a); };
+  const play = (k, ...a) => { Native.feel(k, k === 'bounce' ? a[0] : 1); if (ac && ac.state === 'running' && vol.fx) fx[k](...a); };
   return { start, set, play, scene: setScene, _test: { makeNoise, warm, sixteenth, SCENES, use: n => scene = SCENES[n] } };
 })();

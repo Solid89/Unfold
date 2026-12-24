@@ -10,6 +10,7 @@ The playable game. Plain HTML, CSS and JavaScript with no build step. To run it 
 | `board.js` | Paper drawing and folding |
 | `audio.js` | Lo-fi music and paper sounds, generated live |
 | `warn.js` | The caution sign that crumples before a reset |
+| `native.js` | The bridge to the iPhone and iPad app in `../ios`. Does nothing in a browser |
 | `names.js` | The names of the worlds, each made of its own material |
 | `letters.js` | Their outlines, from `tools/make_names.py` |
 | `papers.js` | Patterned papers |
