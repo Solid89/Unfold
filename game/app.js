@@ -57,9 +57,10 @@ async function push() { if (!doc) return; if (told) setTimeout(tellApp, 300); if
 // in the iPhone and iPad app: the saves of all devices come in through iCloud, and the widget and the reminder learn about the coming puzzles
 const take = (o, quiet) => { const sign = () => JSON.stringify([S.stars, S.days, S.naps, S.mine, S.cloth, S.back, S.era]), was = sign(); S = merge(S, fresh(o)); store(); Sound.set({ music: S.music, fx: S.fx }); if (was !== sign()) { if (!quiet) refresh(); return true; } };
 const takeAll = (texts, quiet) => { let news = false; for (const t of texts) try { const o = Native.clean(JSON.parse(t)); if (o && take(o, quiet)) news = true; } catch { } return news; };
-let told = ''; function tellApp() {
-  if (!Native.on) return; const now = [day(), S.days[day()] || 0, S.era].join(); if (told === now) return; told = now;
-  Native.send('days', { list: Array.from({ length: 14 }, (_, n) => { const k = day(addDays(n)), p = daily(k), o = { key: k, name: p.w.name, done: !!S.days[k] }; if (n < 7) { const c = document.createElement('canvas'); mini(c, p.src); o.png = c.toDataURL('image/png').split(',')[1]; } return o; }), streak: streak() });
+let told = '', tries = 0; function tellApp() {
+  if (!Native.on) return; const now = [day(), S.days[day()] || 0, S.era].join(); if (told === now) return; told = now; let blank = 0;
+  Native.send('days', { list: Array.from({ length: 14 }, (_, n) => { const k = day(addDays(n)), p = daily(k), o = { key: k, name: p.w.name, done: !!S.days[k] }; if (n < 7) { const c = document.createElement('canvas'); mini(c, p.src); const t = c.toDataURL('image/png').split(',')[1]; if (t) o.png = t; else blank++; } return o; }), streak: streak() });
+  if (blank && ++tries < 5) { told = ''; setTimeout(tellApp, 4000); } else if (!blank) tries = 0;   // a busy phone can hand back an empty picture
 }
 async function connect() {
   if (Native.on) { Native.receive = texts => { if (takeAll(texts)) push(); }; Native.open = place => go(place); doc = { set: o => Native.send('save', { text: JSON.stringify(o), at: o.at }) }; push(); setTimeout(tellApp, 1200); document.addEventListener('visibilitychange', () => { if (!document.hidden) tellApp(); }); return; }

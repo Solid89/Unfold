@@ -10,7 +10,7 @@ final class AppTests: XCTestCase {
 
     private func js(_ code: String) async throws -> Any? { try await game.web.callAsyncJavaScript(code, contentWorld: .page) }
 
-    private func wait(_ what: String, _ seconds: Double = 25, until good: () async throws -> Bool) async throws {
+    private func wait(_ what: String, _ seconds: Double = 60, until good: () async throws -> Bool) async throws {
         let end = Date().addingTimeInterval(seconds)
         while Date() < end { if try await good() { return }; try await Task.sleep(nanoseconds: 200_000_000) }
         XCTFail("waited in vain: " + what)
@@ -86,7 +86,7 @@ final class AppTests: XCTestCase {
 
     func test4WidgetAndReminder() async throws {
         try await home()
-        try await wait("the coming days") { game.days.list.count == 14 }
+        try await wait("the coming days") { game.days.list.count == 14 && game.days.list.filter { $0.png != nil }.count == 7 }
         let list = game.days.list
         XCTAssertEqual(list.filter { $0.png != nil }.count, 7)
         XCTAssertNotNil(list[0].png.flatMap { Data(base64Encoded: $0) }.flatMap { UIImage(data: $0) })
