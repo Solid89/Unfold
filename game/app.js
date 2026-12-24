@@ -55,14 +55,14 @@ function save() { S.at = Date.now(); const o = read(KEY); if (o && o.at !== seen
 addEventListener('storage', e => { if (e.key !== KEY) return; const o = read(KEY); if (!o || o.at === seenAt) return; S = merge(S, fresh(o)); seenAt = o.at; refresh(); });
 async function push() { if (!doc) return; if (told) setTimeout(tellApp, 300); if (writing) { dirty = true; return; } writing = true; try { await doc.set(JSON.parse(JSON.stringify(S))); } catch { } writing = false; if (dirty) { dirty = false; push(); } }
 // in the iPhone and iPad app: the saves of all devices come in through iCloud, and the widget and the reminder learn about the coming puzzles
-const take = o => { const sign = () => JSON.stringify([S.stars, S.days, S.naps, S.mine, S.cloth, S.back, S.era]), was = sign(); S = merge(S, fresh(o)); store(); Sound.set({ music: S.music, fx: S.fx }); if (was !== sign()) { refresh(); return true; } };
-const takeAll = texts => { let news = false; for (const t of texts) try { const o = Native.clean(JSON.parse(t)); if (o && take(o)) news = true; } catch { } return news; };
+const take = (o, quiet) => { const sign = () => JSON.stringify([S.stars, S.days, S.naps, S.mine, S.cloth, S.back, S.era]), was = sign(); S = merge(S, fresh(o)); store(); Sound.set({ music: S.music, fx: S.fx }); if (was !== sign()) { if (!quiet) refresh(); return true; } };
+const takeAll = (texts, quiet) => { let news = false; for (const t of texts) try { const o = Native.clean(JSON.parse(t)); if (o && take(o, quiet)) news = true; } catch { } return news; };
 let told = ''; function tellApp() {
   if (!Native.on) return; const now = [day(), S.days[day()] || 0, S.era].join(); if (told === now) return; told = now;
   Native.send('days', { list: Array.from({ length: 14 }, (_, n) => { const k = day(addDays(n)), p = daily(k), o = { key: k, name: p.w.name, done: !!S.days[k] }; if (n < 7) { const c = document.createElement('canvas'); mini(c, p.src); o.png = c.toDataURL('image/png').split(',')[1]; } return o; }), streak: streak() });
 }
 async function connect() {
-  if (Native.on) { Native.receive = texts => { if (takeAll(texts)) push(); }; Native.open = place => go(place); doc = { set: o => Native.send('save', { text: JSON.stringify(o), at: o.at }) }; takeAll(Native.info.saves || []); push(); setTimeout(tellApp, 1200); document.addEventListener('visibilitychange', () => { if (!document.hidden) tellApp(); }); return; }
+  if (Native.on) { Native.receive = texts => { if (takeAll(texts)) push(); }; Native.open = place => go(place); doc = { set: o => Native.send('save', { text: JSON.stringify(o), at: o.at }) }; push(); setTimeout(tellApp, 1200); document.addEventListener('visibilitychange', () => { if (!document.hidden) tellApp(); }); return; }
   try {
     const c = window.claude; if (!c || !c.use) return; const [db, user] = await Promise.all([c.use('db'), c.use('user')]); if (!db || !user) return;
     const id = await user.id(); if (!id) return; const d = db.doc(`data/users/${id}/save`), snap = await d.get();
@@ -140,7 +140,7 @@ const minisIn = root => root.querySelectorAll('canvas[data-src]').forEach(c => m
 const theme = c => `style="--c:${c};--on:${inkOn(c)}"`;
 const head = (c, title, sub, back = '') => `<div class="head" ${theme(c)}><div class="w"><div class="row ${back === null ? 'top0' : ''}">${back === null ? '' : `<button class="ico" data-go="${back}" aria-label="Back">${ico('back')}</button>`}<h2>${title}</h2></div>${sub ? `<p>${sub}</p>` : ''}</div></div>`;
 const cut = n => { const pts = []; const k = 9 + n % 3; for (let i = 0; i <= k; i++) pts.push(`${(i / k * 100).toFixed(1)}% ${i % 2 ? 4 + (i * 13 + n * 17) % 22 : 34 + (i * 7 + n * 11) % 26}px`); return `polygon(${pts.join(',')},100% 100%,0 100%)`; };
-const flake = (x, y, s) => `<svg class="flake" style="left:${x}%;top:${y}px;width:${s}px" viewBox="0 0 100 100" aria-hidden="true">${[0, 60, 120, 180, 240, 300].map(a => `<path transform="rotate(${a} 50 50)" d="M50 50 44 38 47 38 47 28 38 20 47 22 50 4 53 22 62 20 53 28 53 38 56 38Z"/>`).join('')}</svg>`;
+const flake = (x, y, s) => `<svg class="flake" style="left:${x}%;top:calc(${y}px + var(--safe-t));width:${s}px" viewBox="0 0 100 100" aria-hidden="true">${[0, 60, 120, 180, 240, 300].map(a => `<path transform="rotate(${a} 50 50)" d="M50 50 44 38 47 38 47 28 38 20 47 22 50 4 53 22 62 20 53 28 53 38 56 38Z"/>`).join('')}</svg>`;
 
 const isOpen = w => !!S.open[w.id] || total() >= w.need || worldStars(w) > 0, picNeed = (w, i) => w.need + LATER[i], picOpen = (w, i) => !!S.open[w.id] || !!S.stars[`${w.id}-${i}`] || isOpen(w) && total() >= picNeed(w, i);
 function home() {
@@ -405,6 +405,7 @@ const Phone = (() => {
   }
   return { offer, panel, click, _test: { pack, unpack } };
 })();
-async function boot(d) { Sound.set({ music: S.music, fx: S.fx }); await Promise.all(['laid', 'linen', 'washi', 'cotton', 'back'].map(load)); route(d); connect(); }
+async function boot(d) { if (Native.on) takeAll(Native.info.saves || [], true);   // before anything is drawn, so that no one ever sees an empty start
+  Sound.set({ music: S.music, fx: S.fx }); await Promise.all(['laid', 'linen', 'washi', 'cotton', 'back'].map(load)); route(d); connect(); }
 if (window.claude?.hot?.ready) window.claude.hot.ready(d => boot(d || {})); else boot({});
 }
