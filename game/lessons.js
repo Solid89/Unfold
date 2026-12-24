@@ -1,4 +1,4 @@
-/* The strategies, in the order the levels teach them. tools/make_ladder.js only lets a puzzle into one of the first ten steps if its rule is true there. The last five steps mix the special papers. */
+/* The strategies, in the order the levels teach them. tools/make_ladder.js only lets a puzzle into one of the first ten steps if its rule is true there. Steps 11 to 15 mix the special papers. Steps 16 to 30 are checked too: see RULES2 in tools/rules.js. */
 const LESSONS = [
   { name: 'Count the colors', say: 'One move can only get rid of one color. So 3 colors need at least 2 moves, and 4 colors need at least 3.' },
   { name: 'Join the pieces', say: 'Look for a shape that sits between two pieces of the same color. Turn it into that color and they all become one.' },
@@ -14,7 +14,22 @@ const LESSONS = [
   { name: 'Crack it early', say: 'Ice needs one move to crack and another to change. Crack it while you are doing something else nearby, so no move is wasted.' },
   { name: 'Two for one', say: 'Stitched pieces change together, even with gold or ice between them. Use one side to help the other.' },
   { name: 'Watch the clock', say: 'Ember changes after every move, in the order of your row. Count ahead: which color will it be when you get there?' },
-  { name: 'Every paper', say: 'Ice, ember, gold, tracing, glow and stitches. Find the paper that costs the most moves, and plan around that one.' }
+  { name: 'Every paper', say: 'Ice, ember, gold, tracing, glow and stitches. Find the paper that costs the most moves, and plan around that one.' },
+  { name: 'Rooms of gold', say: 'Gold can cut the sheet into rooms, and every room has to end on the same color. Pick the one that most rooms already have.' },
+  { name: 'A bridge works once', say: 'Once tracing paper copies a color, it is ordinary paper from then on. Wait for the color that joins the most.' },
+  { name: 'Leave some ice alone', say: 'Ice in the color you finish on never needs breaking. Look for it before you choose your last color.' },
+  { name: 'Two embers', say: 'Embers change at the same moment, so one never catches up with the other. Fold over one, and finish on the color of the other.' },
+  { name: 'Through the wall', say: 'Stitches reach right through gold. One fold on a stitched piece works in two rooms at once.' },
+  { name: 'Not the obvious one', say: 'The fold that joins the most pieces isn’t always the best start. If you end up one move over, try a quieter one.' },
+  { name: 'A dark sheet', say: 'When a lot is hidden, peek where it pays: beside a piece that touches two glowing ones. Then undo and plan.' },
+  { name: 'Start at the side', say: 'The middle isn’t always best. Here the good first fold is away from it, where small pieces crowd together.' },
+  { name: 'Two pairs', say: 'Two sets of stitches are two shortcuts. Join one to the other and a single fold changes them all.' },
+  { name: 'Find the way in', say: 'Only a few first folds work here. If you’re one move over, don’t change your ending. Change your start.' },
+  { name: 'Six colors', say: 'Six colors need at least 5 moves. Finish off the color with the fewest pieces on your way to the others.' },
+  { name: 'Three papers', say: 'Three special papers on one sheet. Ask what each one costs you, then look for a fold that pays for two.' },
+  { name: 'The long way', say: 'On a long sheet, stop halfway and count the colors again. You still need at least one move fewer than that.' },
+  { name: 'Four papers', say: 'Look for ice and ember first. Ice takes two moves, and ember changes by itself. The other papers wait for you.' },
+  { name: 'Master folder', say: 'Everything you know, on one sheet. Take your time.' }
 ];
 // the special papers that belong to one world each
 const TWISTS = {

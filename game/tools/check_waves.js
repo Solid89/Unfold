@@ -2,7 +2,7 @@
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), at = f => path.join(__dirname, '..', f);
 (async () => {
   const b = await chromium.launch(), p = await b.newPage(); let bad = 0; p.on('pageerror', e => { bad++; console.log(e.stack); }); await p.setContent('<canvas></canvas>');
-  for (const f of ['engine', 'levels', 'ladder', 'extra', 'papers', 'board']) await p.addScriptTag({ content: fs.readFileSync(at(f + '.js'), 'utf8') });
+  for (const f of ['engine', 'levels', 'ladder', 'extra', 'more', 'papers', 'board']) await p.addScriptTag({ content: fs.readFileSync(at(f + '.js'), 'utf8') });
   const r = await p.evaluate(() => {
     window.Sound = { play() { } }; let clock = 1000; performance.now = () => clock; window.requestAnimationFrame = () => 1; const out = { games: 0, taps: 0, wrong: 0, jumps: 0, together: 0, slowest: 0, ends: 0 };
     [...LADDER.flatMap(s => s.levels).map(l => l[0]), ...WORLDS.slice(7).flatMap(w => w.puzzles.map(p => p[1])), ...Object.values(SEASONS).flat().map(p => p[0]), ...WEEKENDS.slice(0, 40).map(w => w[2][0])].forEach((src, g) => {

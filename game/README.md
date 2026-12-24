@@ -12,7 +12,7 @@ The playable game. Plain HTML, CSS and JavaScript with no build step. To run it 
 | `papers.js` | Patterned papers won from daily puzzles |
 | `mural.js` | The monthly murals: 24 moving scenes in two sets; three-star days get gold edges |
 | `fold.js` | The rules of folding, and the short text that describes a shape |
-| `ladder.js` | The 100 levels, ten per lesson, and a demonstration of each. Made by `tools/make_ladder.js`, checked by `tools/check_ladder.js` |
+| `ladder.js` | The first 100 levels, ten per lesson, and a demonstration of each. Made by `tools/make_ladder.js`, checked by `tools/check_ladder.js` |
 | `lessons.js` | The ten strategies in words. `tools/rules.js` tests that each one is true of its puzzles |
 | `shapes.js` | 700 folded shapes, one per level, bonus puzzle and day. Made by `tools/make_shapes.js` |
 | `napkin.js` | Plays a fold on the board |
@@ -34,7 +34,7 @@ The front page leads with the next of 100 levels, easy to hard. Every tenth leve
 
 Seventeen bonus worlds of six puzzles each. Four have a paper of their own, written in `levels.js` like this: `C* k 5,6 2` is coral under ice, `Y!` is mustard ember, `? 5,6` hides the color of the piece at that point (glow paper), and `& 2,3 8,9` stitches two pieces together. `tools/check_rules.js` compares the solver with brute force for each kind, and `tools/check_waves.js` taps rapidly through every level.
 
-**Levels and events.** 150 levels: the first 100 teach ten strategies (`ladder.js`), the last 50 mix the special papers (`extra.js`). Every weekend has three puzzles about one paper, and each of the four seasons has seven: three pictures that return and four that are new each year, made up to the end of 2028. `tools/make_extra.js` builds these and `tools/check_extra.js` proves them.
+**Levels and events.** 300 levels in thirty steps of ten: the first 100 teach ten strategies (`ladder.js`), 101 to 150 mix the special papers (`extra.js`), and 151 to 300 are about fifteen harder ideas (`more.js`). `tools/make_more.js` only lets a sheet in if the idea of its step is true of it, and `tools/check_ladder.js` proves it again. Every weekend has three puzzles about one paper, and each of the four seasons has seven: three pictures that return and four that are new each year, made up to the end of 2028. `tools/make_extra.js` builds these and `tools/check_extra.js` proves them.
 
 **Sayings** (`sayings.js`). The headline and line on the win card, a set for each number of stars. Add more anywhere in a list; keep the number of headlines from dividing by 5 and of lines by 7, so all come up before one repeats.
 

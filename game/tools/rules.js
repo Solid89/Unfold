@@ -18,3 +18,45 @@ const RULES = [
   () => true
 ];
 module.exports = { RULES, facts, firsts, oneSpot };
+
+// ---- levels 151 to 300: what has to be true of a sheet (b), its best solution (s) and the sheet it ends on. demo: the small sheet of a tip may be shorter
+const kindsOf = b => new Set([...b.col.map(c => c.length > 1 ? c[1] : E.special(c) ? c : ''), b.link && b.link.size ? '&' : '', b.veil.size ? '?' : ''].filter(Boolean));
+const endOf = (b, s) => s.reduce((c, m) => E.play(b, c, m.t, m.c), b.col);
+// pieces as they lie on the sheet. same(i, j): do two neighbours belong together? Stitches don't count
+function lying(b, take, same) { const at = Array(240).fill(-1), list = []; for (let i = 0; i < 240; i++) if (at[i] < 0 && take(i)) { const q = new Set([i]); for (const x of q) for (const [j] of b.adj[x]) if (take(j) && same(x, j)) q.add(j); q.forEach(x => at[x] = list.length); list.push([...q]); } return { at, list }; }
+const rooms = b => lying(b, i => b.col[i] !== '$', () => true), glows = b => lying(b, i => b.veil.has(i), (i, j) => b.col[i] === b.col[j]), sets = b => [...new Set(b.link ? b.link.values() : [])];
+const joinMost = b => { const f = facts(b); let m = 0; f.nodes.forEach((v, i) => { if (v.c >= 30) return; const n = {}; f.nb[i].forEach(j => { const c = f.nodes[j].c; if (c < 30) m = Math.max(m, n[c] = (n[c] || 0) + 1); }); }); return m; };
+const few = (b, s, share) => { const f = firsts(b, s.length); return f.best.length > 0 && f.best.length <= Math.max(1, f.all * share); };
+const RULES2 = [
+  // gold makes at least three rooms, and most of them have the last color from the start
+  (b, s) => { const r = rooms(b).list, last = s[s.length - 1].c; return r.length > 2 && r.every(q => q.length > 5) && r.filter(q => q.some(i => b.col[i][0] === last)).length * 2 >= r.length; },
+  // two or more bridges of tracing paper
+  b => { const r = lying(b, i => b.col[i] === '~', () => true).list; return r.length > 1 && r.every(q => q.length > 1); },
+  // some ice is still whole at the end
+  (b, s) => endOf(b, s).some(c => c[1] === '*'),
+  // embers of two colors: one is folded over, one still burns at the end
+  (b, s) => { const a = b.col.map((c, i) => c[1] === '!' ? i : -1).filter(i => i >= 0), e = endOf(b, s); return new Set(a.map(i => b.col[i])).size > 1 && a.some(i => e[i][1] === '!') && a.some(i => e[i][1] !== '!'); },
+  // stitches reach from one gold room into another, and are used
+  (b, s) => { const r = rooms(b); return r.list.length > 1 && sets(b).some(g => new Set(g.map(i => r.at[i])).size > 1) && (() => { let c = b.col; return s.some(m => { const t = E.touched(b, c, m.t); c = E.play(b, c, m.t, m.c); return t.some(i => b.link.has(i)); }); })(); },
+  // the fold that joins the most pieces is never a best first fold
+  (b, s) => { const f = firsts(b, s.length); return f.best.length > 0 && Math.max(...f.best.map(x => x.join)) < joinMost(b); },
+  // at least four glowing pieces, and one plain piece that touches two of them
+  (b, s, demo) => { const g = glows(b); return g.list.length >= (demo ? 2 : 4) && lying(b, i => !b.veil.has(i) && !E.special(b.col[i]), (i, j) => b.col[i] === b.col[j]).list.some(q => new Set(q.flatMap(i => b.adj[i].map(a => g.at[a[0]])).filter(x => x >= 0)).size > 1); },
+  // no best first fold is in the middle
+  (b, s) => { const g = facts(b), f = firsts(b, s.length, g), m = Math.min(...g.far); return f.best.length > 0 && f.best.every(x => g.far[x.i] > m); },
+  // two sets of stitches
+  b => sets(b).length > 1,
+  // hardly any first fold works
+  (b, s, demo) => few(b, s, demo ? .12 : .05),
+  // six colors
+  b => b.paints.length === 6,
+  // three kinds of paper
+  b => kindsOf(b).size === 3,
+  // long
+  (b, s, demo) => s.length > (demo ? 4 : 6),
+  // four kinds of paper
+  (b, s, demo) => kindsOf(b).size >= (demo ? 3 : 4),
+  // long, and hard to start
+  (b, s, demo) => s.length > (demo ? 4 : 6) && few(b, s, demo ? .2 : .12)
+];
+module.exports.RULES2 = RULES2;
