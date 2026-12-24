@@ -18,6 +18,7 @@ final class Touch {
         case "pick", "undo": choice.selectionChanged()
         case "tick": light.impactOccurred(intensity: 0.4)
         case "flap": soft.impactOccurred(intensity: 0.55)
+        case "crease": soft.impactOccurred(intensity: max(0.4, min(1, 0.4 + 0.6 * much)))
         case "star": firm.impactOccurred(intensity: 0.8)
         case "bounce": firm.impactOccurred(intensity: max(0.25, min(1, much)))
         case "boop", "hint": light.impactOccurred()

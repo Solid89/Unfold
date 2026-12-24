@@ -72,9 +72,15 @@ const Sound = (() => {
     undo: () => { const t = ac.currentTime, b = hiss(ac, noise, t, 'bandpass', 3600, 1, .18, .03, .14, fxBus); b.frequency.exponentialRampToValueAtTime(1100, t + .16); },
     hint: () => [76, 83].forEach((m, i) => tone(ac, ac.currentTime + i * .11, hz(m), 'sine', .14, .005, .6, fxBus)),
     star: (d, i) => { const t = ac.currentTime + d; tone(ac, t, hz([72, 76, 79][i]), 'sine', .2, .004, .8, fxBus); tone(ac, t, hz([84, 88, 91][i]), 'triangle', .06, .004, .4, fxBus); },
-    win: (len = 1) => { for (let t = .1; t < len; t += .12) fx.flap(t + Math.random() * .03); },
+    // one big fold of the finished sheet, as long as it is seen: the paper crackles faintly while it is lifted and turned over, most in the middle
+    fold: (len, big = 1) => {
+      const t = ac.currentTime, b = hiss(ac, noise, t, 'bandpass', 700, .7, .014 + .014 * big, len * .55, len * .4, fxBus); b.frequency.linearRampToValueAtTime(1500, t + len * .55); b.frequency.linearRampToValueAtTime(600, t + len);
+      for (let i = 0, n = Math.round(6 + 7 * big); i < n; i++) { const q = (i + Math.random()) / n; hiss(ac, noise, t + q * len * .94, 'bandpass', 1400 + Math.random() * 2400, 1.6, (.04 + Math.random() * .08) * Math.sin(Math.PI * (.1 + .85 * q)) * (.6 + .4 * big), .003, .02 + Math.random() * .03, fxBus); }
+    },
+    // and pressed flat: the sheet lands, and a finger runs along the crease
+    crease: (big = 1) => { const t = ac.currentTime; hiss(ac, noise, t, 'lowpass', 340 - 90 * big, .5, .24 + .32 * big, .004, .09 + .05 * big, fxBus); const b = hiss(ac, noise, t + .03, 'bandpass', 3000 - 700 * big, 1, .12 + .1 * big, .03, .1 + .13 * big, fxBus); b.frequency.exponentialRampToValueAtTime(1100, t + .2 + .12 * big); },
     gift: d => [67, 72, 76, 79, 84].forEach((m, i) => tone(ac, ac.currentTime + d + i * .07, hz(m), 'sine', .13, .004, .9, fxBus))
   };
-  const play = (k, ...a) => { Native.feel(k, k === 'bounce' ? a[0] : 1); if (ac && ac.state === 'running' && vol.fx) fx[k](...a); };
+  const play = (k, ...a) => { Native.feel(k, k === 'bounce' || k === 'crease' ? a[0] : 1); if (ac && ac.state === 'running' && vol.fx) fx[k](...a); };
   return { start, set, play, scene: setScene, _test: { makeNoise, warm, sixteenth, SCENES, use: n => scene = SCENES[n] } };
 })();

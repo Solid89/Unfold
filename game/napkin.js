@@ -7,12 +7,12 @@ class Napkin {
       let t = 260; const n = p.stages.length; p.stages.forEach((st, i) => { let at = t; const wait = st.some(o => o.wait), dur = wait ? 430 : i ? 640 : 560; st.forEach((o, k) => { if (k) at += o.wait ? dur : 170; this.ops.push({ ...o, t0: at, dur }); }); t = at + dur + 80; });
       const T = Math.min(1, 4300 / t) / bd.pace; this.t1 = t * T; const now = performance.now(); for (const o of this.ops) { o.t0 = now + o.t0 * T; o.dur *= T; } this.t0 = now; this.end = now + t * T + 750 / bd.pace;
       this.size = Math.max(x1 - x0, y1 - y0); this.mid = [(x0 + x1) / 2, (y0 + y1) / 2]; this.fit = Math.min(1.25, 9.7 / (x1 - x0), 11.2 / (y1 - y0));
-      if (quiet) return this.all(); for (const o of this.ops) Sound.play('flap', (o.t0 + o.dur * .7 - now) / 1000); Sound.play('win', (t * T - 150) / 1000); this.bake(); this.step = this.step.bind(this); this.raf = requestAnimationFrame(this.step);
+      if (quiet) return this.all(); this.heard = 1; this.bake(); this.step = this.step.bind(this); this.raf = requestAnimationFrame(this.step);
     }
     // ease over to the middle of the finished shape while it folds
     look(q) { const { u, m } = this.bd, e = q * q * (3 - 2 * q), k = this.k = 1 + ((this.fit || 1) - 1) * e, [a, b] = this.mid || [0, 0], cx = m + 5 * u, cy = m + 6 * u; this.tx = cx - k * (cx + a * u * e); this.ty = cy - k * (cy + b * u * e); }
-    lift(o) { o.on = 1; const { keep, move } = Fold.lift(this.layers, o); this.layers = keep; o.move = move; o.h = Math.max(.01, ...move.flatMap(l => l.poly.map(p => p[0] * o.n[0] + p[1] * o.n[1] - o.d))); }
-    land(o) { o.done = 1; this.layers.push(...Fold.land(o, o.move)); }
+    lift(o) { o.on = 1; const { keep, move } = Fold.lift(this.layers, o); this.layers = keep; o.move = move; o.h = Math.max(.01, ...move.flatMap(l => l.poly.map(p => p[0] * o.n[0] + p[1] * o.n[1] - o.d))); if (this.heard) Sound.play('fold', o.dur / 1000, o.big = Math.min(1, o.h / 5)); }   // every fold is heard when it is seen
+    land(o) { o.done = 1; if (this.heard) Sound.play('crease', o.big); this.layers.push(...Fold.land(o, o.move)); }
     all() { for (const o of this.ops) { if (!o.on) this.lift(o); if (!o.done) this.land(o); } this.bake(); }
     path(g, poly, A) { const { u, m } = this.bd; g.beginPath(); poly.forEach(p => { const q = A ? Fold.at(A, p) : p; g.lineTo(m + (q[0] + 5) * u, m + (q[1] + 6) * u); }); g.closePath(); }
     paper(g, l, back, A, light) {
@@ -42,7 +42,7 @@ class Napkin {
     }
     // the finished shape alone, centered in a square
     crop(px) { const { u, m } = this.bd, s = (this.size + 1.1) * u, c = document.createElement('canvas'); c.width = c.height = px || Math.round(s); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.scale(c.width / s, c.width / s); g.drawImage(this.still, -(m + (this.mid[0] + 5) * u - s / 2), -(m + (this.mid[1] + 6) * u - s / 2)); return c; }
-    skip() { if (this.dead) return; this.all(); this.draw(1e15); this.finish(); }
+    skip() { if (this.dead) return; this.heard = 0; this.all(); Sound.play('crease', 1); this.draw(1e15); this.finish(); }
     finish() { this.stop(); const a = this.after; this.after = null; a && a(); }
     stop() { this.dead = 1; cancelAnimationFrame(this.raf); }
 }
