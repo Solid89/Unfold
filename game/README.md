@@ -9,6 +9,7 @@ The playable game. Plain HTML, CSS and JavaScript with no build step. To run it 
 | `engine.js` | Board, exact solver, hints and the daily puzzle generator |
 | `board.js` | Paper drawing and folding |
 | `audio.js` | Lo-fi music and paper sounds, generated live |
+| `warn.js` | The caution sign that crumples before a reset |
 | `names.js` | The names of the worlds, each made of its own material |
 | `letters.js` | Their outlines, from `tools/make_names.py` |
 | `papers.js` | Patterned papers |
@@ -47,6 +48,8 @@ Seventeen bonus worlds of six puzzles each. Four have a paper of their own, writ
 **Progress** is saved on the device after every solved puzzle, with a second copy, and an unfinished puzzle is kept after every move. Settings has Back up and Restore: a backup is text to copy or save as a file, and restoring adds it to what is there. On iPhone the icon has its own save, separate from Safari's, so move progress over with a backup. Deleting the icon there deletes its save.
 
 **iPhone and iPad.** One game for both, added to the home screen from Safari. On an iPad the pages use the whole width, and with the device on its side the papers and buttons stand beside the board (end of `style.css`). It turns with the device, in the middle of a puzzle too.
+
+**Reset.** Settings, Reset progress. The button has to be held for two seconds. The old save is put aside in `unfold-before` and Settings offers to undo the reset. `S.era` counts resets, so that an older copy on another device can't bring the old progress back.
 
 **Pace.** A world opens every 22 stars, about eight wins. Its first three pictures open with it, the others together with the next three worlds. Save version 7 keeps open whatever was open before. Long and short origami take turns, and after all 17 the same models come back in gold. Save version 5 keeps open whatever was open under the older rules.
 
