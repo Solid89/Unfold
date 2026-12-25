@@ -1,6 +1,6 @@
-# kami-2-inspired-puzzle-mockups
+# Unfold
 
-Mockups and motion tests for a personal puzzle game inspired by KAMI 2: turn the whole board one color in as few moves as possible. Not affiliated with KAMI 2 or its makers.
+A paper-folding puzzle game: turn the whole board one color in as few moves as possible. Made for personal use. Inspired by KAMI 2, not affiliated with it or its makers.
 
 **Current direction: folding paper.** Each move unfolds colored paper outward, flap by flap. When the board is one color, the sheet folds itself into an origami star.
 
@@ -11,6 +11,7 @@ Mockups and motion tests for a personal puzzle game inspired by KAMI 2: turn the
 | Folder | Contents |
 | --- | --- |
 | `game/` | **Unfold, the playable game.** Installs to the home screen on Android and iPhone and plays offline |
+| `ios/` | The iPhone and iPad app, with a guide for publishing it |
 | `index.html` | Sends visitors of the web address on to the game |
 | `video/folding/` | The 3D folding-paper scene (Blender, run from Python) |
 | `mockups/screens/` | Seven phone screens: daily puzzle, monthly collection, limited-time event, collectables. Still in the earlier cloth style |
