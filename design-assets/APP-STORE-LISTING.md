@@ -41,6 +41,6 @@ Take a breath. Unfold something beautiful.
 ## Notes
 - Free scope in first lines per studio rule; 4 section emojis, matching Toy Workshop's approved shape.
 - Name is "Unfold: Paper Puzzle" — plain "Unfold" was taken (TestFlight build 1 already uses this name).
-- Purchases to declare: Crease/Pleat/Origami $1.49 each, Tessellation/Master Fold $1.99 each, Unlock All $5.99, plus hint credits and cosmetic packs (exact prices not yet set).
+- Purchases to declare: Crease/Pleat/Origami $1.49 each, Tessellation/Master Fold $1.99 each, Unlock All $5.99, hint credits 10/$0.99 · 35/$1.99 · 100/$3.99, Sakura Collection $1.49, Indigo Nights $1.49, Gold Foil Deluxe $1.99, Starter Bundle $2.99 (30 hints + Sakura). Prices approved Dec 27, 2026.
 - Verify before submission: "no rush" assumes no timer anywhere in the game; "sound you control" assumes the planned paper sounds/calm music with toggle ships in v1; daily-calendar browsing/bonus gating is not mentioned in the copy on purpose (daily puzzle itself is free).
 - American spellings throughout, per Kelly Dec 27, 2026.

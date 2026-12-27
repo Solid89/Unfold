@@ -1,9 +1,8 @@
 # Unfold: Paper Puzzle — Privacy Policy and Purchase Policy (draft Dec 27, 2026)
 
 Status: approved by Kelly Dec 27, 2026. Before submission fill in: developer
-name, support email, effective date, analytics provider (if any), exact
-hint-credit and cosmetic pack prices, Starter Bundle contents/price (if
-it ships), and the public URL where these pages will live (App Store
+name, support email, effective date, analytics provider (if any), and
+the public URL where these pages will live (App Store
 requires a privacy URL).
 
 ---
@@ -67,9 +66,11 @@ surprises:
   one-time
 - Tessellation (201–250), Master Fold (251–300) — $1.99 each, one-time
 - Unlock All Packs (51–300) — $5.99, one-time
-- Hint credits — optional, prices shown in the app [exact prices TBD]
-- Cosmetic paper-pattern packs — optional, prices shown in the app
-  [exact prices TBD]
+- Hint credits — optional: 10 for $0.99, 35 for $1.99, 100 for $3.99
+- Cosmetic paper-pattern packs — optional, one-time: Sakura Collection
+  $1.49, Indigo Nights $1.49, Gold Foil Deluxe $1.99
+- Starter Bundle — $2.99, one-time: 30 hint credits plus the Sakura
+  Collection pattern pack
 
 Prices are in US dollars and may vary by country; the price shown in the
 app at purchase time is the price you pay. There are **no subscriptions**
@@ -82,10 +83,11 @@ and hints are also earnable through play.
 **How purchases work.** All purchases go through Apple's App Store
 (StoreKit). Apple processes payment; we never see your payment details.
 
-**Restoring.** Puzzle packs, Unlock All, and cosmetic packs are tied to
-your Apple account and can be restored free in Settings > Restore
-Purchases, including on a new device. Hint credits are consumable: once
-spent, they are gone, and consumables cannot be restored.
+**Restoring.** Puzzle packs, Unlock All, and cosmetic packs (including
+the Sakura Collection in the Starter Bundle) are tied to your Apple
+account and can be restored free in Settings > Restore Purchases,
+including on a new device. Hint credits are consumable: once spent,
+they are gone, and consumables cannot be restored.
 
 **Hint credits and cosmetics** are virtual items for use inside Unfold
 only. They have no cash value and cannot be exchanged or transferred.
