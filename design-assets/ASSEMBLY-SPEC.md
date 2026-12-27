@@ -21,7 +21,15 @@ Read each commit description for contents; uploaded zip filenames carry UUID pre
 Batch 1 (Dec 27): commits 243335a, 9b1d052, 697265a — 30 PNGs, 9 sections:
 01 main menu, 02 gameplay, 03 pack covers (Crease/Pleat/Origami/Tessellation/Master Fold), 04 daily calendar, 05 level complete, 06 twelve paper patterns, 07 origami figures (24), 08 UI/states, 09 splash + app icon.
 
-Batch 2 (Dec 27): Unfold_New_Artwork Parts 1–3 — level select, tutorial 4 panels, fold states 8 stages, pack store, settings, achievements, 5 pack backgrounds, 4 iPad landscape layouts, daily reward/streak. (Commit SHAs in repo history / #unfold.)
+Batch 2 (Dec 27): Unfold_New_Artwork Parts 1–3 — level select, tutorial 4 panels, fold states 8 stages, pack store, settings, achievements, 5 pack backgrounds, 4 iPad landscape layouts, daily reward/streak. Commits 2831f51, af82290, 7c1d94c.
+
+Batch 3 — UI Extras (Dec 27): commits 7790f63, 7e62d74 — six popups (pause, out of hints, achievement unlocked, purchase success, daily reward claim, level intro), animation sequences (crane flight, petal burst, gold seal breaking, envelope opening), monetization extras (Unlock All card, cosmetic pattern pack covers, hint bundle cards, Starter Bundle card), 12 seasonal origami figures, profile/collection mockup + assets, empty/error states.
+
+Batch 4 (Dec 27): loading art commit a870773 (loading screen, gold line, petal dots); App Store screenshot art commit 31da3b3 (gameplay, packs, daily, achievements, collection). That closes the final art batch — nothing outstanding from it.
+
+Batch 5 (Dec 27): popup-pause.jpg and popup-purchase-success.jpg — individual Pause (Resume/Restart/Settings/Home paper tabs) and Purchase Success (pack cover, broken gold seal, Done tab) reference mockups supplied by Kelly. Visual targets; text dynamic.
+
+Also in design-assets/: APP-STORE-LISTING.md and POLICIES.md, both approved by Kelly Dec 27, 2026 (listing in American spellings; policies with submission blanks flagged).
 
 ## Studio decisions (override mockups)
 
@@ -49,6 +57,8 @@ Kelvin agreed Dec 26, 2026. Agreement submits/prices/publishes nothing.
 ## Known gaps
 
 - Sound/music design.
+- Exact hint-credit bundle and cosmetic pack prices not yet set (pack prices above are set).
+- Difficulty curve across puzzles 1–300 still needs checking; puzzle index is not assumed to equal hardness. Solver/reachability QA on the launch slice before submission.
 - Store reality: prices above are decisions, mockup prices placeholders.
 - Folder ownership/push arrangement for Unfold undecided — Kelly settles with Claude first. Alfred edits top-level ios/ only in Toy Workshop; confirm Unfold equivalent before restructuring.
 - Rights/LICENSE open for both games.
