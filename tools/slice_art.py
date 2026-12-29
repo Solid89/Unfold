@@ -17,8 +17,11 @@ ap = argparse.ArgumentParser()
 ap.add_argument('sheet'); ap.add_argument('out'); ap.add_argument('prefix')
 ap.add_argument('--min-area', type=int, default=6000)
 ap.add_argument('--pad', type=int, default=6)
-ap.add_argument('--bright', type=int, default=222)
-ap.add_argument('--tint', type=int, default=16)
+ap.add_argument('--bright', type=int, default=190)
+ap.add_argument('--tint', type=int, default=11)
+ap.add_argument('--soft', type=int, default=150, help='shadow patches are at least this bright')
+ap.add_argument('--soft-tint', type=int, default=None, help='how tinted a shadow patch may be (default: --tint)')
+ap.add_argument('--smooth', type=float, default=3.5, help='and smoother than this (local std dev)')
 ap.add_argument('--grow', type=int, default=9, help='join parts closer than this many px into one piece')
 a = ap.parse_args()
 
@@ -49,8 +52,21 @@ for k, (sl, i, area) in enumerate(items, 1):
     x0, x1 = max(0, sl[1].start - a.pad), min(W, sl[1].stop + a.pad)
     own = (lab[y0:y1, x0:x1] == i) & fg[y0:y1, x0:x1]
     own = ndi.binary_fill_holes(own)
+    # a soft shadow under a piece is smooth, neutral and grey, so it differs from paper (grainy, tinted): drop such patches that touch the edge
+    sub = px[y0:y1, x0:x1]; g = sub.mean(2).astype(np.float32)
+    sd = np.sqrt(np.maximum(ndi.uniform_filter(g * g, 7) - ndi.uniform_filter(g, 7) ** 2, 0))
+    soft = own & ((sub.max(2) - sub.min(2)) <= (a.soft_tint if a.soft_tint is not None else a.tint)) & (sub.min(2) >= a.soft) & (sd < a.smooth)
+    soft = ndi.binary_opening(soft, iterations=2)
+    sl_, sn = ndi.label(soft)
+    if sn:
+        rim = own & ~ndi.binary_erosion(own, iterations=3)
+        for q in range(1, sn + 1):
+            m_ = sl_ == q
+            if m_.sum() >= 150 and (m_ & ndi.binary_dilation(rim, iterations=2)).any():
+                own = own & ~ndi.binary_dilation(m_, iterations=2)
+        own = ndi.binary_opening(own, iterations=1)
     alpha = Image.fromarray((own * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.0))
-    alpha = Image.fromarray(np.clip((np.asarray(alpha).astype(np.int16) - 40) * 255 // 175, 0, 255).astype(np.uint8))
+    alpha = Image.fromarray(np.clip((np.asarray(alpha).astype(np.int32) - 40) * 255 // 175, 0, 255).astype(np.uint8))
     rgba = im.crop((x0, y0, x1, y1)).convert('RGBA'); rgba.putalpha(alpha)
     name = f'{a.prefix}-{k:02d}.png'
     rgba.save(os.path.join(a.out, name)); outs.append((name, rgba))
