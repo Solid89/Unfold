@@ -26,3 +26,19 @@ body.skin::before { content: ''; position: fixed; inset: 0; z-index: 0; pointer-
 .skin :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px }
 .skin .tools .btn { flex: 1 1 0; padding: 0 16px; border-width: 0 20px; font-size: 18px }
 .skin .tools .btn[data-hint] { flex: 1.7 1 0; font-size: 16px; padding: 0 8px }
+
+/* ---- Level Complete and the other popups: a paper sheet on the table, tabs for choices ---- */
+.skin #modal { background: #1a0d068c }
+.skin .dlg { color: var(--ink); background: none; box-shadow: none; border: solid transparent; border-width: 26px; border-image: url(../assembly/art/sheet.webp) 74 fill / 26px stretch; padding: 14px 10px; filter: drop-shadow(0 8px 10px #1a0d0680); font-family: var(--text) }
+.skin .dlg:focus, .skin .dlg:focus-visible { box-shadow: none }
+.skin .dlg h2, .skin .dlg h3 { font: 700 34px/1.05 var(--display); color: #7a2e1e; margin: 4px 0 6px }
+.skin .dlg p { font: 500 16px/1.45 var(--text) }
+.skin .dlg .go { background: none; position: static; margin: 14px 0 0 !important; padding: 0; gap: 8px }
+.skin .dlg .btn { height: 56px; padding: 0 20px; border: solid transparent; border-width: 0 20px; background: none; box-shadow: none; border-radius: 0; color: var(--ink); font: 700 20px/56px var(--display); white-space: nowrap; border-image: url(../assembly/art/tab-rose.webp) 0 86 0 86 fill / 0 20px 0 20px stretch; filter: drop-shadow(0 4px 4px #1a0d0666); transition: transform .14s, filter .14s }
+.skin .dlg .btn.alt { border-image-source: url(../assembly/art/tab-cream.webp) }
+.skin .dlg .btn:active { transition: none; transform: translateY(3px) scale(.985); filter: drop-shadow(0 1px 2px #1a0d0699) brightness(.86) }
+.skin .dlg .gift { background: none }
+.skin .dlg .loot, .skin .dlg .loot p, .skin .dlg .loot small, .skin .dlg .loot b, .skin .dlg .gift p, .skin .dlg .gift small, .skin .dlg .gift b { color: var(--ink) }
+.skin .dlg .loot h3, .skin .dlg .gift h3 { color: #7a2e1e }
+.skin .dlg:focus-visible { outline: none }
+@media (max-height: 700px) { .skin .dlg canvas { width: auto; max-width: 100%; max-height: 30vh; margin-bottom: 8px } .skin .dlg h3 { font-size: 28px } }
