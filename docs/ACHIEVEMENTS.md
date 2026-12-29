@@ -1,4 +1,4 @@
-# Unfold: the 15 achievements (approved Dec 29, 2026) and four draft additions
+# Unfold: the 19 achievements (LOCKED, Dec 29, 2026)
 
 Rules from the spec and Kelly's rulings: each achievement pays **one** payout, which is **a number of hints or one origami figure**. **No coins** anywhere. The reward pops up when it unlocks and waits on the Achievements screen until it is claimed. Nothing here needs a timer, an ad or a purchase, and none of it is needed to finish a puzzle.
 
@@ -56,7 +56,7 @@ After approval: the prototype page `assembly/achievements.html` (which still sho
 
 The prototype page `assembly/achievements.html` now shows hints and figures only (no coins) with the approved rewards.
 
-## Draft additions: hints-used achievements (for Kelly's approval before locking)
+## Resolve shelf: hints-used achievements (approved by Kelly, Dec 29, 2026)
 
 A new sixth shelf, **Resolve**, below Journey. Four achievements, one payout each, hints or a figure, no coins.
 
@@ -65,7 +65,7 @@ A new sixth shelf, **Resolve**, below Journey. Four achievements, one payout eac
 | 16 | A Little Help | Use a hint for the first time | 1 hint |
 | 17 | Own Way | Solve 25 puzzles without using a hint on them | 3 hints |
 | 18 | Sure Hands | Solve 100 puzzles without using a hint on them | 5 hints |
-| 19 | Unaided | Earn three stars on 50 puzzles without using a hint on them | Figure: Paper kite (not in the game; stand-in name) |
+| 19 | Unaided | Earn three stars on 50 puzzles without using a hint on them | Figure: Paper kite (not in the game) |
 
 **New counting needed** (approved in principle; two new lists in the save, both empty for everyone today):
 - `hinted`: the main puzzles on which a hint was ever used (set of puzzle numbers).
@@ -74,9 +74,8 @@ A new sixth shelf, **Resolve**, below Journey. Four achievements, one payout eac
 
 **Why replaying cannot farm them:** every count is the size of a set of puzzle numbers, so a puzzle counts once however often it is replayed. A puzzle first solved with a hint can still join `unaided` later by a clean replay (it is then truly solved without help), but it adds one, once. Dailies, free play and your own puzzles are left out, so the counts can only grow by solving the 300 main puzzles. Achievement 16 is one-time by nature.
 
-**Points for Kelly:**
-1. **Is rewarding hints for *not* using hints fine?** It pays players who need the hint least, and the reward itself is a hint; the figure at the top is the real prize. Alternative: make 17 and 18 pay figures or drop one.
-2. **Is 16 wanted?** It teaches that the hint button is there (hints are never required), but pays a hint for using one. Easy to drop.
-3. **Counts 25 / 100 / 50.** Taken against the 300 puzzles, and puzzles 1 to 50 are free, so every count is reachable without buying a pack. Change freely.
-4. **Old saves.** Nobody has real saves yet (pre-launch), so everyone starts these at zero. If saves from testing exist they simply start counting from now.
-5. **Total after the additions:** 19 achievements; hints in all 39 + 1 + 3 + 5 = 48; figures 5.
+**Rulings (Kelly, Dec 29, 2026):** Gilded crane stays as is, even though the game gives a plain Crane at seven dailies; the Paper fan swap is accepted. All four Resolve achievements are approved as drafted. Paying hints for not using hints is right, A Little Help is wanted, and 25 / 100 / 50 are the right thresholds.
+
+**Final totals:** 19 achievements, 48 hints (39 + 1 + 3 + 5), 5 figures (Paper doll, Gilded crane, Paper fan, Torii gate, Paper kite). Payouts and the claim flow come with the store step; until then the Achievements screen is display-only. The hints-used counts do not exist in the game yet, so on the prototype page they read 0 until the game keeps `hinted`, `unaided` and `unaidedStars`.
+
+**Locked.** Changing a name, count or reward from here needs Kelly's say.
