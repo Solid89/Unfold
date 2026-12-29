@@ -1,6 +1,6 @@
 // Plays the real game in a phone-sized browser. Needs Playwright. node play_test.js [folder for screenshots]
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), D = path.join(__dirname, '..'), O = process.argv[2], E = require('../engine'), L = require('../levels'), X = require('../extra'), LAD = (require('../more'), require('../ladder')).flatMap(s => s.levels.map(l => l[0]));
-const T = { html: 'text/html', js: 'text/javascript', css: 'text/css', jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp', woff2: 'font/woff2', webmanifest: 'application/manifest+json' };
+const T = { html: 'text/html', js: 'text/javascript', css: 'text/css', jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp', woff2: 'font/woff2', m4a: 'audio/mp4', webmanifest: 'application/manifest+json' };
 const sv = http.createServer((q, r) => { const f = D + (q.url === '/' ? '/index.html' : q.url); try { const b = fs.readFileSync(f); r.setHeader('content-type', T[f.split('.').pop()]); r.end(b); } catch { r.statusCode = 404; r.end(); } }).listen(0);
 const day = n => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const go = (n, k = 3) => Object.fromEntries(Array.from({ length: n }, (_, i) => ['go-' + i, k]));
