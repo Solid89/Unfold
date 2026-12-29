@@ -216,3 +216,20 @@ canvas.name, .dlg canvas.name { display: block; width: auto; height: auto; max-w
 .ghost, #app.laid { background: var(--cloth) url(tex/cloth.webp) 0 0/300px } .ghost.over, #app.laid { box-shadow: 0 0 34px #2a130a99 } #app.laid { position: relative; z-index: 1; min-height: 100dvh; pointer-events: none } #app.below { pointer-events: none }
 #tabs.ghostbar { z-index: 0; pointer-events: none } .shade { position: fixed; inset: 0; z-index: 0; background: #2a130a59; pointer-events: none }
 .gone { position: fixed; inset: 0; display: flex; padding: 16px; overflow: hidden; z-index: 6; pointer-events: none } .gone .dlg, .gone .dlg * { animation: none !important }
+
+/* Level Complete never scrolls: everything is laid out inside the screen and the pictures shrink to fit what is left */
+#modal.fit { overflow: hidden; padding: calc(10px + var(--safe-t)) 12px calc(10px + var(--safe-b)) }
+.dlg.win { display: flex; flex-direction: column; max-height: 100%; min-height: 0; padding: 14px 22px 0; overflow: hidden }
+.dlg.win > * { flex: 0 0 auto; min-height: 0 }
+.dlg.win h2 { margin: 2px 0 0 }
+.dlg.win p { margin: 4px 0 }
+.dlg.win .nap { flex: 0 1 auto; width: auto; max-width: 44%; max-height: 17dvh; object-fit: contain; margin: 0 auto }
+.dlg.win .won { height: 52px; margin: 2px 0 }
+.dlg.win .loot { flex: 0 1 auto; display: flex; flex-direction: column; gap: 8px; overflow: hidden; min-height: 0 }
+.dlg.win .loot > * { flex: 0 0 auto; margin: 0; min-height: 0 }
+.dlg.win .loot .gift { padding: 8px 10px }
+.dlg.win .loot .gift:has(canvas) { flex: 0 1 auto; display: flex; flex-direction: column; align-items: center; min-height: 0; overflow: hidden }
+.dlg.win .loot .gift canvas { flex: 0 1 auto; min-height: 0; width: 100%; height: auto; object-fit: contain; margin: 0 0 4px }
+.dlg.win .loot .gift:has(canvas) h3, .dlg.win .loot .gift:has(canvas) p { flex: 0 0 auto; margin: 0 }
+.dlg.win .loot .gift .fig { width: auto; height: 64px }
+.dlg.win .go { position: static; margin: 10px -22px 0 !important; padding: 10px 22px 12px }
