@@ -195,3 +195,24 @@ a.tab, a.badge, a.lv { text-decoration: none }
 .set .list { display: grid; gap: 10px; margin-top: 14px; justify-items: center }
 .set .list .tab { width: 100%; max-width: 320px }
 .set .list .tab { padding: 0 8px; font-size: 19px; min-width: 0 }
+
+/* ---- splash and loading: full-bleed paper art, a real gold progress line, five petals that fill in ---- */
+.boot { position: fixed; inset: 0; background: #eadbb9 var(--art) center / cover no-repeat; display: grid; align-content: end; justify-items: center; padding: 0 12vw calc(9vh + var(--safe-b)); gap: 18px; overflow: hidden; transition: opacity .45s }
+.boot.out { opacity: 0 }
+.boot .name { position: absolute; top: calc(11vh + var(--safe-t)); left: 0; right: 0; text-align: center; font: 700 clamp(64px, 22vw, 108px)/.95 var(--display); color: #2a3a5c; text-shadow: 0 1px 0 #fff8, 0 3px 10px #7a5a2a55; margin: 0 }
+.boot .line { width: min(100%, 360px); height: 12px; border-radius: 6px; border: 2px solid #b8922f; background: #c9b78c55; overflow: hidden; box-shadow: 0 2px 3px #5a362240 }
+.boot .line i { display: block; height: 100%; width: 0; background: linear-gradient(180deg, #f1d070, #c9962c 55%, #a8761a); transition: width .25s }
+.boot .petals { display: flex; gap: 18px; margin-top: 4px }
+.boot .petals b { width: 20px; height: 24px; clip-path: polygon(50% 100%, 6% 40%, 22% 6%, 50% 22%, 78% 6%, 94% 40%); background: #a8761a; transition: background .2s }
+.boot .petals b::after { content: ''; position: absolute }
+.boot .petals b.on { background: linear-gradient(180deg, #e9a7a0, #c4705f) }
+.boot .petals b:not(.on) { background: #b8922f66 }
+@media (prefers-reduced-motion: reduce) { .boot, .boot .line i { transition: none } }
+.boot .name { top: calc(14vh + var(--safe-t)) }
+/* the loading picture is 3:4, so it sits whole at the foot of a taller phone instead of being cropped; the line is placed on it */
+.boot.fit { --W: min(100vw, 75vh); background-size: var(--W) auto; background-position: center bottom; padding-bottom: 0; align-content: end }
+.boot.fit .line { position: absolute; bottom: calc(var(--W) * .46); left: 50%; transform: translateX(-50%) }
+.boot.fit .petals { position: absolute; bottom: calc(var(--W) * .385); left: 0; right: 0; justify-content: center }
+.boot.fit { background: #e8d2b6 }
+.boot.fit::before { content: ''; position: absolute; inset: 0; background: var(--art) center bottom / var(--W) auto no-repeat; -webkit-mask-image: linear-gradient(to bottom, transparent calc(100% - var(--W) * 1.3333), #000 calc(100% - var(--W) * 1.3333 + 16vw)); mask-image: linear-gradient(to bottom, transparent calc(100% - var(--W) * 1.3333), #000 calc(100% - var(--W) * 1.3333 + 16vw)) }
+.boot.fit > * { position: relative; z-index: 1 } .boot.fit .line, .boot.fit .petals { position: absolute }
