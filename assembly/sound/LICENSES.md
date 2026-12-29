@@ -20,7 +20,7 @@ Made by `tools/make_sound.py`: silence trimmed from the start, level set (effect
 CC0 needs none. Optional, and kind: list the makers (starninjas, luckius, artisticdude, pwl, The Cynic Project, Kistol) in Settings > Credits.
 
 ## Still open (do not ship until each is answered)
-1. **Nobody has listened yet.** Files were chosen by name, description and measurements, not by ear. Kelly picks which of loop-a or loop-b stays; the other is deleted. Neither is verified to sound like koto; loop-a is piano and pads.
+1. **Kelly's ruling (29 Dec 2026): keep both loops and rotate between them.** `player.js` starts on a random loop, crossfades to the other near its end and back, and varies the effects (two creases, two taps, slight pitch change). Files were chosen by name, description and measurements, not by ear; neither loop is verified to sound like koto, and loop-a is piano and pads.
 2. **OpenGameArt is the uploader's own CC0 claim.** The site cannot prove an uploader made the sound. The risk is small and normal, but it is the rights check's to accept or not.
 3. **Gold seal breaking** is a paper rip, not a seal or glass crack. Replace if it does not feel right.
 4. **Loop seam on a real iPhone** is not tested: AAC adds a little silence at a file's start and end, which can leave a tiny gap on some players.

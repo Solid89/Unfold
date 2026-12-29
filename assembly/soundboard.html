@@ -15,10 +15,14 @@ button[aria-pressed=true]{background:#a8761a;color:#fff}
 .row div{flex:1;min-width:0}
 </style></head><body><main>
 <h1>Unfold sounds</h1>
-<p class="n">Tap to listen. All are CC0 (see <code>sound/LICENSES.md</code>). Nobody has judged them by ear yet: that is the point of this page. Turn the silent switch off.</p>
+<p class="n">Tap to listen. All are CC0 (see <code>sound/LICENSES.md</code>). Both loops stay and rotate. Turn the silent switch off.</p>
 <h2>Paper effects</h2><div id="fx"></div>
-<h2>Calm loops (pick one)</h2><div id="mu"></div>
+<h2>Rotation (what the game will do)</h2><div class="row"><div><b>Rotate both loops</b><small id="now">Starts on a random loop, crossfades to the other near its end, then back.</small></div><button id="rot" aria-pressed="false">Start</button></div><div class="row"><div><b>Crease, varied</b><small id="cv">Alternates two recordings with a tiny pitch change.</small></div><button id="bc">Tap</button></div><div class="row"><div><b>Paper tap, varied</b><small id="tv">Same idea for taps.</small></div><button id="bt">Tap</button></div><h2>Each loop on its own</h2><div id="mu"></div>
+<script src="sound/player.js"></script>
 <script>
+const U=UnfoldSound.create({base:'sound/',ext:'.m4a'});const rot=document.getElementById('rot');let rotOn=false,poll=null;
+rot.onclick=()=>{rotOn=!rotOn;stop();rot.setAttribute('aria-pressed',rotOn);rot.textContent=rotOn?'Stop':'Start';if(rotOn){U.startMusic();poll=setInterval(()=>document.getElementById('now').textContent='Playing '+U.now()+' (crossfades near the end)',500)}else{U.stopMusic();clearInterval(poll)}};
+document.getElementById('bc').onclick=()=>{document.getElementById('cv').textContent='Played '+U.play('crease')};document.getElementById('bt').onclick=()=>{document.getElementById('tv').textContent='Played '+U.play('tap')};
 const FX=[['unfold','Unfold whoosh','book page flip, starninjas'],['crease','Crease','paper, luckius'],['crease-2','Crease (variation)','paper, luckius'],['seal-break','Gold seal breaking','paper rip, luckius (stand-in)'],['petal','Petal burst','swish with a faint bell'],['tap','Paper tap','swish, artisticdude'],['tap-2','Paper tap (variation)','swish, artisticdude'],['chime','Figure chime','bell, pwl']],
 MU=[['loop-a','Loop A: "Vaporware"','calm piano and pads, The Cynic Project'],['loop-b','Loop B: "Hot Springs Town"','Kistol']];
 let playing=null;const stop=()=>{if(playing){playing.a.pause();playing.b.setAttribute('aria-pressed','false');playing=null}};
