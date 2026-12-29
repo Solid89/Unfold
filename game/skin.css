@@ -47,6 +47,8 @@ body.skin #modal { background: #1a0d068c }
 /* the paper sheet and its shadow sit on their own still layer behind the content, so a figure turning inside the card does not make the browser redraw the shadow every frame */
 body.skin .dlg { color: var(--sk-ink); background: none; box-shadow: none; border: 0; padding: 40px 36px; font-family: var(--text); position: relative; isolation: isolate }
 body.skin .dlg::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; border: 44px solid transparent; border-image: url(art/sheet.webp) 100 fill / 44px stretch; filter: drop-shadow(0 8px 10px #1a0d0680) }
+/* a tiled paper grain over the stretched middle hides the stretching on tall sheets; it only darkens (multiply), never lightens */
+body.skin .dlg::after { content: ""; position: absolute; inset: 12px 12px 12px 12px; z-index: -1; pointer-events: none; background: url(tex/cotton.webp) 0 0 / 260px; mix-blend-mode: multiply; opacity: .55 }
 body.skin .dlg:focus, body.skin .dlg:focus-visible { box-shadow: none }
 body.skin .dlg h2, body.skin .dlg h3 { font: 700 34px/1.05 var(--display); color: #7a2e1e; margin: 4px 0 6px }
 body.skin .dlg p { font: 500 16px/1.45 var(--text) }
@@ -129,3 +131,36 @@ body.day .pz[aria-current] { outline: 3px solid var(--gold); outline-offset: -4p
 body.day .pz:active { transition: none; transform: translateY(2px) scale(.98); filter: drop-shadow(0 1px 2px #1a0d0699) brightness(.86) }
 body.day .bits button.now { outline-color: var(--gold) }
 body.day .tally .streak { display: inline-flex; align-items: center; gap: 6px }
+
+/* ================= settings (a popup over the menu): paper sheet from the shared popup rules above, plus its controls ================= */
+body.skin .dlg label { font: 700 22px/1.15 var(--display); color: var(--sk-ink); margin-top: 14px; gap: 8px }
+body.skin .dlg input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 34px; padding: 0; background: none; accent-color: var(--gold) }
+body.skin .dlg input[type=range]::-webkit-slider-runnable-track { height: 10px; border-radius: 5px; background: linear-gradient(#5a3622, #7a4e30); border: 1px solid #3a2415; box-shadow: inset 0 2px 3px #1a0d06aa, 0 1px 0 #c9a95c88 }
+body.skin .dlg input[type=range]::-moz-range-track { height: 8px; border-radius: 5px; background: linear-gradient(#5a3622, #7a4e30); border: 1px solid #3a2415; box-shadow: inset 0 2px 3px #1a0d06aa }
+body.skin .dlg input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 34px; height: 34px; margin-top: -13px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #f6ecd6, #e0cfa8); border: 2px solid #c9a95c; box-shadow: 0 3px 4px #1a0d0699, inset 0 0 0 3px #f1e6cf }
+body.skin .dlg input[type=range]::-moz-range-thumb { width: 30px; height: 30px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #f6ecd6, #e0cfa8); border: 2px solid #c9a95c; box-shadow: 0 3px 4px #1a0d0699 }
+body.skin .dlg input[type=range]:active::-webkit-slider-thumb { background: radial-gradient(circle at 35% 30%, #d8c9a4, #bda97c); box-shadow: 0 1px 2px #1a0d06aa, inset 0 0 0 3px #d8c9a4; transform: translateY(1px) }
+body.skin .dlg input[type=range]:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; border-radius: 6px }
+body.skin .dlg .ends { font: 600 14px/1.2 var(--text); color: var(--ink-soft) }
+body.skin .dlg .keep { border-top: 2px dashed #7a4e3066 }
+body.skin .dlg .keep h3, body.skin .dlg .keep h4 { font: 700 26px/1.1 var(--display); color: #7a2e1e }
+body.skin .dlg .keep p { font: 500 15px/1.35 var(--text) }
+body.skin .dlg .wipes button { font: 700 16px/1.2 var(--text); color: var(--sk-ink) }
+body.skin .dlg .wipes button:active { opacity: .7 }
+/* the reminder switch: sage track, knob to the right and the word ON; sand track, knob to the left and OFF */
+body.skin .dlg .bell label { font: 700 22px/1.15 var(--display); gap: 12px }
+body.skin .dlg .bell input[type=checkbox] { -webkit-appearance: none; appearance: none; position: relative; flex: none; width: 92px; height: 44px; margin: 0; border-radius: 10px; border: 2px solid #8a7a5c; background: #d9c9a4 url(art/tab-cream.webp) center / cover; color: var(--ink-soft); cursor: pointer }
+body.skin .dlg .bell input[type=checkbox]::after { content: 'OFF'; position: absolute; right: 12px; top: 0; bottom: 0; display: flex; align-items: center; font: 700 11px/1 var(--text); letter-spacing: .1em }
+body.skin .dlg .bell input[type=checkbox]::before { content: ''; position: absolute; left: 3px; top: 3px; width: 34px; height: 34px; background: linear-gradient(45deg, transparent 49%, #b9945a 49% 51%, transparent 51%), linear-gradient(-45deg, transparent 49%, #b9945a 49% 51%, transparent 51%), #f1e6cf; border: 2px solid #8a7a5c; transform: rotate(45deg) scale(.72); box-shadow: 0 2px 3px #1a0d0680; transition: left .16s }
+body.skin .dlg .bell input[type=checkbox]:checked { background: #7d8c5e url(art/tab-sage.webp) center / cover; border-color: #4f5c36; color: #f4ead4 }
+body.skin .dlg .bell input[type=checkbox]:checked::after { content: 'ON'; right: auto; left: 14px }
+body.skin .dlg .bell input[type=checkbox]:checked::before { left: 51px }
+body.skin .dlg .bell input[type=checkbox]:active { filter: brightness(.86); transition: none }
+body.skin .dlg .bell input[type=checkbox]:focus-visible, body.skin .dlg .bell input[type=time]:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px }
+body.skin .dlg input[type=time] { width: auto; height: 44px; padding: 0 12px; border: 2px solid #c9a95c; border-radius: 8px; background: #f1e6cf; color: var(--sk-ink); font: 700 20px/1 var(--display) }
+@media (prefers-reduced-motion: reduce) { body.skin .dlg .bell input[type=checkbox]::before { transition: none } }
+/* the "Crumple it all up?" card already uses ::before for its hazard tape, so its sheet goes on ::after (no extra grain there) */
+body.skin .dlg.warn::before { inset: auto; left: -9px; right: -9px; top: 10px; height: 24px; z-index: 2; border: 0; border-image: none; filter: none; background: url(tex/cotton.webp) 0 0 / 200px, repeating-linear-gradient(-45deg, #f7b928 0 17px, #33272a 17px 34px); box-shadow: 0 2px 4px #2a130a66; transform: rotate(-1.6deg) }
+body.skin .dlg.warn::after { inset: 0; z-index: -1; border: 44px solid transparent; border-image: url(art/sheet.webp) 100 fill / 44px stretch; background: none; mix-blend-mode: normal; opacity: 1; filter: drop-shadow(0 8px 10px #1a0d0680) }
+body.skin .dlg .btn.hold { font-size: 17px; line-height: 1.05; white-space: normal; display: grid; place-items: center; padding: 0 6px }
+body.skin .dlg .btn.hold span { text-align: center }

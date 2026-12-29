@@ -145,7 +145,7 @@ const flake = (x, y, s) => `<svg class="flake" style="left:${x}%;top:calc(${y}px
 
 const isOpen = w => !!S.open[w.id] || total() >= w.need || worldStars(w) > 0, picNeed = (w, i) => w.need + LATER[i], picOpen = (w, i) => !!S.open[w.id] || !!S.stars[`${w.id}-${i}`] || isOpen(w) && total() >= picNeed(w, i);
 function home() {
-  document.body.classList.add('menu');
+  document.body.classList.add('menu', 'skin');
   const ev = liveEvent(), fe = ev ? null : liveFest(), n = upTo(), N = MAIN.puzzles.length, we = thisWeekend(), m = inWork(), weak = MAIN.puzzles.findIndex((_, i) => S.stars['go-' + i] < 3), today = daily();
   // the big card: the next level, then today's puzzle, then any level still short of three stars
   const main = n < N ? ['play-go-' + n, MAIN.puzzles[n], LESSONS[stepOf(n)].name, n ? 'Play' : 'Start'] : !S.days[day()] ? ['play-daily', [today.w.name, today.src], 'Today’s puzzle', 'Play'] : weak >= 0 ? ['play-go-' + weak, MAIN.puzzles[weak], 'Go for three stars', 'Play'] : ['levels', ['Every level is perfect', MAIN.puzzles[N - 1][1]], 'A new puzzle opens tomorrow', 'See levels'];
@@ -160,7 +160,7 @@ function home() {
 }
 
 function levels() {
-  document.body.classList.add('lvls');
+  document.body.classList.add('lvls', 'skin');
   const n = upTo(); app.innerHTML = head('#12808a', 'Levels', `${n} of ${MAIN.puzzles.length} folded.`) + `<div class="w on-cloth steps">${LESSONS.slice(0, stepOf(n) + 2).map((l, k) => k > stepOf(Math.min(n, MAIN.puzzles.length - 1)) ? `<p class="shut"><b>${l.name}</b> Opens at level ${k * 10 + 1}</p>` : `<section><div><h2>${l.name}</h2><button class="btn alt" data-lesson="${k || BASICS[0]}">${k ? 'Tip' : 'Tips'}</button></div><div class="nums">${LADDER[k].levels.map((_, i) => { const j = k * 10 + i, st = S.stars['go-' + j] || 0; return `<button class="paper" data-go="play-go-${j}" aria-label="Level ${j + 1}, ${st} of 3 stars" ${j > n ? 'disabled' : ''} ${j === n ? 'aria-current="step"' : ''}>${j + 1}${st ? starRow(st) : ''}</button>`; }).join('')}</div></section>`).reverse().join('')}</div>`;
 }
 // a lesson: the strategy in words, and a small sheet that solves itself over and over
@@ -177,7 +177,7 @@ function month(ym) { const [y, m] = ym.split('-').map(Number), n = new Date(y, m
 const muralCv = ym => `<canvas class="mural" data-mural="${ym}" role="img" aria-label="${month(ym).name} mural, ${month(ym).got.size} of ${month(ym).n} pieces"></canvas>`, murals = root => root.querySelectorAll('canvas[data-mural]').forEach(c => { const q = month(c.dataset.mural); Mural[c.closest('.pz,.card') ? 'thumb' : 'draw'](c, q.art, q.n, q.got, tex, null, 'seams' in c.dataset); });
 let apart; function muralPage(ym, split) {
   apart = !!split;
-  document.body.classList.add('day');
+  document.body.classList.add('day', 'skin');
   const now = day(); shown = ym || shown || now.slice(0, 7); const q = month(shown), months = []; for (let d = new Date(2026, 11, 1); day(d) <= now; d.setMonth(d.getMonth() + 1)) months.unshift(day(d).slice(0, 7));
   const run = streak(), d = daily(), today = shown === now.slice(0, 7) && !S.days[now];
   app.innerHTML = head('#a8324c', q.full ? Mural.NAMES[q.art - 1] : q.name, q.full ? `${q.name} ${q.y}` : 'Every daily puzzle turns over a piece of the picture. Tap any day you missed.', null) + `<div class="w on-cloth wall"><div class="frame ${q.full ? 'gilt' : ''} ${q.rich ? 'rich' : ''} ${apart ? 'apart' : ''}">${apart ? muralCv(shown).replace('data-mural', 'data-seams data-mural') : muralCv(shown)}<div class="bits">${Mural.pieces(q.n).map(([x, y, w, h], i) => { const k = `${shown}-${String(i + 1).padStart(2, '0')}`; const st = q.got.get(i + 1); return st === 3 || k > now || k < FIRST ? '' : `<button data-go="play-daily-${k}" class="${k === now ? 'now' : ''}" aria-label="${st ? `Replay ${i + 1} ${q.name} for gold, ${st} stars now` : `Play ${i + 1} ${q.name}`}" style="left:${x / 1.2}%;top:${y / 1.1}%;width:${w / 1.2}%;height:${h / 1.1}%"></button>`; }).join('')}</div></div>
