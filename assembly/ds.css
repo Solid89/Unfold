@@ -158,3 +158,22 @@ a.tab, a.badge, a.lv { text-decoration: none }
 .scrim .prize img { width: 64px; height: auto } .scrim .prize b { font: 700 30px/1 var(--display) }
 .scrim .state { font: 700 13px/1.3 var(--text); letter-spacing: .08em; color: var(--ink-soft) }
 .scrim .tab { margin: 6px auto 0; min-width: 170px }
+
+/* ---- pack store: cover cards with a hanging price tag ---- */
+.packs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px 12px; margin-top: 16px }
+.pack { position: relative; aspect-ratio: 2 / 3; border: 0; padding: 0; text-align: left; border-radius: 6px; overflow: hidden; background-size: cover; background-position: center; box-shadow: 0 6px 8px #1a0d0680, 0 0 0 2px #c9a95c; transition: transform .14s, filter .14s; display: block; width: 100% }
+.pack:active { transition: none; transform: translateY(3px) scale(.985); filter: brightness(.86) }
+.pack h3 { position: absolute; top: 12px; left: 14px; right: 10px; margin: 0; font: 700 clamp(26px, 8vw, 34px)/1 var(--display); color: var(--ink) }
+.pack.dark h3 { color: var(--washi); text-shadow: 0 2px 4px #000a }
+.pack .tag { position: absolute; right: 2px; bottom: 4px; width: 54%; aspect-ratio: 1 / 1.1; background: url(art/tag-cream.webp) center / contain no-repeat; display: grid; place-items: center; padding: 14% 18% 0 6%; font: 700 clamp(20px, 6vw, 26px)/1 var(--display); color: var(--ink); filter: drop-shadow(0 3px 3px #1a0d0670) }
+.pack .tag small { display: block; font: 700 10px/1 var(--text); letter-spacing: .1em; margin-top: 3px }
+.pack .stamp { position: absolute; right: 8px; bottom: 8px; width: 40%; height: auto; filter: drop-shadow(0 3px 3px #1a0d0670) }
+.pack.mine .tag { display: none }
+.wide { display: grid; gap: 12px; margin-top: 16px }
+.wide .tab { width: 100%; max-width: 420px; justify-self: center }
+.shop { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px }
+.item { display: grid; justify-items: center; gap: 4px; padding: 4px 0 8px; text-align: center; font: 700 15px/1.15 var(--display); color: var(--washi); text-shadow: 0 1px 3px #000c; transition: transform .14s, filter .14s }
+.item img { width: 76%; max-width: 96px; height: auto; filter: drop-shadow(0 4px 4px #1a0d0670) }
+.item:active { transition: none; transform: translateY(2px) scale(.97); filter: brightness(.84) }
+.item .price { font: 700 17px/1 var(--display); color: #f6d98a }
+.fine { text-align: center; font: 600 12px/1.4 var(--text); color: #f1e6cfb0; text-shadow: 0 1px 3px #000a; margin: 20px 0 0 }
