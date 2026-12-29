@@ -2,7 +2,7 @@
 //   node make_sw.js            node make_sw.js --check   only tells whether sw.js is up to date
 const fs = require('fs'), path = require('path'), G = path.join(__dirname, '..'), hash = require('crypto').createHash('sha256');
 const list = d => fs.readdirSync(path.join(G, d)).sort().map(f => (d ? d + '/' : '') + f), html = fs.readFileSync(G + '/index.html', 'utf8');
-const files = ['index.html', 'style.css', 'manifest.webmanifest', ...[...html.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]), ...list('tex'), ...list('fonts').filter(f => f.endsWith('.woff2')), ...list('icons'), ...list('sound').filter(f => f.endsWith('.m4a'))];
+const files = ['index.html', 'style.css', 'skin.css', 'manifest.webmanifest', ...[...html.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]), ...list('tex'), ...list('fonts').filter(f => f.endsWith('.woff2')), ...list('icons'), ...list('art').filter(f => /\.(webp|jpg)$/.test(f)), ...list('sound').filter(f => f.endsWith('.m4a'))];
 files.forEach(f => hash.update(f).update(fs.readFileSync(path.join(G, f))));
 const text = `// Made by tools/make_sw.js. Keeps the whole game on the phone. Progress is not kept here, so a new version never touches it
 const NAME = 'unfold-${hash.digest('hex').slice(0, 12)}', FILES = ${JSON.stringify(files)};

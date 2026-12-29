@@ -1,0 +1,61 @@
+/* Unfold design skin for the fold screen and its popups: paper tabs, paper sheets, round paper badges, the wooden table.
+   Moved in from assembly/ (design system and play.css). It only applies while the fold screen is open (body.skin), so the other
+   screens keep their look until they are moved in too. Pressed states get darker, never lighter; every tap shows at once. */
+@font-face { font-family: "Cormorant Garamond"; font-weight: 600; font-style: normal; src: url(fonts/cormorant-garamond-latin-600-normal.woff2) format("woff2"); font-display: swap }
+@font-face { font-family: "Cormorant Garamond"; font-weight: 700; font-style: normal; src: url(fonts/cormorant-garamond-latin-700-normal.woff2) format("woff2"); font-display: swap }
+@font-face { font-family: "Cormorant Garamond"; font-weight: 600; font-style: italic; src: url(fonts/cormorant-garamond-latin-600-italic.woff2) format("woff2"); font-display: swap }
+@font-face { font-family: "Shippori Mincho"; font-weight: 500; src: url(fonts/shippori-mincho-latin-500-normal.woff2) format("woff2"); font-display: swap }
+@font-face { font-family: "Shippori Mincho"; font-weight: 700; src: url(fonts/shippori-mincho-latin-700-normal.woff2) format("woff2"); font-display: swap }
+
+body.skin {
+  /* colours sampled from the artwork */
+  --washi: #f1e6cf; --sk-ink: #26262f; --ink-soft: #5a4f43; --gold: #d3a63c; --gold-deep: #9a7420;
+  --indigo: #2a4268; --sage: #7d8c5e; --terracotta: #c4705f; --rose: #d99a8c; --seal: #a8412b; --wood: #5a3622;
+  --display: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
+  --text: "Shippori Mincho", "Hiragino Mincho ProN", Georgia, serif;
+}
+
+body.skin { background: #5a3622 url(art/wood.jpg) 0 0 / 640px; font-family: var(--text); color: var(--sk-ink) }
+body.skin::before { content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background: linear-gradient(115deg, #ffd8982e 0 12%, transparent 12% 20%, #ffd8981f 20% 27%, transparent 27% 60%, #ffd8981a 60% 66%, transparent 66%), radial-gradient(120% 70% at 15% 0%, #ffe0a640, transparent 60%) }
+body.skin .play { position: relative; z-index: 1; color: var(--washi) }
+body.skin .play header h3 { font: 700 26px/1.05 var(--display); text-shadow: 0 2px 6px #1a0d06cc; letter-spacing: .01em }
+body.skin .play header small { font: 600 14px/1.3 var(--text); letter-spacing: .04em; text-shadow: 0 1px 4px #1a0d06cc }
+body.skin .play header .stars { filter: drop-shadow(0 1px 2px #0008) }
+/* round paper badges */
+body.skin .ico { width: 48px; height: 48px; border-radius: 50%; color: var(--sk-ink); background: radial-gradient(circle at 35% 30%, #f6ecd6, #e4d4b2); border: 2px solid #c9a95c; box-shadow: 0 4px 5px #1a0d0670, inset 0 0 0 3px #f1e6cf; transition: transform .14s, filter .14s }
+body.skin .ico:active { transition: none; transform: translateY(2px) scale(.97); filter: brightness(.84) }
+/* the table board sits on the wood with a soft shadow of its own (drawn by the board); nothing is laid over it */
+body.skin .coach { font: 600 16px/1.35 var(--text); color: var(--washi); text-shadow: 0 1px 4px #1a0d06; text-align: center }
+body.skin .coach button { color: var(--washi) }
+body.skin .stacks i { box-shadow: 0 1px 1px #1a0d0699, 1px 4px 6px #1a0d0666 }
+body.skin .stacks [aria-pressed=true] i:nth-child(3) { outline: 3px solid var(--gold); outline-offset: -6px }
+body.skin .stacks button:active { transition: none; filter: brightness(.82) }
+/* the three tools are paper tabs */
+body.skin .tools { gap: 6px; align-items: stretch }
+body.skin .tools .btn { flex: 1; min-width: 0; height: 56px; padding: 0 22px; border: solid transparent; border-width: 0 22px; background: none; box-shadow: none; border-radius: 0; color: var(--sk-ink);
+  font: 700 19px/56px var(--display); white-space: nowrap; border-image: url(art/tab-cream.webp) 0 86 0 86 fill / 0 22px 0 22px stretch; filter: drop-shadow(0 4px 4px #1a0d0666); transition: transform .14s, filter .14s }
+body.skin .tools .btn:active:not(:disabled) { transition: none; transform: translateY(3px) scale(.985); filter: drop-shadow(0 1px 2px #1a0d0699) brightness(.86) }
+body.skin .tools .btn:disabled { opacity: 1; filter: drop-shadow(0 3px 3px #1a0d0655) brightness(.78) saturate(.7) }
+body.skin .tools .btn:disabled::after { content: ''; }
+body.skin :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px }
+body.skin .tools .btn { flex: 1 1 0; padding: 0 16px; border-width: 0 20px; font-size: 18px }
+body.skin .tools .btn[data-hint] { flex: 1.7 1 0; font-size: 16px; padding: 0 8px }
+
+/* ---- Level Complete and the other popups: a paper sheet on the table, tabs for choices ---- */
+body.skin #modal { background: #1a0d068c }
+/* the paper sheet and its shadow sit on their own still layer behind the content, so a figure turning inside the card does not make the browser redraw the shadow every frame */
+body.skin .dlg { color: var(--sk-ink); background: none; box-shadow: none; border: 0; padding: 40px 36px; font-family: var(--text); position: relative; isolation: isolate }
+body.skin .dlg::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; border: 26px solid transparent; border-image: url(art/sheet.webp) 74 fill / 26px stretch; filter: drop-shadow(0 8px 10px #1a0d0680) }
+body.skin .dlg:focus, body.skin .dlg:focus-visible { box-shadow: none }
+body.skin .dlg h2, body.skin .dlg h3 { font: 700 34px/1.05 var(--display); color: #7a2e1e; margin: 4px 0 6px }
+body.skin .dlg p { font: 500 16px/1.45 var(--text) }
+body.skin .dlg .go { background: none; position: static; margin: 14px 0 0 !important; padding: 0; gap: 8px }
+body.skin .dlg .btn { height: 56px; padding: 0 20px; border: solid transparent; border-width: 0 20px; background: none; box-shadow: none; border-radius: 0; color: var(--sk-ink); font: 700 20px/56px var(--display); white-space: nowrap; border-image: url(art/tab-rose.webp) 0 86 0 86 fill / 0 20px 0 20px stretch; filter: drop-shadow(0 4px 4px #1a0d0666); transition: transform .14s, filter .14s }
+body.skin .dlg .btn.alt { border-image-source: url(art/tab-cream.webp) }
+body.skin .dlg .btn:active { transition: none; transform: translateY(3px) scale(.985); filter: drop-shadow(0 1px 2px #1a0d0699) brightness(.86) }
+body.skin .dlg .gift { background: none }
+body.skin .dlg .loot, body.skin .dlg .loot p, body.skin .dlg .loot small, body.skin .dlg .loot b, body.skin .dlg .gift p, body.skin .dlg .gift small, body.skin .dlg .gift b { color: var(--sk-ink) }
+body.skin .dlg .loot h3, body.skin .dlg .gift h3 { color: #7a2e1e }
+body.skin .dlg:focus-visible { outline: none }
+@media (max-height: 700px) { body.skin .dlg canvas { width: auto; max-width: 100%; max-height: 30vh; margin-bottom: 8px } body.skin .dlg h3 { font-size: 28px } }
