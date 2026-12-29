@@ -1,4 +1,4 @@
-# Unfold: the 15 achievements (draft for Kelly's approval, Dec 29, 2026)
+# Unfold: the 15 achievements (approved Dec 29, 2026) and four draft additions
 
 Rules from the spec and Kelly's rulings: each achievement pays **one** payout, which is **a number of hints or one origami figure**. **No coins** anywhere. The reward pops up when it unlocks and waits on the Achievements screen until it is claimed. Nothing here needs a timer, an ad or a purchase, and none of it is needed to finish a puzzle.
 
@@ -17,7 +17,7 @@ Every progress count below can already be read from the saves the game keeps tod
 | 9 | Mastery | Flawless | Three stars on 150 puzzles | Figure: Gilded crane |
 | 10 | Folding | Warm Up | Finish 50 sheets (replays count) | 2 hints |
 | 11 | Folding | Busy Hands | Finish 250 sheets | 5 hints |
-| 12 | Folding | Folding Master | Finish 1,000 sheets | Figure: Paper lantern |
+| 12 | Folding | Folding Master | Finish 1,000 sheets | Figure: Paper fan |
 | 13 | Journey | Twenty-five Steps | Solve 25 puzzles | 3 hints |
 | 14 | Journey | One Hundred | Solve 100 puzzles | 5 hints |
 | 15 | Journey | The Whole Road | Solve all 300 puzzles | Figure: Torii gate |
@@ -40,3 +40,43 @@ Every progress count below can already be read from the saves the game keeps tod
 4. **Anything missing?** Not included because the game does not track them yet: hints used, puzzles solved without a hint, purchases, feedback sent. Each would need new counting. Easy to add if Kelly wants one.
 
 After approval: the prototype page `assembly/achievements.html` (which still shows coins) is changed to match this list, and the same list goes into the native build.
+
+
+---
+
+## Update after Kelly's rulings (Dec 29, 2026)
+
+**Approved:** the list above, the hint amounts (39 in all), and display-only payouts until the store step.
+
+**Figure check.** Compared with every figure the game already gives (world figures, event figures, the seven-dailies crane, the kusudama units):
+- Paper doll: not in the game. Kept.
+- Gilded crane: not in the game under that name. Kept, but it is a crane, and the game already gives a plain Crane at seven dailies. Kelly may prefer a different shape so the two are not confused.
+- Torii gate: not in the game. Kept.
+- **Paper lantern: duplicate.** The game already has a "Paper lantern" figure (from the Lantern Festival event). **Swapped for Paper fan** (not in the game; the fan art exists among the supplied art). Achievement 12, Folding Master.
+
+The prototype page `assembly/achievements.html` now shows hints and figures only (no coins) with the approved rewards.
+
+## Draft additions: hints-used achievements (for Kelly's approval before locking)
+
+A new sixth shelf, **Resolve**, below Journey. Four achievements, one payout each, hints or a figure, no coins.
+
+| # | Name | What you do | Reward |
+|---|---|---|---|
+| 16 | A Little Help | Use a hint for the first time | 1 hint |
+| 17 | Own Way | Solve 25 puzzles without using a hint on them | 3 hints |
+| 18 | Sure Hands | Solve 100 puzzles without using a hint on them | 5 hints |
+| 19 | Unaided | Earn three stars on 50 puzzles without using a hint on them | Figure: Paper kite (not in the game; stand-in name) |
+
+**New counting needed** (approved in principle; two new lists in the save, both empty for everyone today):
+- `hinted`: the main puzzles on which a hint was ever used (set of puzzle numbers).
+- `unaided`: the main puzzles that have been solved in a play where no hint was pressed (set of puzzle numbers); `unaidedStars`: the same, only counting those finished with three stars.
+- A hint press marks that play as aided, even if the player then undoes the move. Spending a hint is what counts, not following its advice.
+
+**Why replaying cannot farm them:** every count is the size of a set of puzzle numbers, so a puzzle counts once however often it is replayed. A puzzle first solved with a hint can still join `unaided` later by a clean replay (it is then truly solved without help), but it adds one, once. Dailies, free play and your own puzzles are left out, so the counts can only grow by solving the 300 main puzzles. Achievement 16 is one-time by nature.
+
+**Points for Kelly:**
+1. **Is rewarding hints for *not* using hints fine?** It pays players who need the hint least, and the reward itself is a hint; the figure at the top is the real prize. Alternative: make 17 and 18 pay figures or drop one.
+2. **Is 16 wanted?** It teaches that the hint button is there (hints are never required), but pays a hint for using one. Easy to drop.
+3. **Counts 25 / 100 / 50.** Taken against the 300 puzzles, and puzzles 1 to 50 are free, so every count is reachable without buying a pack. Change freely.
+4. **Old saves.** Nobody has real saves yet (pre-launch), so everyone starts these at zero. If saves from testing exist they simply start counting from now.
+5. **Total after the additions:** 19 achievements; hints in all 39 + 1 + 3 + 5 = 48; figures 5.

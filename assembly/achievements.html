@@ -12,16 +12,17 @@ let sv = {}; try { sv = JSON.parse(localStorage.getItem('unfold-save-1')) || {};
 const CK = 'unfold-assembly-claims'; let claimed = {}; try { claimed = JSON.parse(localStorage.getItem(CK)) || {}; } catch {}
 const stars = sv.stars || {}, levels = Object.keys(stars).filter(k => k.startsWith('go-') && stars[k] > 0), perfect = levels.filter(k => stars[k] === 3).length,
   dailies = Object.values(sv.days || {}).filter(v => v > 0).length, played = Object.keys(sv.on || {}).length, folds = sv.folds || 0;
-// ONE payout each: coins, a hint, or an origami figure
-const C = (n) => ({ t: 'coins', n }), H = { t: 'hint', n: 1 }, F = (name) => ({ t: 'figure', name });
+// ONE payout each: a number of hints or one origami figure. No coins.
+const H = n => ({ t: 'hint', n }), F = name => ({ t: 'figure', name });
 const SHELVES = [
-  ['Discovery', [['First Fold', 'Solve your first puzzle.', levels.length, 1, C(50)], ['Today’s Paper', 'Solve a daily puzzle.', dailies, 1, H], ['Spotless', 'Earn three stars on a puzzle.', perfect, 1, C(50)]]],
-  ['Patience', [['Seven Mornings', 'Solve 7 daily puzzles.', dailies, 7, C(100)], ['Steady Hands', 'Play on 14 different days.', played, 14, H], ['A Whole Month', 'Solve 28 daily puzzles.', dailies, 28, F('Paper doll')]]],
-  ['Mastery', [['Ten Perfect', 'Three stars on 10 puzzles.', perfect, 10, H], ['Fifty Perfect', 'Three stars on 50 puzzles.', perfect, 50, C(200)], ['Flawless', 'Three stars on 150 puzzles.', perfect, 150, F('Golden crane')]]],
-  ['Collection', [['Warm Up', 'Make 100 folds.', folds, 100, C(50)], ['Busy Hands', 'Make 1,000 folds.', folds, 1000, H], ['Folding Master', 'Make 5,000 folds.', folds, 5000, F('Paper fox')]]],
-  ['Journey', [['Twenty-five Steps', 'Solve 25 puzzles.', levels.length, 25, C(100)], ['One Hundred', 'Solve 100 puzzles.', levels.length, 100, H], ['The Whole Road', 'Solve 300 puzzles.', levels.length, 300, F('Torii gate')]]],
+  ['Discovery', [['First Fold', 'Solve your first puzzle.', levels.length, 1, H(2)], ['Today’s Paper', 'Solve a daily puzzle.', dailies, 1, H(2)], ['Spotless', 'Earn three stars on a puzzle.', perfect, 1, H(2)]]],
+  ['Patience', [['Seven Mornings', 'Solve 7 daily puzzles.', dailies, 7, H(5)], ['Steady Hands', 'Solve the daily on its own day, on 14 different days.', played, 14, H(5)], ['A Whole Month', 'Solve 28 daily puzzles.', dailies, 28, F('Paper doll')]]],
+  ['Mastery', [['Ten Perfect', 'Three stars on 10 puzzles.', perfect, 10, H(3)], ['Fifty Perfect', 'Three stars on 50 puzzles.', perfect, 50, H(5)], ['Flawless', 'Three stars on 150 puzzles.', perfect, 150, F('Gilded crane')]]],
+  ['Folding', [['Warm Up', 'Finish 50 sheets. Replays count.', folds, 50, H(2)], ['Busy Hands', 'Finish 250 sheets.', folds, 250, H(5)], ['Folding Master', 'Finish 1,000 sheets.', folds, 1000, F('Paper fan')]]],
+  ['Journey', [['Twenty-five Steps', 'Solve 25 puzzles.', levels.length, 25, H(3)], ['One Hundred', 'Solve 100 puzzles.', levels.length, 100, H(5)], ['The Whole Road', 'Solve all 300 puzzles.', levels.length, 300, F('Torii gate')]]],
 ];
-const RW = { coins: ['coins', n => '× ' + n.n, 'coins'], hint: ['bulb', () => '× 1', 'a hint'], figure: ['doll', r => r.name, 'an origami figure'] };
+const ART = { 'Paper doll': 'doll', 'Gilded crane': 'crane', 'Paper fan': 'fan', 'Torii gate': 'doll' };   // stand-in pictures until the real figure art is chosen
+const RW = { hint: ['bulb', r => r.n + (r.n === 1 ? ' hint' : ' hints')], figure: [null, r => r.name] };
 const box = document.getElementById('shelves'), pop = document.getElementById('pop'); let all = [];
 function status(a) { return claimed[a.id] ? 'claimed' : a.have >= a.need ? 'ready' : 'locked'; }
 function draw() {
@@ -38,7 +39,7 @@ function draw() {
   });
   document.getElementById('sum').textContent = done + ' of ' + all.length + ' earned' + (ready ? ', ' + ready + ' to claim' : '');
 }
-function prize(a) { const [img, label] = RW[a.reward.t]; return '<div class="prize"><img src="art/' + img + '.webp" alt=""><b>' + label(a.reward) + '</b></div>'; }
+function prize(a) { const [img0, label] = RW[a.reward.t], img = img0 || ART[a.reward.name] || 'doll'; return '<div class="prize"><img src="art/' + img + '.webp" alt=""><b>' + label(a.reward) + '</b></div>'; }
 function open(a, just) {
   const s = status(a), img = s === 'locked' ? 'rosette-locked' : ['rosette-bronze', 'rosette-silver', 'rosette-gold'][+a.id[0] % 3];
   pop.innerHTML = '<section class="sheet"><img class="big" src="art/' + img + '.webp" alt=""><h2 class="h2" id="pt">' + (just ? 'Reward claimed' : a.name) + '</h2><p class="body">' + (just ? a.name : a.text) + '</p><p class="label" style="color:var(--gold-deep)">Reward</p>' + prize(a) +
