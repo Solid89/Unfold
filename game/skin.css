@@ -7,7 +7,7 @@
 @font-face { font-family: "Shippori Mincho"; font-weight: 500; src: url(fonts/shippori-mincho-latin-500-normal.woff2) format("woff2"); font-display: swap }
 @font-face { font-family: "Shippori Mincho"; font-weight: 700; src: url(fonts/shippori-mincho-latin-700-normal.woff2) format("woff2"); font-display: swap }
 
-body.skin {
+body.skin, body.menu, body.lvls {
   /* colours sampled from the artwork */
   --washi: #f1e6cf; --sk-ink: #26262f; --ink-soft: #5a4f43; --gold: #d3a63c; --gold-deep: #9a7420;
   --indigo: #2a4268; --sage: #7d8c5e; --terracotta: #c4705f; --rose: #d99a8c; --seal: #a8412b; --wood: #5a3622;
@@ -59,3 +59,54 @@ body.skin .dlg .loot, body.skin .dlg .loot p, body.skin .dlg .loot small, body.s
 body.skin .dlg .loot h3, body.skin .dlg .gift h3 { color: #7a2e1e }
 body.skin .dlg:focus-visible { outline: none }
 @media (max-height: 700px) { body.skin .dlg canvas { width: auto; max-width: 100%; max-height: 30vh; margin-bottom: 8px } body.skin .dlg h3 { font-size: 28px } }
+
+/* ================= menu (home) and level select =================
+   The real home and levels screens, dressed in the design: the wooden table, paper sheets and tabs, wax seals on levels not reached yet.
+   Classes menu / lvls are put on body by app.js while those screens are open. */
+body.menu, body.lvls { background: #5a3622 url(art/wood.jpg) 0 0 / 640px; font-family: var(--text); color: var(--washi) }
+body.menu::before, body.lvls::before { content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background: linear-gradient(115deg, #ffd8982e 0 12%, transparent 12% 20%, #ffd8981f 20% 27%, transparent 27% 60%, #ffd8981a 60% 66%, transparent 66%), radial-gradient(120% 70% at 15% 0%, #ffe0a640, transparent 60%) }
+body.menu #app, body.lvls #app { position: relative; z-index: 1 }
+body.menu :focus-visible, body.lvls :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px }
+/* round paper badges for gear and back */
+body.menu .ico, body.lvls .ico { width: 48px; height: 48px; border-radius: 50%; color: var(--sk-ink); background: radial-gradient(circle at 35% 30%, #f6ecd6, #e4d4b2); border: 2px solid #c9a95c; box-shadow: 0 4px 5px #1a0d0670, inset 0 0 0 3px #f1e6cf; transition: transform .14s, filter .14s }
+body.menu .ico:active, body.lvls .ico:active { transition: none; transform: translateY(2px) scale(.97); filter: brightness(.84) }
+/* home */
+body.menu .sky { background: none; color: var(--washi) }
+body.menu .sky .flake { display: none }
+body.menu .total { font: 700 24px/1 var(--display); text-shadow: 0 2px 6px #1a0d06cc }
+body.menu .sky h1 { font: 700 clamp(60px, 19vw, 104px)/.95 var(--display); letter-spacing: .01em; color: #f6ecd6; text-shadow: 0 2px 0 #7a5a2a, 0 4px 14px #1a0d06cc; position: relative; margin: 10px 0 6px }
+body.menu .sky h1::after { content: ''; position: absolute; right: -4px; top: -26px; width: clamp(96px, 30vw, 150px); aspect-ratio: 1; background: url(art/crane.webp) center / contain no-repeat; filter: drop-shadow(0 6px 6px #1a0d0699); pointer-events: none }
+body.menu .sky .lead { font: 600 17px/1.4 var(--text); text-shadow: 0 1px 4px #1a0d06 }
+body.menu .tile.paper { background: none; box-shadow: none; border-radius: 0; color: var(--sk-ink) }
+body.menu .tile.next { border: 26px solid transparent; border-image: url(art/sheet.webp) 74 fill / 26px stretch; padding: 0; filter: drop-shadow(0 8px 10px #1a0d0680) }
+body.menu .tile.next h2 { font-family: var(--display); font-weight: 700; line-height: 1.05; color: #7a2e1e }
+body.menu .tile.next p { font-family: var(--text); font-weight: 500 }
+body.menu .tile.slim { border: solid transparent; border-width: 0 20px; border-image: url(art/tab-cream.webp) 0 86 0 86 fill / 0 20px 0 20px stretch; padding: 10px 0 12px; min-height: 76px; filter: drop-shadow(0 4px 4px #1a0d0666); transition: transform .14s, filter .14s }
+body.menu .tile.slim h3 { font: 700 20px/1.1 var(--display) } body.menu .tile.slim p { font: 500 13px/1.25 var(--text) }
+body.menu .tile.slim:active, body.menu .tile.next:active { transition: none; transform: translateY(3px) scale(.985); filter: drop-shadow(0 1px 2px #1a0d0699) brightness(.86) }
+body.menu .btn { background: none; box-shadow: none; border: solid transparent; border-width: 0 20px; border-radius: 0; height: 52px; padding: 0 14px; color: var(--sk-ink); font: 700 20px/52px var(--display); border-image: url(art/tab-rose.webp) 0 86 0 86 fill / 0 20px 0 20px stretch; filter: drop-shadow(0 3px 3px #1a0d0660) }
+body.menu .btn:active { transition: none; transform: translateY(3px) scale(.985); filter: drop-shadow(0 1px 2px #1a0d0699) brightness(.86) }
+body.menu .tile.plan { border-radius: 8px; border: 2px solid #c9a95c; box-shadow: 0 6px 10px #1a0d0680 }
+body.menu .bonus { font-family: var(--display); font-weight: 700; font-size: 28px; line-height: 1.1; color: #f6ecd6; text-shadow: 0 2px 6px #1a0d06cc }
+body.menu #tabs, body.lvls #tabs { background: linear-gradient(#3a2415, #26150b); border-top: 2px solid #c9a95c; color: var(--washi); box-shadow: 0 -4px 10px #1a0d0699 }
+body.menu #tabs [aria-current], body.lvls #tabs [aria-current] { color: #f1cf72 } body.menu #tabs [aria-current]::before, body.lvls #tabs [aria-current]::before { background: #d3a63c }
+body.menu #tabs button, body.lvls #tabs button { font-family: var(--text) }
+/* level select */
+body.lvls .head { background: none; box-shadow: none; color: var(--washi); padding-bottom: 8px }
+body.lvls .head h2 { font: 700 40px/1 var(--display); text-shadow: 0 2px 6px #1a0d06cc }
+body.lvls .head p { font: 600 15px/1.3 var(--text); letter-spacing: .04em; text-shadow: 0 1px 4px #1a0d06cc }
+body.lvls .on-cloth { color: var(--washi) }
+body.lvls .steps h2 { font: 700 26px/1.1 var(--display); text-shadow: 0 2px 5px #1a0d06cc }
+body.lvls .steps .btn { background: none; box-shadow: none; border: solid transparent; border-width: 0 20px; border-radius: 0; height: 44px; padding: 0 8px; color: var(--sk-ink); font: 700 17px/44px var(--display); border-image: url(art/tab-cream.webp) 0 86 0 86 fill / 0 20px 0 20px stretch; filter: drop-shadow(0 3px 3px #1a0d0660) }
+body.lvls .steps .btn:active { transition: none; transform: translateY(3px) scale(.985); filter: drop-shadow(0 1px 2px #1a0d0699) brightness(.86) }
+body.lvls .shut { font: 600 16px/1.35 var(--text); color: var(--washi); opacity: .9; text-shadow: 0 1px 4px #1a0d06 }
+body.lvls .nums { gap: 4px; max-width: 600px }
+body.lvls .nums button { position: relative; height: 76px; background: url(art/tile-sakura.webp) center / contain no-repeat; box-shadow: none; border-radius: 0; color: var(--sk-ink); font: 700 22px/1 var(--display); filter: drop-shadow(0 3px 3px #1a0d0670); transition: transform .14s, filter .14s }
+body.lvls .nums button:nth-child(3n+2) { background-image: url(art/tile-mountain.webp) } body.lvls .nums button:nth-child(3n) { background-image: url(art/tile-bamboo.webp) }
+body.lvls .nums button:active:not(:disabled) { transition: none; transform: translateY(2px) scale(.97); filter: drop-shadow(0 1px 2px #1a0d0699) brightness(.84) }
+body.lvls .nums .stars { position: absolute; bottom: 3px; left: 0; right: 0; display: flex; justify-content: center; gap: 0; font-size: 11px } body.lvls .nums .stars svg { width: 11px; height: 11px }
+body.lvls .nums [aria-current=step] { outline: 3px solid var(--gold); outline-offset: -8px; border-radius: 50% }
+body.lvls .nums :disabled { opacity: 1; color: transparent; filter: drop-shadow(0 3px 3px #1a0d0670) brightness(.72) saturate(.7) }
+body.lvls .nums :disabled::after { content: ''; position: absolute; inset: 16px; background: url(art/seal.webp) center / contain no-repeat }
+@media (prefers-reduced-motion: reduce) { body.menu *, body.lvls * { transition: none !important } }
