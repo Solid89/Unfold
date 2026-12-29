@@ -46,7 +46,7 @@ body.skin .tools .btn[data-hint] { flex: 1.7 1 0; font-size: 16px; padding: 0 8p
 body.skin #modal { background: #1a0d068c }
 /* the paper sheet and its shadow sit on their own still layer behind the content, so a figure turning inside the card does not make the browser redraw the shadow every frame */
 body.skin .dlg { color: var(--sk-ink); background: none; box-shadow: none; border: 0; padding: 40px 36px; font-family: var(--text); position: relative; isolation: isolate }
-body.skin .dlg::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; border: 26px solid transparent; border-image: url(art/sheet.webp) 74 fill / 26px stretch; filter: drop-shadow(0 8px 10px #1a0d0680) }
+body.skin .dlg::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; border: 44px solid transparent; border-image: url(art/sheet.webp) 100 fill / 44px stretch; filter: drop-shadow(0 8px 10px #1a0d0680) }
 body.skin .dlg:focus, body.skin .dlg:focus-visible { box-shadow: none }
 body.skin .dlg h2, body.skin .dlg h3 { font: 700 34px/1.05 var(--display); color: #7a2e1e; margin: 4px 0 6px }
 body.skin .dlg p { font: 500 16px/1.45 var(--text) }
@@ -79,7 +79,7 @@ body.menu .sky h1 { font: 700 clamp(60px, 19vw, 104px)/.95 var(--display); lette
 body.menu .sky h1::after { content: ''; position: absolute; right: -4px; top: -26px; width: clamp(96px, 30vw, 150px); aspect-ratio: 1; background: url(art/crane.webp) center / contain no-repeat; filter: drop-shadow(0 6px 6px #1a0d0699); pointer-events: none }
 body.menu .sky .lead { font: 600 17px/1.4 var(--text); text-shadow: 0 1px 4px #1a0d06 }
 body.menu .tile.paper { background: none; box-shadow: none; border-radius: 0; color: var(--sk-ink) }
-body.menu .tile.next { border: 26px solid transparent; border-image: url(art/sheet.webp) 74 fill / 26px stretch; padding: 0; filter: drop-shadow(0 8px 10px #1a0d0680) }
+body.menu .tile.next { border: 34px solid transparent; border-image: url(art/sheet.webp) 100 fill / 34px stretch; padding: 0; filter: drop-shadow(0 8px 10px #1a0d0680) }
 body.menu .tile.next h2 { font-family: var(--display); font-weight: 700; line-height: 1.05; color: #7a2e1e }
 body.menu .tile.next p { font-family: var(--text); font-weight: 500 }
 body.menu .tile.slim { border: solid transparent; border-width: 0 20px; border-image: url(art/tab-cream.webp) 0 86 0 86 fill / 0 20px 0 20px stretch; padding: 10px 0 12px; min-height: 76px; filter: drop-shadow(0 4px 4px #1a0d0666); transition: transform .14s, filter .14s }
@@ -123,7 +123,7 @@ body.day .wall h2 { font: 700 28px/1.1 var(--display); color: #f6ecd6; text-shad
 body.day .wall .btn { background: none; box-shadow: none; border: solid transparent; border-width: 0 22px; border-radius: 0; height: 56px; padding: 0 12px; color: var(--sk-ink); font: 700 20px/56px var(--display); white-space: nowrap; border-image: url(art/tab-rose.webp) 0 86 0 86 fill / 0 22px 0 22px stretch; filter: drop-shadow(0 4px 4px #1a0d0666) }
 body.day .wall .btn.alt { border-image-source: url(art/tab-cream.webp) }
 body.day .wall .btn:active { transition: none; transform: translateY(3px) scale(.985); filter: drop-shadow(0 1px 2px #1a0d0699) brightness(.86) }
-body.day .pz.paper { background: none; box-shadow: none; border: 16px solid transparent; border-image: url(art/sheet.webp) 74 fill / 16px stretch; color: var(--sk-ink); filter: drop-shadow(0 6px 6px #1a0d0680); padding: 0 }
+body.day .pz.paper { background: none; box-shadow: none; border: 16px solid transparent; border-image: url(art/sheet.webp) 100 fill / 16px stretch; color: var(--sk-ink); filter: drop-shadow(0 6px 6px #1a0d0680); padding: 0 }
 body.day .pz h3 { font: 700 20px/1.1 var(--display); color: #7a2e1e } body.day .pz small { font: 500 13px/1.3 var(--text) }
 body.day .pz[aria-current] { outline: 3px solid var(--gold); outline-offset: -4px }
 body.day .pz:active { transition: none; transform: translateY(2px) scale(.98); filter: drop-shadow(0 1px 2px #1a0d0699) brightness(.86) }

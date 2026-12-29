@@ -39,8 +39,8 @@ img { display: block; -webkit-user-drag: none; pointer-events: none }
 
 /* ---- paper sheet (card): the blank sheet with its turned corner, cut in nine so it grows to any size ---- */
 .sheet { position: relative; padding: 30px 28px 28px; color: var(--ink);
-  border: solid transparent; border-width: 26px 26px 26px 26px;
-  border-image: url(art/sheet.webp) 74 74 74 74 fill / 26px 26px 26px 26px stretch; filter: drop-shadow(0 6px 8px #1a0d0670) }
+  border: solid transparent; border-width: 34px 34px 34px 34px;
+  border-image: url(art/sheet.webp) 100 100 100 100 fill / 34px 34px 34px 34px stretch; filter: drop-shadow(0 6px 8px #1a0d0670) }
 .sheet > * { position: relative; margin-top: 0 }
 .sheet > * + * { margin-top: 12px }
 

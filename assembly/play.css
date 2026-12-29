@@ -29,7 +29,7 @@ body.skin::before { content: ''; position: fixed; inset: 0; z-index: 0; pointer-
 
 /* ---- Level Complete and the other popups: a paper sheet on the table, tabs for choices ---- */
 .skin #modal { background: #1a0d068c }
-.skin .dlg { color: var(--ink); background: none; box-shadow: none; border: solid transparent; border-width: 26px; border-image: url(../assembly/art/sheet.webp) 74 fill / 26px stretch; padding: 14px 10px; filter: drop-shadow(0 8px 10px #1a0d0680); font-family: var(--text) }
+.skin .dlg { color: var(--ink); background: none; box-shadow: none; border: solid transparent; border-width: 34px; border-image: url(../assembly/art/sheet.webp) 100 fill / 34px stretch; padding: 14px 10px; filter: drop-shadow(0 8px 10px #1a0d0680); font-family: var(--text) }
 .skin .dlg:focus, .skin .dlg:focus-visible { box-shadow: none }
 .skin .dlg h2, .skin .dlg h3 { font: 700 34px/1.05 var(--display); color: #7a2e1e; margin: 4px 0 6px }
 .skin .dlg p { font: 500 16px/1.45 var(--text) }
