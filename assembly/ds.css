@@ -103,3 +103,36 @@ img { display: block; -webkit-user-drag: none; pointer-events: none }
 .lv[aria-disabled=true] span { display: none }
 .lv[aria-disabled=true]::after { content: ''; position: absolute; inset: 14px; background: url(art/seal.webp) center / contain no-repeat }
 a.tab, a.badge, a.lv { text-decoration: none }
+
+/* ---- daily calendar: one paper sheet, one square per day ---- */
+.cal { padding-top: 34px }
+.cal .mon { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 6px }
+.cal .mon h2 { font: italic 600 36px/1 var(--display); margin: 0; color: #7a2e1e; text-align: center; flex: 1 }
+.cal .mon button { width: 44px; height: 44px; font: 700 26px/1 var(--display); color: var(--ink); border-radius: 50%; background: radial-gradient(circle at 35% 30%, #f6ecd6, #e4d4b2); border: 2px solid #c9a95c; box-shadow: 0 3px 4px #1a0d0660; transition: transform .14s, filter .14s }
+.cal .mon button:active { transition: none; transform: translateY(2px); filter: brightness(.84) }
+.cal .mon button:disabled { filter: brightness(.75) saturate(.6); box-shadow: none }
+.cal .wk, .cal .days { display: grid; grid-template-columns: repeat(7, 1fr) }
+.cal .wk span { text-align: center; font: 700 12px/1 var(--text); letter-spacing: .06em; color: var(--ink-soft); padding: 8px 0 }
+.cal .days { border-top: 1px solid #b9945a80; border-left: 1px solid #b9945a80 }
+.cal .d { position: relative; aspect-ratio: 1 / 1.05; border-right: 1px solid #b9945a80; border-bottom: 1px solid #b9945a80; display: grid; place-items: center; padding: 0; text-decoration: none; color: var(--ink); font: 700 15px/1 var(--display); overflow: hidden }
+.cal .d b { position: absolute; top: 4px; left: 6px; font-weight: 700 }
+.cal .d img { width: 74%; height: auto; margin-top: 12px }
+.cal .d.gold { background: linear-gradient(135deg, #e3b94a, #c8982c); box-shadow: inset 0 0 0 2px #9a7420 }
+/* a day not yet folded open: its corner is turned over (a darker paper tone, so nothing pale lies on the sheet) */
+.cal .d.shut::after { content: ''; position: absolute; right: 0; bottom: 0; width: 70%; height: 70%; background: linear-gradient(135deg, transparent 50%, #cdb98f 50%, #e2d2ab 100%); filter: drop-shadow(-2px -2px 2px #5a36223a) }
+.cal .d.today { outline: 3px solid var(--gold); outline-offset: -3px; z-index: 1 }
+.cal .d.later { color: #8a7a62 }
+.cal .d.pad { border-color: transparent }
+.cal .d:active:not(.later):not(.pad) { filter: brightness(.86) }
+.rewards { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 8px }
+.rewards .r { position: relative; text-align: center; font: 700 11px/1 var(--text); letter-spacing: .06em; color: var(--ink-soft) }
+.rewards .r img { width: 100%; height: auto; margin-top: 6px; filter: drop-shadow(0 2px 2px #1a0d0655) }
+.rewards .r.next span { color: #7a2e1e }
+.rewards .r.next img { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 4px }
+.rewards .r .tick { position: absolute; right: -3px; bottom: -4px; width: 26px; height: 26px }
+.rewards .r.done img { filter: drop-shadow(0 2px 2px #1a0d0655) brightness(.8) }
+.flame { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 2px 0 6px } .flame img { width: 46px; height: auto } .flame b { font: 700 28px/1 var(--display); color: #7a2e1e }
+.cal.sheet { padding: 22px 0 18px; border-width: 22px 14px 24px; border-image-width: 22px 14px 24px }
+.cal .mon h2 { font-size: 30px; white-space: nowrap }
+.cal .d img { width: 82%; margin-top: 10px }
+.sheet .rewards { margin-top: 10px } .rewards .r span { display: block; white-space: nowrap; font-size: 10px; letter-spacing: .02em }
