@@ -164,3 +164,4 @@ body.skin .dlg.warn::before { inset: auto; left: -9px; right: -9px; top: 10px; h
 body.skin .dlg.warn::after { inset: 0; z-index: -1; border: 44px solid transparent; border-image: url(art/sheet.webp) 100 fill / 44px stretch; background: none; mix-blend-mode: normal; opacity: 1; filter: drop-shadow(0 8px 10px #1a0d0680) }
 body.skin .dlg .btn.hold { font-size: 17px; line-height: 1.05; white-space: normal; display: grid; place-items: center; padding: 0 6px }
 body.skin .dlg .btn.hold span { text-align: center }
+body.skin .dlg.win .loot { display: flex; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 8px }
