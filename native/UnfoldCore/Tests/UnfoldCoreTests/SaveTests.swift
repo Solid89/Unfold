@@ -28,8 +28,8 @@ final class SaveTests: XCTestCase {
 
     func testANewGameIsAtTheCurrentVersion() throws {
         XCTAssertEqual(Save().v, Save.currentVersion)
-        XCTAssertTrue(try Save().encoded().contains(#"\"v\":7"#))
-        XCTAssertNil(try Save.decode(#"{\"stars\":{}}"#).v, "a save with no version stays unversioned")
+        XCTAssertTrue(try Save().encoded().contains("\"v\":7"))
+        XCTAssertNil(try Save.decode("{\"stars\":{}}").v, "a save with no version stays unversioned")
     }
 
     func testWinsTotalsAndNextLevel() {

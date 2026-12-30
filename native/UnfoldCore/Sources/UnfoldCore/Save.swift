@@ -210,7 +210,7 @@ public extension Save {
         }
         func time(_ v: Any?) -> Double { if let d = num(v), d.isFinite, d > 0, d <= now + 864e5 { return d }; return 1 }
 
-        var n = Save()
+        var n = Save(); n.v = nil          // a backup keeps its own version; none means it comes from before versions
         for (k, v) in dict(o["stars"]) where isPuzzle(k) { if let i = int(v, 1, 3) { n.stars[k] = i } }
         for (k, v) in dict(o["best"]) where isPuzzle(k) { if let i = int(v, 1, 999) { n.best[k] = i } }
         for (k, v) in dict(o["days"]) where isDate(k) { if let i = int(v, 1, 3) { n.days[k] = i } }
