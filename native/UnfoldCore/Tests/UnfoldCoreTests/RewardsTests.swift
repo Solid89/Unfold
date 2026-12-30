@@ -93,6 +93,9 @@ final class RewardsTests: XCTestCase {
             XCTAssertEqual(s.pace, w.pace, accuracy: 1e-12, what); XCTAssertEqual(s.music, w.music, accuracy: 1e-12, what); XCTAssertEqual(s.fx, w.fx, accuracy: 1e-12, what)
             XCTAssertEqual(s.back, w.back, what); XCTAssertEqual(s.cloth, w.cloth, what); XCTAssertEqual(s.draft?.name, w.draft?.name, what); XCTAssertEqual(s.draft?.id, w.draft?.id, what); XCTAssertEqual(s.era, w.era, what)
         }
+        // a made puzzle with no name is called "Puzzle" (the web game's JavaScript calls it "undefined")
+        let raw = "raw:" + String(repeating: "0123456789abcdef", count: 2).prefix(30) + ":" + String(repeating: "CYTW", count: 60)
+        let m = try Save.clean(#"{"stars":{},"mine":{"pnoname":{"src":"\#(raw)","par":2}}}"#, now: gold.nowMs, catalog: catalog); XCTAssertEqual(m.mine["pnoname"]?.name, "Puzzle")
         // a date that does not exist is thrown out (the web game's JavaScript lets 30 February through)
         let s = try Save.clean(#"{"stars":{},"days":{"2027-02-30":1,"2027-02-28":2}}"#, now: gold.nowMs, catalog: catalog); XCTAssertEqual(s.days, ["2027-02-28": 2])
     }

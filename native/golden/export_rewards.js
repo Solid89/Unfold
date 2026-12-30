@@ -101,12 +101,13 @@ const dirty = [
   ['good cloth and back', { stars: {}, cloth: 'forest', back: 107, pace: 1.1, v: 5 }],
   ['whole, open, first, treats', { stars: {}, whole: { 'k-shapes': 1, 'k-shapes-2': 1, crane: 1, tulip: 1, bogus: 1, 'k-garden': 0 }, open: { garden: 1, nowhere: 1, palace: 0 }, first: ['k-ocean', 'k-ocean', 'bad', 'k-snow'], treats: { 0: 1, 107: 1, 108: 1, rose: 1, frost: 1, nope: 1, 5: 0 } }],
   ['naps', { stars: {}, naps: { 'go-0': { c: 'C', at: NOW - 5, all: { C: 3, Y: -1, Q: 2, T: 500 } }, '2026-12-01': { c: 'T', all: { T: 0 } }, 'zz': { c: 'C', all: {} }, 'go-1': { c: 'Q', all: {} } } }],
-  ['made puzzles', { stars: {}, mine: { pab12: { name: 'My own', src: rawSrc, par: 4, at: NOW - 9, best: 6 }, pgone: { gone: 1, at: NOW - 1 }, bad: { name: 'x', src: rawSrc, par: 4 }, pshort: { name: 'x', src: 'raw:short', par: 4 }, ppar: { name: 'x', src: rawSrc, par: 100 }, pnoname: { src: rawSrc, par: 2 } }, draft: { src: rawSrc, name: 'Draft name that is much longer than twenty four characters', id: 'pab12' } }],
+  ['made puzzles', { stars: {}, mine: { pab12: { name: 'My own', src: rawSrc, par: 4, at: NOW - 9, best: 6 }, pgone: { gone: 1, at: NOW - 1 }, bad: { name: 'x', src: rawSrc, par: 4 }, pshort: { name: 'x', src: 'raw:short', par: 4 }, ppar: { name: 'x', src: rawSrc, par: 100 }}, draft: { src: rawSrc, name: 'Draft name that is much longer than twenty four characters', id: 'pab12' } }],
   ['era and version', { stars: { 'go-0': 1 }, era: 3, v: 99 }], ['bad era', { stars: {}, era: -1 }], ['float era', { stars: {}, era: 2.5 }]
 ];
 for (const [name, o] of dirty) {
-  R.setNow(NOW); let r; try { r = R.clean(clone(o)); } catch (e) { r = null; if (process.env.DEBUG) console.log(name, e); }
-  out.clean.push({ name, input: o, result: r && { v: r.v ?? null, stars: r.stars, best: r.best, days: r.days, on: Object.fromEntries(Object.keys(r.on).map(k => [k, 1])), whole: Object.keys(r.whole || {}).sort(), open: Object.keys(r.open).sort(), first: r.first, treats: Object.keys(r.treats).sort(), last: r.last, folds: r.folds, at: r.at,
+  // a fresh copy of the game's code for every backup: its `blank` object is shared and clean() writes into it, so one backup's naps and made puzzles would leak into the next
+  const Q = make(E, LADDER, LESSONS, DAYS, PARS, WORLDS, EVENTS, FESTS, LATER, THEMES, SEASON_NAMES, WEEKENDS, SEASONS, COLORS, KUSU, FIGS, PAPERS, PAPER_FROM, Date); Q.setNow(NOW); let r; try { r = Q.clean(clone(o)); } catch (e) { r = null; if (process.env.DEBUG) console.log(name, e); }
+  out.clean.push({ name, input: o, result: r && { v: r.v ?? null, stars: r.stars, best: r.best, days: r.days, on: Object.fromEntries(Object.keys(r.on).map(k => [k, 1])), whole: Object.keys(r.whole || {}).filter(k => r.whole[k]).sort(), open: Object.keys(r.open).filter(k => r.open[k]).sort(), first: r.first, treats: Object.keys(r.treats).sort(), last: r.last, folds: r.folds, at: r.at,
     naps: Object.fromEntries(Object.entries(r.naps).map(([k, v]) => [k, { c: v.c, at: v.at, all: v.all }])), mine: Object.fromEntries(Object.entries(r.mine).map(([k, m]) => [k, { gone: m.gone ?? null, name: m.name ?? null, par: m.par ?? null, at: m.at, best: m.best ?? null }])),
     pace: r.pace, music: r.music, fx: r.fx, back: r.back, cloth: r.cloth, draft: r.draft ? { name: r.draft.name, id: r.draft.id } : null, era: r.era } });
 }
