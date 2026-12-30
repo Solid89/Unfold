@@ -20,10 +20,29 @@ def make():
         c = lab == i
         if c.sum() > 500 and ys[c].mean() > 362 and xs[c].mean() < 400: keep |= c  # the two smooth patches under the bird, not the smooth bits of its own paper
     keep = ndi.binary_dilation(keep, iterations=5, mask=(ys > 362) & (sat < 90)) & (a[..., 3] > 20)
-    soft = np.asarray(Image.fromarray((keep * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2))).astype(np.float32)[..., None] / 255
-    shadow = np.array([34, 17, 9], np.float32)
-    out = a.copy(); out[..., :3] = a[..., :3] * (1 - soft) + shadow * soft
-    out[..., 3] = a[..., 3] * (1 - soft[..., 0]) + np.minimum(a[..., 3], 150) * soft[..., 0]
+    # the dark semi-transparent rim of that painted shadow goes too (it is part of the same ground patch)
+    rim = (ys > 345) & (a[..., 3] < 205) & (lum < 90) & (a[..., 3] > 0)
+    rim = ndi.binary_dilation(keep, iterations=6) & rim | (keep & False)
+    gone = keep | rim
+    gone = ndi.binary_dilation(gone, iterations=1) & (ys > 345) & ((a[..., 3] < 205) | keep)
+    out = a.copy(); out[gone, 3] = 0
+    out[..., 3] = np.asarray(Image.fromarray(out[..., 3].astype(np.uint8)).filter(ImageFilter.GaussianBlur(.6))).astype(np.float32) * (a[..., 3] > 0)
+    out[gone, 3] = 0
+    # whatever ground bits are left that do not belong to the bird's own paper: keep only what is close to the solid bird
+    solid = ndi.binary_opening((out[..., 3] > 200) & ~ndi.binary_dilation(gone, iterations=1), iterations=2)
+    lab2, n2 = ndi.label(solid); sizes = ndi.sum(solid, lab2, range(1, n2 + 1)); bird = lab2 == (1 + int(np.argmax(sizes)))
+    out[(ys > 345) & ~ndi.binary_dilation(bird, iterations=3), 3] = 0
+    # pale smooth slivers hugging the bird's underside (the painted shadow's edge): clear them in the last few rows of each column
+    pale = (ys > 340) & (lum > 115) & (sat < 50) & (out[..., 3] > 0)  # grey, not the bird's warm cream
+    for x in range(W):
+        col = np.nonzero(out[:, x, 3] > 0)[0]
+        if not len(col): continue
+        yb = col.max(); band = (ys[:, x] >= yb - 10) & pale[:, x]
+        out[band, x, 3] = 0
+    # and any small loose specks left floating
+    lab3, n3 = ndi.label(out[..., 3] > 0); sz3 = ndi.sum(out[..., 3] > 0, lab3, range(1, n3 + 1))
+    for j, z in enumerate(sz3):
+        if z < 400: out[lab3 == j + 1, 3] = 0
     return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), 'RGBA'), int(keep.sum())
 if __name__ == '__main__':
     if not os.path.exists(SRC): shutil.copy(os.path.join(ROOT, 'assembly/art/crane.webp'), SRC)
