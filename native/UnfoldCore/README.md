@@ -10,7 +10,8 @@ text or a packed `raw:` string, the area graph, playing a move (with gold, traci
 32-bit wrapping behaviour the JavaScript had (`Math.imul`, shifts, `| 0`).
 
 `Tests/` replays `../golden/*.json` (what the JavaScript computes): build, play, solve, hint and all 762 daily boards.
-Run on a Mac with `cd native/UnfoldCore && swift test -c release`. The GitHub workflow `UnfoldCore` runs it on every push to `assembly` in the official Swift 6.1 Linux image (macOS runners were out of capacity; the same workflow has a macOS job you can start by hand). Result so far: 19 tests, 0 failures: all 300 puzzles build, play, solve and hint exactly as the JavaScript does, all 762 daily boards match, and the saves and star rule pass.
+Run on a Mac with `cd native/UnfoldCore && swift test -c release`. The GitHub workflow `UnfoldCore` runs it on every push to `assembly` in the official Swift 6.1 Linux image (macOS runners were out of capacity; the same workflow has a macOS job you can start by hand). Result so far: 25 tests, 0 failures: all 300 puzzles build, play, solve and hint exactly as the JavaScript does, all 762 daily boards match, and the saves and star rule pass.
 
-Not here yet: saves format, stars/par thresholds, lessons, puzzle data as files (the 300 puzzles are read from the golden file
-for now), mural pieces, origami and collection data. They are the next pieces of step 1.
+`Sources/UnfoldCore/Content.swift` + `Resources/content.json`: the game's content as data, written out of the web game by `../golden/export_content.js`: the 300 levels in 30 lesson steps, the lessons and tips (basics and the special-paper tips), the colours, the daily-puzzle palettes, weekday rules and the 762 stored attempts. `Content.main.daily("2026-12-01")` gives the daily puzzle for a date. Tests check it against the golden files and against the board the JavaScript builds from every lesson picture (glow paper, stitched pieces, ice and ember included).
+
+Not here yet (screens step): save migrations for versions older than 7, prizes, treats, paper and cloth unlocks, and the worlds, events, seasons and weekends tables (`Save.clean` accepts well-formed keys for them until then), mural, origami and collection data.
