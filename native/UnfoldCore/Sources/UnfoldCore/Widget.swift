@@ -10,8 +10,10 @@ public struct WidgetDay: Codable, Equatable {
     public var done: Bool
     public var png: String?           // base 64 picture, filled in by the app's drawing code
     public var src: String?           // the picture text, for the first seven days
+    public init(key: String, name: String, done: Bool, png: String? = nil, src: String? = nil) { self.key = key; self.name = name; self.done = done; self.png = png; self.src = src }
 }
-public struct WidgetFile: Codable, Equatable { public var streak: Int; public var days: [WidgetDay] }
+public struct WidgetFile: Codable, Equatable { public var streak: Int; public var days: [WidgetDay]
+    public init(streak: Int, days: [WidgetDay]) { self.streak = streak; self.days = days } }
 
 public enum WidgetPlan {
     /// the coming days told to the app: 14 days from today (the reminder uses them all), the first 7 with a picture to draw
