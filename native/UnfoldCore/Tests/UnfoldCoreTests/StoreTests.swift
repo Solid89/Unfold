@@ -106,8 +106,8 @@ final class StoreTests: XCTestCase {
     }
 
     func testSettings() {
-        XCTAssertEqual(Settings.rows.map { $0.id }, ["music", "sound", "haptics", "colorblind", "language", "restore", "feedback", "credits", "privacy"])
-        XCTAssertEqual(Settings.rows.filter { $0.fromSpec }.map { $0.id }, ["colorblind", "restore"]); XCTAssertEqual(Settings.rows.filter { $0.kind == .toggle }.count, 4)
+        XCTAssertEqual(Settings.rows.map { $0.id }, ["music", "sound", "haptics", "reminder", "colorblind", "language", "restore", "feedback", "credits", "privacy"])
+        XCTAssertEqual(Settings.rows.filter { $0.fromSpec }.map { $0.id }, ["reminder", "colorblind", "restore"]); XCTAssertEqual(Settings.rows.filter { $0.kind == .toggle }.count, 5); XCTAssertNil(Settings.isOn("reminder", save: Save(), extras: Extras()), "the reminder switch belongs to the app (`Remind`)")
         XCTAssertEqual(Settings.languages, ["English"]); XCTAssertEqual(Settings.credits.count, 6)
         var s = Save(), x = Extras()
         XCTAssertEqual(Settings.isOn("music", save: s, extras: x), true); XCTAssertEqual(Settings.isOn("colorblind", save: s, extras: x), false); XCTAssertNil(Settings.isOn("credits", save: s, extras: x))

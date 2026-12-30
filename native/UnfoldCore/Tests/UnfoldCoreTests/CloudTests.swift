@@ -83,12 +83,18 @@ final class CloudTests: XCTestCase {
         let days = WidgetPlan.make(save: s, today: today).days
         let r = Remind(on: true, time: "18:00")
         let evening = Reminders.plan(days, remind: r, today: today, nowMinutes: 17 * 60 + 59)
-        XCTAssertEqual(evening.count, 13, "today is still ahead, tomorrow is done"); XCTAssertEqual(evening[0].id, "daily-2026-12-30"); XCTAssertEqual(evening[1].id, "daily-2027-01-01"); XCTAssertEqual(evening[0].hour, 18); XCTAssertEqual(evening[0].title, days[0].name); XCTAssertEqual(evening[0].body, "Today’s puzzle is waiting to be folded.")
+        XCTAssertEqual(evening.count, 13, "today is still ahead, tomorrow is done"); XCTAssertEqual(evening[0].id, "daily-2026-12-30"); XCTAssertEqual(evening[1].id, "daily-2027-01-01"); XCTAssertEqual(evening[0].hour, 18); XCTAssertEqual(evening[0].title, days[0].name); XCTAssertEqual(evening[0].body, Reminders.lines[today.number % 12])
         XCTAssertEqual(Reminders.plan(days, remind: r, today: today, nowMinutes: 18 * 60).count, 12, "6 pm has passed at 6 pm")
         XCTAssertTrue(Reminders.plan(days, remind: Remind(on: false), today: today, nowMinutes: 0).isEmpty)
         for bad in ["25:00", "18:60", "1800", "a:b", "", "18:", ":30", "18:00:00", "-1:00"] { XCTAssertTrue(Reminders.plan(days, remind: Remind(on: true, time: bad), today: today, nowMinutes: 0).isEmpty, bad) }
         XCTAssertEqual(Reminders.plan(days, remind: Remind(on: true, time: "7:05"), today: today, nowMinutes: 0)[0].minute, 5)
         let many = (0..<100).map { WidgetDay(key: today.adding($0).key, name: "n", done: false, png: nil, src: nil) }; XCTAssertEqual(Reminders.plan(many, remind: r, today: today, nowMinutes: 0).count, 64)
         XCTAssertEqual(Remind().on, false); XCTAssertEqual(Remind().time, "18:00")
+        // the words
+        XCTAssertEqual(Reminders.lines.count, 12); XCTAssertEqual(Set(Reminders.lines).count, 12); XCTAssertTrue(Reminders.lines.allSatisfy { $0.count <= 60 && !$0.contains("!") && !$0.lowercased().contains("miss") && !$0.lowercased().contains("don’t") })
+        for n in 0..<40 { XCTAssertNotEqual(Reminders.body(for: today.adding(n), streak: 0, isToday: false), Reminders.body(for: today.adding(n + 1), streak: 0, isToday: false), "two days in a row differ") }
+        XCTAssertEqual(Reminders.body(for: today, streak: 5, isToday: true), "Your 5 days in a row are waiting for today’s fold.")
+        XCTAssertEqual(Reminders.body(for: today, streak: 1, isToday: true), Reminders.lines[today.number % 12], "one day is not a streak"); XCTAssertEqual(Reminders.body(for: today.adding(1), streak: 5, isToday: false), Reminders.lines[today.adding(1).number % 12], "tomorrow's says nothing of a streak")
+        let withStreak = Reminders.plan(days, remind: r, today: today, nowMinutes: 0, streak: 4); XCTAssertEqual(withStreak[0].body, "Your 4 days in a row are waiting for today’s fold."); XCTAssertEqual(withStreak[1].body, Reminders.body(for: withStreak[1].day, streak: 0, isToday: false))
     }
 }

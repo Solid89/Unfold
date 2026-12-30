@@ -128,6 +128,9 @@ public struct Save: Codable, Equatable {
         }
     }
 
+    /// The longest streak ever reached: the streak (with its forgiven day) as it stood on each day played on its own day, the highest of them.
+    public var longestStreak: Int { on.keys.map { streak(today: $0) }.max() ?? 0 }
+
     // MARK: merging two copies of the save (two devices, or the browser and the app). Nothing earned on either side is lost.
 
     /// counts that only grow (stars, days, folds...) keep the larger value of the two sides; `fewest` keeps the smaller (best move counts)

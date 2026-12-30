@@ -14,6 +14,7 @@ public enum Settings {
         SettingRow(id: "music", title: "Music", note: nil, kind: .toggle, fromSpec: false),
         SettingRow(id: "sound", title: "Sound", note: "Paper folds and taps", kind: .toggle, fromSpec: false),
         SettingRow(id: "haptics", title: "Haptics", note: nil, kind: .toggle, fromSpec: false),
+        SettingRow(id: "reminder", title: "Daily reminder", note: "A gentle nudge at the time you choose", kind: .toggle, fromSpec: true),
         SettingRow(id: "colorblind", title: "Colorblind Assist", note: nil, kind: .toggle, fromSpec: true),
         SettingRow(id: "language", title: "Language", note: "English", kind: .link, fromSpec: false),
         SettingRow(id: "restore", title: "Restore Purchases", note: nil, kind: .link, fromSpec: true),

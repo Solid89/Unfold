@@ -23,13 +23,15 @@ public struct Extras: Codable, Equatable {
     public var owned = Set<String>()            // one-time purchases: product ids
     public var receipts = [String: String]()    // transaction id -> product id, for every purchase paid out, so a hint pack is never paid twice
     public var feedbackGift = false
+    /// What was already sent to Game Center (achievement id -> percent, leaderboard id -> score), so only a change is sent. It only grows.
+    public var reported = [String: Int]()
     public var haptics = true, colorblind = false, notifications = true
 
     public init() {}
-    private enum K: String, CodingKey { case device, spent, hinted, unaided, unaidedStars, claimed, figures, owned, receipts, feedbackGift, haptics, colorblind, notifications }
+    private enum K: String, CodingKey { case device, spent, reported, hinted, unaided, unaidedStars, claimed, figures, owned, receipts, feedbackGift, haptics, colorblind, notifications }
     public init(from d: Decoder) throws {
         let c = try d.container(keyedBy: K.self)
-        device = try c.decodeIfPresent(String.self, forKey: .device) ?? "local"; spent = try c.decodeIfPresent([String: Int].self, forKey: .spent) ?? [:]
+        device = try c.decodeIfPresent(String.self, forKey: .device) ?? "local"; spent = try c.decodeIfPresent([String: Int].self, forKey: .spent) ?? [:]; reported = try c.decodeIfPresent([String: Int].self, forKey: .reported) ?? [:]
         hinted = Set(try c.decodeIfPresent([Int].self, forKey: .hinted) ?? []); unaided = Set(try c.decodeIfPresent([Int].self, forKey: .unaided) ?? []); unaidedStars = Set(try c.decodeIfPresent([Int].self, forKey: .unaidedStars) ?? [])
         claimed = Set(try c.decodeIfPresent([String].self, forKey: .claimed) ?? []); figures = Set(try c.decodeIfPresent([String].self, forKey: .figures) ?? [])
         owned = Set(try c.decodeIfPresent([String].self, forKey: .owned) ?? []); receipts = try c.decodeIfPresent([String: String].self, forKey: .receipts) ?? [:]
@@ -39,7 +41,7 @@ public struct Extras: Codable, Equatable {
     }
     public func encode(to e: Encoder) throws {
         var c = e.container(keyedBy: K.self)
-        try c.encode(device, forKey: .device); try c.encode(spent, forKey: .spent)
+        try c.encode(device, forKey: .device); try c.encode(spent, forKey: .spent); try c.encode(reported, forKey: .reported)
         try c.encode(hinted.sorted(), forKey: .hinted); try c.encode(unaided.sorted(), forKey: .unaided); try c.encode(unaidedStars.sorted(), forKey: .unaidedStars)
         try c.encode(claimed.sorted(), forKey: .claimed); try c.encode(figures.sorted(), forKey: .figures)
         try c.encode(owned.sorted(), forKey: .owned); try c.encode(receipts, forKey: .receipts)
@@ -53,6 +55,7 @@ public struct Extras: Codable, Equatable {
         var x = self
         x.device = String(device.prefix(64)).isEmpty ? "local" : String(device.prefix(64))
         x.spent = Dictionary(uniqueKeysWithValues: spent.filter { !$0.key.isEmpty && $0.key.count <= 64 }.map { ($0.key, max(0, min($0.value, 1_000_000))) })
+        x.reported = Dictionary(uniqueKeysWithValues: reported.filter { !$0.key.isEmpty && $0.key.count <= 96 }.map { ($0.key, max(0, min($0.value, 1_000_000_000))) })
         let nums = { (s: Set<Int>) in s.filter { $0 >= 1 && $0 <= Store.lastPuzzle } }
         x.hinted = nums(hinted); x.unaided = nums(unaided); x.unaidedStars = nums(unaidedStars).intersection(x.unaided)
         x.claimed = claimed.filter { Achievements.find($0) != nil }
@@ -128,7 +131,7 @@ public extension Extras {
         m.hinted.formUnion(other.hinted); m.unaided.formUnion(other.unaided); m.unaidedStars.formUnion(other.unaidedStars)
         m.claimed.formUnion(other.claimed); m.figures.formUnion(other.figures); m.owned.formUnion(other.owned)
         m.receipts.merge(other.receipts) { a, _ in a }
-        m.spent.merge(other.spent) { max($0, $1) }
+        m.spent.merge(other.spent) { max($0, $1) }; m.reported.merge(other.reported) { max($0, $1) }
         m.feedbackGift = mine.feedbackGift || other.feedbackGift
         return m.cleaned()
     }

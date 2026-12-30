@@ -66,13 +66,25 @@ public struct ReminderPlan: Equatable { public let id: String, day: Day, hour: I
 public enum Reminders {
     /// iOS keeps at most 64 pending local notifications
     public static let most = 64
+    /// The words under the daily's name: short, warm and never guilty. One a day, chosen by the date so two days in a row are never the same and the
+    /// same date always gets the same words (nothing is random, nothing repeats within twelve days).
+    public static let lines = [
+        "A fresh sheet is waiting for you.", "Today’s paper is ready to unfold.", "One small fold today?", "The paper is smooth and waiting.",
+        "A quiet minute for a fold?", "Your daily sheet has arrived.", "Come and see what today folds into.", "A little paper, a little calm.",
+        "Today’s puzzle is waiting to be folded.", "Time for a gentle fold.", "Something new is hiding in today’s sheet.", "Fold a little, breathe a little.",
+    ]
+    /// With a streak of two days or more, today's reminder says so, kindly.
+    public static func body(for day: Day, streak: Int, isToday: Bool) -> String {
+        if isToday && streak >= 2 { return "Your \(streak) days in a row are waiting for today’s fold." }
+        return lines[((day.number % lines.count) + lines.count) % lines.count]
+    }
     /// One reminder for each coming day that is not folded yet, at the chosen time, if that moment is still ahead. They are planned anew whenever the
     /// game is opened or a daily puzzle is won. `nowMinutes` is minutes since midnight now, in the player's own day.
-    public static func plan(_ days: [WidgetDay], remind: Remind, today: Day, nowMinutes: Int) -> [ReminderPlan] {
+    public static func plan(_ days: [WidgetDay], remind: Remind, today: Day, nowMinutes: Int, streak: Int = 0) -> [ReminderPlan] {
         guard remind.on, let t = remind.parts else { return [] }
         return days.compactMap { d -> ReminderPlan? in
             guard !d.done, let day = Day(key: d.key), day > today || (day == today && t.hour * 60 + t.minute > nowMinutes) else { return nil }
-            return ReminderPlan(id: "daily-" + d.key, day: day, hour: t.hour, minute: t.minute, title: d.name, body: "Today’s puzzle is waiting to be folded.")
+            return ReminderPlan(id: "daily-" + d.key, day: day, hour: t.hour, minute: t.minute, title: d.name, body: body(for: day, streak: streak, isToday: day == today))
         }.prefix(most).map { $0 }
     }
 }
