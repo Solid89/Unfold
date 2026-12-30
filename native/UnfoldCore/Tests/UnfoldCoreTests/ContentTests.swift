@@ -22,10 +22,10 @@ final class ContentTests: XCTestCase {
         let c = Content.main
         XCTAssertEqual(c.steps[0].name, "First folds"); XCTAssertNil(c.steps[0].say)
         XCTAssertEqual(c.steps[2].name, "The order matters")
-        XCTAssertEqual(c.steps[29].name, "The long way")
+        XCTAssertEqual(c.steps[29].name, "Master folder")
         XCTAssertTrue(c.steps.dropFirst().allSatisfy { $0.say?.isEmpty == false })
         XCTAssertEqual(c.basics, ["spot", "middle", "count", "join"]); XCTAssertEqual(Set(c.twists.keys), ["spot", "middle", "count", "join", "glow", "ice", "link", "ember"])
-        XCTAssertEqual([2, 3, 4, 5, 6, 7, 8, 9].map { c.basic(at: $0) }, ["spot", "middle", "middle", "count", "count", "join", "join", "join"].enumerated().map { ["spot", "spot", "middle", "middle", "count", "count", "join", "join"][$0.offset] })
+        XCTAssertEqual([2, 3, 4, 5, 6, 7, 8, 9].map { c.basic(at: $0) }, ["spot", "spot", "middle", "middle", "count", "count", "join", "join"])
         XCTAssertEqual(c.basic(at: 0), "spot")
     }
 
