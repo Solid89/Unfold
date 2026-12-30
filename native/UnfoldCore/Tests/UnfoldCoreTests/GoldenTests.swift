@@ -2,7 +2,7 @@
 // native/golden/README.md: build, play, solve, hint and the 762 daily boards. Any difference is a port bug.
 import XCTest
 import CryptoKit
-@testable import UnfoldCore
+import UnfoldCore
 
 private struct GNode: Decodable { let t: Int; let c: Int; let adj: Int }
 private struct GMove: Decodable { let t: Int; let c: String }
