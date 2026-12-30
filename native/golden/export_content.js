@@ -13,7 +13,7 @@ const steps = LADDER.map((s, k) => ({ name: LESSONS[k].name, ...(LESSONS[k].say 
 const twists = Object.fromEntries(Object.entries(LESSONS.TWISTS).map(([k, t]) => [k, { name: t.name, say: t.say, demo: t.demo }]));
 const content = {
   colors: Object.fromEntries(Object.entries(COLORS).map(([k, [name, hex]]) => [k, { name, hex }])),
-  steps, basics: LESSONS.BASICS, twists, dailyPalettes: DAILY_PALETTES, week: WEEK, firstDay: '2026-12-01',
+  colorOrder: Object.keys(COLORS), steps, basics: LESSONS.BASICS, twists, dailyPalettes: DAILY_PALETTES, week: WEEK, firstDay: '2026-12-01',
   days: DAYS.map(k => { const [t, p] = k.split('.'); return { tries: parseInt(t, 36), par: +p }; })
 };
 const dir = path.join(__dirname, '..', 'UnfoldCore', 'Sources', 'UnfoldCore', 'Resources'); fs.mkdirSync(dir, { recursive: true });

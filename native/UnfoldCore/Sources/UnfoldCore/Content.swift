@@ -12,6 +12,7 @@ public struct Content: Decodable {
     public struct Attempt: Decodable { public let tries: Int; public let par: Int }
 
     public let colors: [String: Color]
+    public let colorOrder: [String]  // the colours in the order of the web game's table (the paper stock is picked by this position)
     public let steps: [Step]
     public let basics: [String]
     public let twists: [String: Tip]
