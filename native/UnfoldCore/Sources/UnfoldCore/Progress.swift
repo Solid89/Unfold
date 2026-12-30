@@ -16,8 +16,8 @@ public struct PlayLevel: Equatable {
 }
 
 public struct Progress {
-    public let save: Save, today: Day, content: Content, catalog: Catalog
-    public init(save: Save, today: Day, content: Content = .main, catalog: Catalog = .main) { self.save = save; self.today = today; self.content = content; self.catalog = catalog }
+    public let save: Save, today: Day, content: Content, catalog: Catalog, rewards: Rewards
+    public init(save: Save, today: Day, content: Content = .main, catalog: Catalog = .main, rewards: Rewards = .main) { self.save = save; self.today = today; self.content = content; self.catalog = catalog; self.rewards = rewards }
 
     static let firstDay = Day(2026, 12, 1)!
 
@@ -58,14 +58,16 @@ public struct Progress {
     public var streak: Int { save.streak(today: today.key) }
 
     /// One month of the daily calendar: which days have stars, and whether the mural is whole ("full") or all gold ("rich").
-    public struct Month: Equatable { public let year: Int, month: Int, days: Int, got: [Int: Int], gold: Int, full: Bool, rich: Bool, name: String }
+    public struct Month: Equatable { public let year: Int, month: Int, days: Int, got: [Int: Int], gold: Int, full: Bool, rich: Bool, name: String
+        /// which of the 24 paper-cut scenes this month's mural is (1...24); see `Rewards.muralName`
+        public let art: Int }
     public func month(_ ym: String) -> Month? {
         let p = ym.split(separator: "-").compactMap { Int($0) }; guard p.count == 2, (1...12).contains(p[1]) else { return nil }
         let n = Day.daysIn(p[0], p[1]); var got: [Int: Int] = [:]
         for i in 1...n { if let st = save.days[String(format: "%04d-%02d-%02d", p[0], p[1], i)], st != 0 { got[i] = st } }
         let gold = got.values.filter { $0 == 3 }.count
         return Month(year: p[0], month: p[1], days: n, got: got, gold: gold, full: got.count == n, rich: gold == n,
-                     name: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][p[1] - 1])
+                     art: Rewards.muralArt(year: p[0], month: p[1]), name: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][p[1] - 1])
     }
 
     // MARK: finding a puzzle by its id

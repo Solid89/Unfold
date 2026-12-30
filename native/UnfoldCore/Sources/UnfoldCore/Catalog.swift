@@ -24,7 +24,7 @@ public struct Catalog: Decodable {
 
     public let later: [Int]                 // a world's other three pictures open this many stars after the world
     public let worlds: [World], events: [Event], festivals: [Event], themes: [Theme]
-    let seasonNames: [String: [String]], seasons: [String: [Bare]], weekends: [[Bare]]
+    let seasonNames: [String: [String]], seasons: [String: [Bare]], weekends: [[Bare]], seasonKeys: [String]
 
     public static let main: Catalog = {
         guard let url = Bundle.module.url(forResource: "catalog", withExtension: "json"), let data = try? Data(contentsOf: url),
@@ -41,6 +41,7 @@ public struct Catalog: Decodable {
         public let tip: Tip?, scene: String?
         public let baseID: String?          // a season's event
         public let year: Int?               // a season's year
+        public let at: Int?                 // a season's place among all seasons (which patterned paper it earns)
         public let number: Int?             // a weekend's number, 0 for the first (5 December 2026)
         public let from: Day?, to: Day?     // a weekend: opens on `from`, closes on `to` (Monday, not included)
     }
@@ -64,7 +65,7 @@ public struct Catalog: Decodable {
         let id = e.id + (y > firstYear(e) ? String(format: "%02d", y % 100) : ""), k = y > 2028 ? 2027 + y % 2 : y
         guard let more = seasons["\(e.id)-\(k)"], let names = seasonNames[e.id], more.count <= names.count else { return nil }
         let base = e.pictures, p = base + more.enumerated().map { Puzzle(name: names[$0.offset], src: $0.element.src, par: $0.element.par) }
-        return PuzzleSet(id: id, name: e.name, kind: .season, puzzles: p, tip: nil, scene: e.scene ?? e.id, baseID: e.id, year: y, number: nil, from: nil, to: nil)
+        return PuzzleSet(id: id, name: e.name, kind: .season, puzzles: p, tip: nil, scene: e.scene ?? e.id, baseID: e.id, year: y, at: seasonKeys.firstIndex(of: "\(e.id)-\(k)"), number: nil, from: nil, to: nil)
     }
     /// The season that is current for an event: this window's year (never before the first).
     public func seasonNow(_ e: Event, now: Day) -> PuzzleSet? { season(e, year: max(firstYear(e), span(e, now: now).from.year)) }
@@ -74,7 +75,7 @@ public struct Catalog: Decodable {
         guard n >= 0, !weekends.isEmpty, !themes.isEmpty else { return nil }
         let t = themes[n % themes.count], names = ["Warm-up", "Middle fold", "Tricky one"], a = Day(2026, 12, 5)!.adding(7 * n)
         return PuzzleSet(id: "we\(n)", name: t.name, kind: .weekend, puzzles: weekends[n % weekends.count].enumerated().map { Puzzle(name: names[$0.offset], src: $0.element.src, par: $0.element.par) },
-                         tip: t.tip, scene: t.scene, baseID: nil, year: nil, number: n, from: a, to: a.adding(2))
+                         tip: t.tip, scene: t.scene, baseID: nil, year: nil, at: nil, number: n, from: a, to: a.adding(2))
     }
     /// Is this weekend on? (Saturday and Sunday)
     public func isLive(_ w: PuzzleSet, now: Day) -> Bool { guard let a = w.from, let b = w.to else { return false }; return now >= a && now < b }
@@ -82,7 +83,7 @@ public struct Catalog: Decodable {
     /// A set of pictures from the group part of its id ("lights", "lights27", "we3", "lantern").
     public func set(_ g: String) -> PuzzleSet? {
         if let f = festivals.first(where: { $0.id == g }) {
-            return PuzzleSet(id: f.id, name: f.name, kind: .festival, puzzles: f.pictures, tip: nil, scene: f.scene, baseID: nil, year: nil, number: nil, from: nil, to: nil)
+            return PuzzleSet(id: f.id, name: f.name, kind: .festival, puzzles: f.pictures, tip: nil, scene: f.scene, baseID: nil, year: nil, at: nil, number: nil, from: nil, to: nil)
         }
         let letters = g.prefix { $0.isASCII && $0.isLowercase && $0.isLetter }, digits = g.dropFirst(letters.count)
         guard !letters.isEmpty, digits.allSatisfy({ $0.isASCII && $0.isNumber }), digits.count < 10 else { return nil }

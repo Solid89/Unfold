@@ -14,6 +14,7 @@ const catalog = {
   events: L.EVENTS.map(e => ({ ...o(e, 'id', 'name', 'from', 'to', 'color', 'ink', 'fig', 'blurb'), puzzles: pz(e.id, e.puzzles) })),
   festivals: L.FESTS.map(e => ({ ...o(e, 'id', 'name', 'from', 'to', 'color', 'scene'), puzzles: pz(e.id, e.puzzles) })),
   seasonNames: L.SEASON_NAMES,
+  seasonKeys: Object.keys(SEASONS),   // their order matters: a season's paper is picked by its place here
   seasons: Object.fromEntries(Object.entries(SEASONS).map(([k, v]) => [k, v.map(bare)])),
   themes: L.THEMES,
   weekends: WEEKENDS.map(w => w.map(bare))
