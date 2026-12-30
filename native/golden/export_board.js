@@ -16,7 +16,7 @@ const out = { order: Object.keys(COLORS), stock: Object.fromEntries([...Object.k
 for (const { n, src: s } of levels) {
   const b = E.build(s), bd = fake(b);
   out.rise.push({ n, v: Array.from({ length: E.N }, (_, i) => r6(bd.rise(i))) });
-  for (let y = -0.4; y < 12.5; y += 0.61) for (let x = -0.4; x < 10.5; x += 0.53) out.hit.push([n, r6(x), r6(y), bd.hit({ clientX: M + x * U, clientY: M + y * U })]);
+  for (let y0 = -0.4; y0 < 12.5; y0 += 0.61) for (let x0 = -0.4; x0 < 10.5; x0 += 0.53) { const x = r6(x0), y = r6(y0); out.hit.push([n, x, y, bd.hit({ clientX: M + x * U, clientY: M + y * U })]); }
   for (const t of [0, 57, 118, 203]) {
     const region = [...new Set([t, ...E.touched(b, b.col, t)])];
     const w = bd.walk(t, new Set(region));

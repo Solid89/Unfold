@@ -83,7 +83,7 @@ final class BoardTests: XCTestCase {
         let (g, d) = Flap.timing(far: 5); XCTAssertEqual(g, 230); XCTAssertEqual(d, 437, accuracy: 1e-9)
         XCTAssertEqual(Flap.timing(far: 20).gap, 2700.0 / 21, accuracy: 1e-9); XCTAssertEqual(Flap.timing(far: 0, pace: 2).gap, 115); XCTAssertEqual(Flap.timing(far: 0, pace: 2).duration, 218.5, accuracy: 1e-9)
         let open0 = Flap.pose(progress: 0, folding: false), open1 = Flap.pose(progress: 1, folding: false), fold1 = Flap.pose(progress: 1, folding: true)
-        XCTAssertEqual(open0.th, 0, accuracy: 1e-12); XCTAssertEqual(open1.th, Double.pi * 0.9 * (1 - (0.3 + 0.7)), accuracy: 1e-9)
+        XCTAssertEqual(open0.th, Double.pi * 0.9, accuracy: 1e-12, "an opening flap starts turned over"); XCTAssertEqual(open1.th, 0, accuracy: 1e-9, "and lands flat")
         XCTAssertEqual(fold1.th, Double.pi * 0.985, accuracy: 1e-9); XCTAssertEqual(Flap.pose(progress: 0.5, folding: true).curl, -0.9, accuracy: 1e-9)
     }
 
