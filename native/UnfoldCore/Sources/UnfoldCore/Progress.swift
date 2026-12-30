@@ -93,7 +93,7 @@ public struct Progress {
             let pics = w.pictures; guard pics.indices.contains(n), picOpen(w, n) else { return nil }
             return PlayLevel(id: id, name: pics[n].name, src: pics[n].src, par: pics[n].par, next: pics.indices.contains(n + 1) ? "\(g)-\(n + 1)" : nil, home: "world-" + g, scene: g, tip: w.tip)
         }
-        guard let e = catalog.set(g), e.puzzles.indices.contains(n) else { return nil }
+        guard let e = catalog.set(g), e.id == g, e.puzzles.indices.contains(n) else { return nil }   // only the ids the screens make (not "lights26" or "we007")
         let open: Bool
         switch e.kind {
         case .festival: open = catalog.festivals.first { $0.id == e.id }.map { catalog.span($0, now: today).live } ?? false

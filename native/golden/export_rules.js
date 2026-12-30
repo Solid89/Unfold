@@ -24,7 +24,8 @@ const make = new Function('E', 'LADDER', 'LESSONS', 'DAYS', 'PARS', 'WORLDS', 'E
 const R = make(E, LADDER, LESSONS, DAYS, PARS, WORLDS, EVENTS, FESTS, LATER, THEMES, SEASON_NAMES, DAILY_PALETTES, WEEK, WEEKENDS, SEASONS, Date);
 const hash = t => [...t].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);   // a short fingerprint of a picture's text
 const tag = t => t == null ? '' : typeof t === 'number' ? 'n' + t : 's' + t;
-const brief = l => l && { id: l.id, name: l.name, h: hash(l.src), par: l.par, next: l.next ?? null, home: l.home ?? '', scene: l.scene ?? '', tip: tag(l.tip), event: !!l.event, daily: !!l.daily, key: l.key ?? '', step: l.step ?? -1 };
+// an id the screens never make ("lights26-0" for the first year, "we007-0") gets the web game's picture with no par: the native rules treat it as not found
+const brief = l => l && { id: l.id, name: l.name, h: hash(l.src), par: l.par ?? null, next: l.next ?? null, home: l.home ?? '', scene: l.scene ?? '', tip: tag(l.tip), event: !!l.event, daily: !!l.daily, key: l.key ?? '', step: l.step ?? -1 };
 const stars = (ids, v) => Object.fromEntries(ids.map(i => [i, v]));
 const worldIds = id => [0, 1, 2, 3, 4, 5].map(i => `${id}-${i}`);
 // saves: nothing, a few levels, a lot, one world started, one in each unlocked state, a streak

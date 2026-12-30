@@ -9,7 +9,7 @@ private struct GFolded: Decodable { let id: String, n: Int
     init(from d: Decoder) throws { var c = try d.unkeyedContainer(); id = try c.decode(String.self); n = try c.decode(Int.self) } }
 private struct GGot: Decodable { let day: Int, stars: Int
     init(from d: Decoder) throws { var c = try d.unkeyedContainer(); day = try c.decode(Int.self); stars = try c.decode(Int.self) } }
-private struct GLevel: Decodable { let id: String, name: String, h: UInt32, par: Int, next: String?, home: String, scene: String, tip: String, event: Bool, daily: Bool, key: String, step: Int }
+private struct GLevel: Decodable { let id: String, name: String, h: UInt32, par: Int?, next: String?, home: String, scene: String, tip: String, event: Bool, daily: Bool, key: String, step: Int }
 private struct GCase: Decodable {
     struct Weekend: Decodable { let n: Int, live: Bool, name: String, id: String }
     struct Month: Decodable { let n: Int, gold: Int, got: [GGot], full: Bool, rich: Bool, name: String }
@@ -55,9 +55,9 @@ final class ProgressTests: XCTestCase {
             XCTAssertEqual(m.full, c.month.full, tag); XCTAssertEqual(m.rich, c.month.rich, tag); XCTAssertEqual(m.got, Dictionary(uniqueKeysWithValues: c.month.got.map { ($0.day, $0.stars) }), tag)
             for (id, want) in c.levels {
                 let got = p.level(id), what = "\(tag): \(id)"
-                guard let w = want else { XCTAssertNil(got, what); continue }
+                guard let w = want, let wp = w.par else { XCTAssertNil(got, what); continue }
                 let l = try XCTUnwrap(got, what)
-                XCTAssertEqual(l.name, w.name, what); XCTAssertEqual(hash(l.src), w.h, what); XCTAssertEqual(l.par, w.par, what); XCTAssertEqual(l.next, w.next, what); XCTAssertEqual(l.home, w.home, what)
+                XCTAssertEqual(l.name, w.name, what); XCTAssertEqual(hash(l.src), w.h, what); XCTAssertEqual(l.par, wp, what); XCTAssertEqual(l.next, w.next, what); XCTAssertEqual(l.home, w.home, what)
                 XCTAssertEqual(l.tip?.tag ?? "", w.tip, what); XCTAssertEqual(l.event, w.event, what); XCTAssertEqual(l.daily, w.daily, what); XCTAssertEqual(l.key ?? "", w.key, what); XCTAssertEqual(l.step ?? -1, w.step, what)
                 if !w.daily { XCTAssertEqual(l.scene ?? "", w.scene, what) }
             }
@@ -101,7 +101,7 @@ final class ProgressTests: XCTestCase {
         XCTAssertEqual(p0.level("go-0")?.tip, .basic("spot")); XCTAssertNil(p0.level("go-1")); XCTAssertEqual(p0.level("go-0")?.next, "go-1")
         s.stars["go-0"] = 2; let p1 = Progress(save: s, today: Day(2026, 12, 1)!); XCTAssertNotNil(p1.level("go-1")); XCTAssertNil(p1.level("go-2")); XCTAssertEqual(p1.level("go-1", fromLevels: true)?.home, "levels")
         XCTAssertNil(p1.level("go-05")); XCTAssertNil(p1.level("go-x")); XCTAssertNil(p1.level("")); XCTAssertNil(p1.level("shapes")); XCTAssertNil(p1.level("garden-0"), "a world with too few stars is shut")
-        XCTAssertEqual(p1.level("shapes-0")?.home, "world-shapes"); XCTAssertEqual(p1.level("shapes-5")?.next, nil); XCTAssertEqual(p1.level("shapes-4")?.next, "shapes-5")
+        XCTAssertEqual(p1.level("shapes-0")?.home, "world-shapes"); XCTAssertNil(p1.level("shapes-3"), "the fourth picture needs 22 stars"); XCTAssertEqual(p1.level("shapes-2")?.next, "shapes-3")
         // daily: from the first day to today
         XCTAssertNotNil(p1.level("daily")); XCTAssertEqual(p1.level("daily")?.key, "2026-12-01"); XCTAssertNil(p1.level("daily-2026-12-02")); XCTAssertNil(p1.level("daily-2026-11-30")); XCTAssertEqual(p1.level("daily")?.name, "Tracing Tuesday")
         // relax
