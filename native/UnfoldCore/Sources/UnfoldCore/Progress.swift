@@ -67,7 +67,7 @@ public struct Progress {
         for i in 1...n { if let st = save.days[String(format: "%04d-%02d-%02d", p[0], p[1], i)], st != 0 { got[i] = st } }
         let gold = got.values.filter { $0 == 3 }.count
         return Month(year: p[0], month: p[1], days: n, got: got, gold: gold, full: got.count == n, rich: gold == n,
-                     name: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][p[1] - 1]), art: Rewards.muralArt(year: p[0], month: p[1]))
+                     name: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][p[1] - 1], art: Rewards.muralArt(year: p[0], month: p[1]))
     }
 
     // MARK: finding a puzzle by its id
