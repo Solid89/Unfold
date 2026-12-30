@@ -1,0 +1,18 @@
+# Builds and tests the native UnfoldCore package (native/UnfoldCore) against the golden files in native/golden.
+# This container has no Swift, so this runner is where the Swift code is compiled and checked.
+name: UnfoldCore
+on:
+  push:
+    branches: [assembly]
+    paths: ['native/**', '.github/workflows/unfold-core.yml']
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Swift version
+        run: swift --version
+      - name: Test (release build, so the solver runs at full speed)
+        working-directory: native/UnfoldCore
+        run: swift test -c release 2>&1 | tail -80
