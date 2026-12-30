@@ -8,7 +8,7 @@ let package = Package(
     platforms: [.iOS(.v18), .macOS(.v14)],
     products: [.library(name: "UnfoldCore", targets: ["UnfoldCore"])],
     targets: [
-        .target(name: "UnfoldCore", resources: [.copy("Resources/content.json"), .copy("Resources/catalog.json"), .copy("Resources/rewards.json")]),
+        .target(name: "UnfoldCore", resources: [.copy("Resources/content.json"), .copy("Resources/catalog.json"), .copy("Resources/rewards.json"), .copy("Resources/sound.json")]),
         .testTarget(name: "UnfoldCoreTests", dependencies: ["UnfoldCore"]),
     ],
     swiftLanguageModes: [.v5]
