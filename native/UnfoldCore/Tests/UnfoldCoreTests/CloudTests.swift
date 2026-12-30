@@ -71,7 +71,7 @@ final class CloudTests: XCTestCase {
         let f = WidgetPlan.make(save: s, today: Day(2026, 12, 30)!), t = WidgetPlan.timeline(f, today: Day(2026, 12, 30)!)
         XCTAssertEqual(t.count, 8); XCTAssertEqual(t[0].day, Day(2026, 12, 30)); XCTAssertEqual(t[0].streak, 2); XCTAssertEqual(t[1].streak, 0); XCTAssertTrue(t[0].done); XCTAssertEqual(t[6].day, Day(2027, 1, 5))
         XCTAssertNil(t[7].name); XCTAssertEqual(t[7].day, Day(2027, 1, 6), "the invitation comes after the last picture"); XCTAssertFalse(t[7].hasPicture)
-        let later = WidgetPlan.timeline(f, today: Day(2027, 1, 2)!); XCTAssertEqual(later.count, 5); XCTAssertEqual(later[0].streak, 0, "no streak figure on a day that is not the one the file was made for... except its own today")
+        let later = WidgetPlan.timeline(f, today: Day(2027, 1, 2)!); XCTAssertEqual(later.count, 5); XCTAssertEqual(later[0].streak, 2, "the file's streak goes on whichever entry is today, as in the widget today")
         XCTAssertEqual(WidgetPlan.timeline(f, today: Day(2027, 3, 1)!).map { $0.day }, [Day(2027, 3, 1)], "a long absence: only the invitation")
         XCTAssertEqual(WidgetPlan.timeline(nil, today: Day(2026, 12, 30)!).count, 1)
         XCTAssertEqual(WidgetPlan.caption(t[0]).status, "Folded"); XCTAssertEqual(WidgetPlan.caption(t[0]).streak, "2 days in a row"); XCTAssertEqual(WidgetPlan.caption(t[1]).status, "Ready to fold"); XCTAssertNil(WidgetPlan.caption(t[1]).streak)
