@@ -38,10 +38,10 @@ final class StoreTests: XCTestCase {
     }
 
     func testHints() {
-        var x = Extras(); XCTAssertFalse(x.useHint(on: "go-4"), "none to spend"); XCTAssertTrue(x.hinted.isEmpty)
-        x.hints = 2; XCTAssertTrue(x.useHint(on: "go-4")); XCTAssertEqual(x.hints, 1); XCTAssertEqual(x.hinted, [5])
-        XCTAssertTrue(x.useHint(on: "daily")); XCTAssertEqual(x.hints, 0); XCTAssertEqual(x.hinted, [5], "a daily is not a main puzzle")
-        XCTAssertFalse(x.useHint(on: "go-5")); XCTAssertEqual(x.hints, 0)
+        var x = Extras(); XCTAssertFalse(x.useHint(on: "go-4"), "none to spend"); XCTAssertTrue(x.hinted.isEmpty); XCTAssertEqual(x.hints, 0)
+        x.buy("h10", receipt: "r0"); XCTAssertTrue(x.useHint(on: "go-4")); XCTAssertEqual(x.hints, 9); XCTAssertEqual(x.hinted, [5])
+        XCTAssertTrue(x.useHint(on: "daily")); XCTAssertEqual(x.hints, 8); XCTAssertEqual(x.hinted, [5], "a daily is not a main puzzle")
+        for _ in 0..<8 { x.useHint(on: nil) }; XCTAssertEqual(x.hints, 0); XCTAssertFalse(x.useHint(on: "go-5")); XCTAssertEqual(x.hints, 0); XCTAssertEqual(x.hinted, [5])
         XCTAssertTrue(x.claimFeedbackGift()); XCTAssertEqual(x.hints, 3); XCTAssertFalse(x.claimFeedbackGift()); XCTAssertEqual(x.hints, 3)
         x.finished(level: "go-9", stars: 3, aided: false); XCTAssertEqual(x.unaided, [10]); XCTAssertEqual(x.unaidedStars, [10])
         x.finished(level: "go-9", stars: 3, aided: false); XCTAssertEqual(x.unaided, [10], "a replay adds nothing")
@@ -91,10 +91,10 @@ final class StoreTests: XCTestCase {
     }
 
     func testExtrasSurviveTheRoundTripAndBadData() throws {
-        var x = Extras(); x.hints = 7; x.hinted = [3, 1]; x.unaided = [2]; x.unaidedStars = [2]; x.claimed = ["first-fold"]; x.figures = ["Paper doll"]; x.owned = ["crease", "sakura"]; x.receipts = ["r1"]; x.feedbackGift = true; x.haptics = false; x.colorblind = true; x.notifications = false
+        var x = Extras(); x.buy("h10", receipt: "r0"); x.device = "phone"; x.spent["phone"] = 3; x.hinted = [3, 1]; x.unaided = [2]; x.unaidedStars = [2]; x.claimed = ["first-fold"]; x.figures = ["Paper doll"]; x.owned = ["crease", "sakura"]; x.receipts["r1"] = "crease"; x.feedbackGift = true; x.haptics = false; x.colorblind = true; x.notifications = false
         let t = try x.encoded(); XCTAssertEqual(try Extras.decode(t), x); XCTAssertEqual(try x.encoded(), t, "the same text every time"); XCTAssertTrue(t.contains("\"hinted\":[1,3]"))
-        let d = try Extras.decode(#"{"hints":-5,"hinted":[0,1,301,2],"unaided":[5],"unaidedStars":[5,6],"claimed":["first-fold","bogus"],"figures":["Paper doll","Mona Lisa"],"owned":["crease","h10","nope"],"haptics":false}"#)
-        XCTAssertEqual(d.hints, 0); XCTAssertEqual(d.hinted, [1, 2]); XCTAssertEqual(d.unaidedStars, [5], "three-star unaided plays are unaided plays"); XCTAssertEqual(d.claimed, ["first-fold"]); XCTAssertEqual(d.figures, ["Paper doll"]); XCTAssertEqual(d.owned, ["crease"]); XCTAssertFalse(d.haptics); XCTAssertTrue(d.notifications)
+        let d = try Extras.decode(#"{"spent":{"a":-4,"b":2,"":9},"receipts":{"x":"h10","y":"nonsense"},"hinted":[0,1,301,2],"unaided":[5],"unaidedStars":[5,6],"claimed":["first-fold","bogus"],"figures":["Paper doll","Mona Lisa"],"owned":["crease","h10","nope"],"haptics":false}"#)
+        XCTAssertEqual(d.hints, 8, "10 bought, 2 spent, a negative count counts as 0"); XCTAssertEqual(d.receipts, ["x": "h10"]); XCTAssertEqual(d.spent, ["a": 0, "b": 2]); XCTAssertEqual(d.hinted, [1, 2]); XCTAssertEqual(d.unaidedStars, [5], "three-star unaided plays are unaided plays"); XCTAssertEqual(d.claimed, ["first-fold"]); XCTAssertEqual(d.figures, ["Paper doll"]); XCTAssertEqual(d.owned, ["crease"]); XCTAssertFalse(d.haptics); XCTAssertTrue(d.notifications)
         XCTAssertEqual(try Extras.decode("{}"), Extras())
     }
 
