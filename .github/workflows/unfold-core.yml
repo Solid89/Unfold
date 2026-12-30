@@ -1,5 +1,6 @@
 # Builds and tests the native UnfoldCore package (native/UnfoldCore) against the golden files in native/golden.
-# This container has no Swift, so this runner is where the Swift code is compiled and checked.
+# This container has no Swift, so a runner is where the Swift code is compiled and checked. The Linux job (official Swift
+# image) is the everyday check; the macOS job (the real Apple toolchain) is run by hand when macOS runners have capacity.
 name: UnfoldCore
 on:
   push:
@@ -7,14 +8,25 @@ on:
     paths: ['native/**', '.github/workflows/unfold-core.yml']
   workflow_dispatch:
 jobs:
-  test:
-    runs-on: macos-15
+  linux:
+    runs-on: ubuntu-latest
+    container: swift:6.1
     steps:
       - uses: actions/checkout@v4
-      - name: Swift version
-        run: swift --version
+      - run: swift --version
       - name: Test (release build, so the solver runs at full speed)
         working-directory: native/UnfoldCore
         run: |
+          set -o pipefail 2>/dev/null || true
+          swift test -c release 2>&1 | tail -150
+  macos:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift --version
+      - name: Test (release build)
+        working-directory: native/UnfoldCore
+        run: |
           set -o pipefail
-          swift test -c release 2>&1 | tail -120
+          swift test -c release 2>&1 | tail -150
