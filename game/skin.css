@@ -165,3 +165,32 @@ body.skin .dlg.warn::after { inset: 0; z-index: -1; border: 44px solid transpare
 body.skin .dlg .btn.hold { font-size: 17px; line-height: 1.05; white-space: normal; display: grid; place-items: center; padding: 0 6px }
 body.skin .dlg .btn.hold span { text-align: center }
 body.skin .dlg.win .loot { display: flex; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 8px }
+
+/* ---- store preview (body.store sits on top of the Levels skin) ---- */
+body.store .head h2 { font-size: 40px }
+body.store .packs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px 12px; margin-top: 8px; max-width: 640px; margin-inline: auto }
+body.store .pack { position: relative; aspect-ratio: 2 / 3; border: 0; padding: 0; text-align: left; border-radius: 6px; overflow: hidden; background-size: cover; background-position: center; box-shadow: 0 6px 8px #1a0d0680, 0 0 0 2px #c9a95c; transition: transform .14s, filter .14s; display: block; width: 100%; color: #2a1d14 }
+body.store .pack:active { transition: none; transform: translateY(3px) scale(.985); filter: brightness(.86) }
+body.store .pack h3 { position: absolute; top: 12px; left: 14px; right: 10px; margin: 0; font: 700 clamp(26px, 8vw, 34px)/1 var(--display); color: #2a1d14 }
+body.store .pack.dark h3 { color: var(--washi); text-shadow: 0 2px 4px #000a }
+body.store .pack .tag { position: absolute; right: 2px; bottom: 4px; width: 40%; aspect-ratio: 263 / 512; background: url(art/tag-cream.webp) center / contain no-repeat; display: grid; place-items: center; padding: 34% 3% 0; font: 700 clamp(15px, 4.6vw, 21px)/1 var(--display); color: #2a1d14; filter: drop-shadow(0 3px 3px #1a0d0670) }
+body.store .pack .tag small { display: block; font: 700 10px/1 var(--text); letter-spacing: .1em; margin-top: 3px }
+body.store .pack .stamp { position: absolute; right: 8px; bottom: 8px; width: 40%; height: auto; filter: drop-shadow(0 3px 3px #1a0d0670) }
+body.store .wide { display: grid; gap: 12px; margin-top: 16px }
+body.store .sb { display: block; height: 64px; min-width: 180px; padding: 0 38px; border: solid transparent; border-width: 0 20px; border-image: url(art/tab-cream.webp) 0 86 0 86 fill / 0 20px 0 20px stretch; background: none; font: 700 20px/64px var(--display); color: #2a1d14; filter: drop-shadow(0 4px 4px #1a0d0670); transition: transform .14s, filter .14s; width: 100%; max-width: 420px; justify-self: center; margin-inline: auto }
+body.store .sb.indigo { border-image-source: url(art/tab-indigo.webp); color: var(--washi); padding: 0 96px 0 30px }
+body.store .sb.rose { border-image-source: url(art/tab-rose.webp); width: auto; margin-top: 8px }
+body.store .sb:active { transition: none; transform: translateY(3px) scale(.985); filter: drop-shadow(0 1px 2px #1a0d0699) brightness(.86) }
+body.store .rule { display: flex; align-items: center; gap: 10px; margin: 18px 0; color: #c9a95c }
+body.store .rule::before, body.store .rule::after { content: ''; flex: 1; height: 2px; background: linear-gradient(90deg, transparent, #c9a95c, transparent) }
+body.store .rule img { height: 34px; width: auto }
+body.store .sub { text-align: center; margin: 0; font: 700 14px/1.3 var(--text); letter-spacing: .12em; text-transform: uppercase; color: #f1e6cf; text-shadow: 0 1px 4px #1a0d06cc }
+body.store .shop { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px auto 0; max-width: 560px }
+body.store .item { display: grid; justify-items: center; gap: 4px; padding: 4px 0 8px; text-align: center; font: 700 15px/1.15 var(--display); color: var(--washi); text-shadow: 0 1px 3px #000c; background: none; border: 0; transition: transform .14s, filter .14s }
+body.store .item img { width: 76%; max-width: 96px; height: auto; filter: drop-shadow(0 4px 4px #1a0d0670) }
+body.store .item:active { transition: none; transform: translateY(2px) scale(.97); filter: brightness(.84) }
+body.store .item .price { font: 700 17px/1 var(--display); color: #f6d98a }
+body.store .note { text-align: center; color: var(--washi) } body.store .note h2 { font: 700 26px/1.1 var(--display); text-shadow: 0 2px 5px #1a0d06cc; margin: 0 } body.store .note p { font: 500 16px/1.4 var(--text); margin: 6px 0 0; text-shadow: 0 1px 4px #1a0d06 }
+body.store .fine { text-align: center; font: 600 12px/1.4 var(--text); color: #f1e6cfb0; text-shadow: 0 1px 3px #000a; margin: 20px 0 0 }
+body.menu .slims { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)) }
+body.menu .slims > :last-child:nth-child(odd) { grid-column: 1 / -1 }
