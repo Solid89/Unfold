@@ -4,8 +4,10 @@ Reads the supplied pictures from assembly/art/src/ (never changed) and writes th
 prototype pages use. Every piece gets the same fold: the top-right corner turned in over the paper.
  - the corner that was cut off is transparent,
  - the flap is that corner's mirror image across the crease, so it lies on the paper like a real fold,
- - the flap is the back of the paper: the same paper, a shade darker and warmer, darkest at the crease,
- - a thin crease line on the fold, a thin darker edge on the flap, and a soft shadow on the paper under it.
+ - the flap is the SAME paper as the top side (no different back): same colour and grain, shaded only by light,
+ - one light from the north (top of the picture): the flap turns up out of the crease, so it is a little darker
+   at the crease and a little lighter at its free corner, which has turned toward the light,
+ - a thin crease line, a thin edge on the flap, and a soft shadow that falls straight down (south) from the flap.
 Nothing is lightened: no white overlay anywhere.
 Run:  python3 -I tools/make_folds.py
 """
@@ -45,23 +47,22 @@ def make(name, c, px):
     cut = tri_mask((W, H), [(A[0] - 8, A[1] - 8), (B[0] + 8, B[1] - 8), (C[0] + 8, C[1] + 8)])  # reaches past the deckled edge
     alpha = np.asarray(paper.getchannel('A')).astype(np.float32) * (1 - np.asarray(cut).astype(np.float32) / 255)
     base = np.asarray(paper).astype(np.float32); base[..., 3] = alpha
-    # 3. shadow of the flap on the paper: the flap's shape, moved a little down-left and blurred
+    # 3. shadow of the flap on the paper: the flap's shape, moved straight down (light from the north) and blurred
     flap = tri_mask((W, H), [A, C, B2])
-    sh = Image.new('L', (W, H), 0); sh.paste(flap, (-max(1, c // 40), max(2, c // 22)))
+    sh = Image.new('L', (W, H), 0); sh.paste(flap, (0, max(2, c // 16)))  # light from the north: the shadow falls straight down
     sh = np.asarray(sh.filter(ImageFilter.GaussianBlur(max(2, c / 16)))).astype(np.float32) / 255
     k = 1 - 0.55 * sh[..., None] * (alpha[..., None] / 255)
     base[..., :3] *= k
-    # 4. the flap: the back of the paper, darker and warmer, darkest at the crease
+    # 4. the flap: the same paper, shaded only by how much light its angle gets
     back = base.copy()
-    src = np.asarray(paper).astype(np.float32)[y0:y0 + c + 1, px:px + c + 1]  # clean paper texture, same area for the flap
+    src = np.asarray(paper).astype(np.float32)[y0 + 16:y0 + 16 + c + 1, px:px + c + 1]  # clean paper grain from below the deckled top edge (no pale fringe on the flap)
     ys, xs = np.mgrid[0:H, 0:W].astype(np.float32)
     # distance from the crease line AC, measured into the flap (0 at the crease, 1 at the free corner)
     d = np.clip(((x1 - c) + (ys - y0) - xs) / c, 0, 1)
-    tint = np.array([0.96, 0.92, 0.85], np.float32)
-    shade = (0.80 + 0.16 * d)[..., None]  # 0.80 at the crease up to 0.96 far from it
+    shade = (0.88 + 0.16 * d)[..., None]  # 0.88 at the crease (turning away from the light) up to 1.04 at the free corner (turned toward it)
     tex = np.zeros((H, W, 3), np.float32)
-    tex[y0:y0 + c + 1, x1 - c:x1 + 1] = src[::-1, ::-1][..., :3]  # turned over, as the back of the paper would be
-    flap_rgb = tex * tint * shade
+    tex[y0:y0 + c + 1, x1 - c:x1 + 1] = src[::-1, ::-1][..., :3]  # the paper's own grain, turned over: same colour as the top
+    flap_rgb = np.clip(tex * shade, 0, 255)
     fm = np.asarray(flap).astype(np.float32) / 255
     # thin darker edge on the two free edges of the flap
     inner = np.asarray(flap.filter(ImageFilter.MinFilter(3))).astype(np.float32) / 255
