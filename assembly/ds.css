@@ -165,7 +165,7 @@ a.tab, a.badge, a.lv { text-decoration: none }
 .pack:active { transition: none; transform: translateY(3px) scale(.985); filter: brightness(.86) }
 .pack h3 { position: absolute; top: 12px; left: 14px; right: 10px; margin: 0; font: 700 clamp(26px, 8vw, 34px)/1 var(--display); color: var(--ink) }
 .pack.dark h3 { color: var(--washi); text-shadow: 0 2px 4px #000a }
-.pack .tag { position: absolute; right: 2px; bottom: 4px; width: 54%; aspect-ratio: 1 / 1.1; background: url(art/tag-cream.webp) center / contain no-repeat; display: grid; place-items: center; padding: 14% 18% 0 6%; font: 700 clamp(20px, 6vw, 26px)/1 var(--display); color: var(--ink); filter: drop-shadow(0 3px 3px #1a0d0670) }
+.pack .tag { position: absolute; right: 2px; bottom: 4px; width: 40%; aspect-ratio: 263 / 512; background: url(art/tag-cream.webp) center / contain no-repeat; display: grid; place-items: center; padding: 34% 3% 0; font: 700 clamp(15px, 4.6vw, 21px)/1 var(--display); color: var(--ink); filter: drop-shadow(0 3px 3px #1a0d0670) }
 .pack .tag small { display: block; font: 700 10px/1 var(--text); letter-spacing: .1em; margin-top: 3px }
 .pack .stamp { position: absolute; right: 8px; bottom: 8px; width: 40%; height: auto; filter: drop-shadow(0 3px 3px #1a0d0670) }
 .pack.mine .tag { display: none }
