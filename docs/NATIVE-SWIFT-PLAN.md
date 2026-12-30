@@ -21,7 +21,7 @@ Rewrite the game as a real SwiftUI app, using the working web game as the exact 
 3. **Menu, level select, daily and mural, collection and origami figures, free play and its maker.** Same screens as the web game now has, in the new design. The figures and murals are drawn in code today (`shapes.js`, `kusudama.js`, `mural.js`, `napkin.js`); these are the biggest drawing port.
 4. **Sound.** AVAudioEngine: the recorded effects (varied pitch, no repeats) and the two calm loops with a crossfade, separate music and effects switches, music pauses when the app is in the background. The `.m4a` files are reused as they are.
 5. **New systems from the spec.** Pack store with StoreKit 2 (prices and packs as in the spec, restore purchases, owned seals), hints as credits, achievements, settings, "Tell us what you think" paying hints, four anonymous purchase events only, no tracking, no ads.
-6. **Platform.** iCloud key-value saves (no Game Center), the daily reminder, the Home Screen widget (already Swift), accessibility including Colorblind Assist, English strings externalised, iOS 18.0 floor, universal iPhone and iPad. Internal TestFlight only until Kelly says otherwise.
+6. **Platform.** iCloud key-value saves plus Game Center (achievements mirrored, three leaderboards; Kelly, Dec 30, 2026), the daily reminder, the Home Screen widget (already Swift), accessibility including Colorblind Assist, English strings externalised, iOS 18.0 floor, universal iPhone and iPad. Internal TestFlight only until Kelly says otherwise.
 7. **Then web, then Android.** Web keeps being served from `game/` and gets the new systems from the spec. Android is a third port against the same golden files.
 
 ## What gets checked at each stage
