@@ -52,14 +52,26 @@ final class SoundTests: XCTestCase {
 
     func testEffects() {
         XCTAssertEqual(r.recordings(.flap), ["crease", "crease-2"]); XCTAssertEqual(r.recordings(.pick), ["tap", "tap-2"]); XCTAssertEqual(r.recordings(.fold), ["unfold"]); XCTAssertEqual(r.recordings(.gift), ["petal"]); XCTAssertEqual(r.recordings(.star), ["chime"])
-        for e in [Effect.tick, .crumple, .bounce, .boop, .no, .undo, .hint] { XCTAssertTrue(r.recordings(e).isEmpty, e.rawValue) }
+        for e in [Effect.tick, .crumple, .bounce, .boop, .no, .undo, .hint] { XCTAssertEqual(r.recordings(e), [e.rawValue], "a stand-in file named for it"); XCTAssertTrue(r.isStandIn(e)) }
+        for e in [Effect.flap, .crease, .pick, .fold, .gift, .star] { XCTAssertFalse(r.isStandIn(e)) }
+        XCTAssertTrue(Effect.allCases.allSatisfy { !r.recordings($0).isEmpty }, "every effect has something to play")
+        XCTAssertEqual(r.chooseRecording(.boop, last: "boop", random: 0.3), "boop", "a pool of one repeats")
         XCTAssertEqual(r.gain(.flap), 0.5); XCTAssertEqual(r.gain(.crease), 0.7); XCTAssertEqual(r.gain(.pick), 0.8); XCTAssertEqual(r.gain(.fold), 0.6); XCTAssertEqual(r.gain(.hint), 0.7, "the default")
         XCTAssertEqual(r.delay(.flap, first: 0.4), 0.4); XCTAssertEqual(r.delay(.gift), 0); XCTAssertEqual(r.delay(.pick, first: 3), 0, "only flap, gift and star wait")
         XCTAssertEqual(r.chooseRecording(.flap, last: "crease", random: 0.1), "crease-2", "never the same twice in a row"); XCTAssertEqual(r.chooseRecording(.flap, last: "crease-2", random: 0.9), "crease")
-        XCTAssertEqual(r.chooseRecording(.flap, last: nil, random: 0.7), "crease-2"); XCTAssertEqual(r.chooseRecording(.gift, last: "petal", random: 0.5), "petal", "a pool of one repeats"); XCTAssertNil(r.chooseRecording(.no, random: 0.5))
+        XCTAssertEqual(r.chooseRecording(.flap, last: nil, random: 0.7), "crease-2"); XCTAssertEqual(r.chooseRecording(.gift, last: "petal", random: 0.5), "petal", "a pool of one repeats"); XCTAssertEqual(r.chooseRecording(.no, random: 0.5), "no")
         XCTAssertEqual(r.rate(.pick, random: 0), 0.97, accuracy: 1e-12); XCTAssertEqual(r.rate(.pick, random: 1), 1.03, accuracy: 1e-12)
         XCTAssertEqual(r.rate(.star, starIndex: 1, random: 0.5), pow(2, 4.0 / 12), accuracy: 1e-12); XCTAssertEqual(r.rate(.star, starIndex: 2, random: 0.5), pow(2, 7.0 / 12), accuracy: 1e-12); XCTAssertEqual(r.rate(.star, starIndex: 0, random: 0.5), 1, accuracy: 1e-12); XCTAssertEqual(r.rate(.star, random: 0.5), 1, accuracy: 1e-12)
         XCTAssertEqual(r.hapticStrength(.crease, argument: 0.4), 0.4); XCTAssertEqual(r.hapticStrength(.crease), 1); XCTAssertEqual(r.hapticStrength(.flap, argument: 0.4), 1)
+    }
+
+    func testTheStandInFilesExist() throws {
+        let dir = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("sounds")
+        for e in Effect.allCases where r.isStandIn(e) {
+            for n in r.recordings(e) {
+                let d = try Data(contentsOf: dir.appendingPathComponent(n + ".m4a")); XCTAssertGreaterThan(d.count, 1000, n); XCTAssertEqual(d.subdata(in: 4..<8), Data("ftyp".utf8), "\(n) is an MPEG-4 audio file")
+            }
+        }
     }
 
     func testVolumeAndLoops() {

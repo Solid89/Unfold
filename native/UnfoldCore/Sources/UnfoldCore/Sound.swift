@@ -53,9 +53,13 @@ public struct SoundRules: Decodable {
     public func sceneName(muralArt art: Int, full: Bool, apart: Bool = false) -> String { full && !apart ? "m\(art)" : "home" }
 
     // MARK: effects
-    /// The recordings an effect uses (a short effect is picked from its pool). Effects with none (tick, crumple, bounce, boop, no, undo, hint)
-    /// are made live in the web game: the native app needs its own sounds for those.
-    public func recordings(_ e: Effect) -> [String] { rec[e.rawValue] ?? [] }
+    /// The effects the web game makes live (tick, crumple, bounce, boop, no, undo, hint). The native app plays stand-in files for them, made by
+    /// native/sounds/make_standins.py from the web game's own recipes (m4a files in native/sounds/, named as below). Real recordings can replace them.
+    public static let standIns: [Effect: String] = [.tick: "tick", .crumple: "crumple", .bounce: "bounce", .boop: "boop", .no: "no", .undo: "undo", .hint: "hint"]
+    /// whether an effect plays a stand-in rather than a recorded sound from the web game's set
+    public func isStandIn(_ e: Effect) -> Bool { rec[e.rawValue] == nil && SoundRules.standIns[e] != nil }
+    /// The recordings an effect uses (a short effect is picked from its pool): the web game's recordings, or for the seven it makes live, its stand-in.
+    public func recordings(_ e: Effect) -> [String] { rec[e.rawValue] ?? SoundRules.standIns[e].map { [$0] } ?? [] }
     public func gain(_ e: Effect) -> Double { gain[e.rawValue] ?? 0.7 }
     /// seconds to wait before the sound: flap, gift and star take it as their first argument, the others play at once
     public func delay(_ e: Effect, first: Double? = nil) -> Double { [.flap, .gift, .star].contains(e) ? (first ?? 0) : 0 }
