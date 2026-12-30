@@ -14,7 +14,7 @@ private struct GPrize: Decodable { let id: String, group: String, got: Int, have
 private struct GGot: Decodable { let win: Int, treat: String, last: Int
     init(from d: Decoder) throws { var c = try d.unkeyedContainer(); win = try c.decode(Int.self); treat = try c.decode(String.self); last = try c.decode(Int.self) } }
 private struct GRun: Decodable { let name: String, busyEvery: Int, got: [GGot] }
-private struct GView: Decodable { let v: Int?, stars: [String: Int], best: [String: Int], naps: [String], whole: [String: Int]?, open: [String: Int], first: [String]?, treats: [String: Int], last: Int, on: [String: Int] }
+private struct GView: Decodable { let v: Int?, stars: [String: Int], best: [String: Int]?, naps: [String], whole: [String: Int]?, open: [String: Int], first: [String]?, treats: [String: Int], last: Int, on: [String: Int] }
 private struct GMigrate: Decodable { let name: String, input: AnyJSON, result: GView }
 private struct GNap: Decodable { let c: String, at: Double, all: [String: Int] }
 private struct GMine: Decodable { let gone: Int?, name: String?, par: Int?, at: Double, best: Int? }
@@ -72,7 +72,7 @@ final class RewardsTests: XCTestCase {
         XCTAssertEqual(gold.migrate.count, 10)
         for m in gold.migrate {
             let s = try Save.decode(m.input.text).migrated(), r = m.result
-            XCTAssertEqual(s.v, r.v, m.name); XCTAssertEqual(s.stars, r.stars, m.name); XCTAssertEqual(s.best, r.best, m.name); XCTAssertEqual(s.naps.keys.sorted(), r.naps, m.name)
+            XCTAssertEqual(s.v, r.v, m.name); XCTAssertEqual(s.stars, r.stars, m.name); XCTAssertEqual(s.best, r.best ?? [:], m.name); XCTAssertEqual(s.naps.keys.sorted(), r.naps, m.name)
             XCTAssertEqual(s.whole, r.whole, m.name); XCTAssertEqual(s.open, r.open, m.name); XCTAssertEqual(s.first, r.first, m.name); XCTAssertEqual(s.treats, r.treats, m.name)
             XCTAssertEqual(s.last, r.last, m.name); XCTAssertEqual(s.on, r.on, m.name)
         }
