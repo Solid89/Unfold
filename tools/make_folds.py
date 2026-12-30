@@ -7,7 +7,8 @@ prototype pages use. Every piece gets the same fold: the top-right corner turned
  - the flap is the SAME paper as the top side (no different back): same colour and grain, shaded only by light,
  - one light from the north (top of the picture): the flap turns up out of the crease, so it is a little darker
    at the crease and a little lighter at its free corner, which has turned toward the light,
- - a thin crease line, a thin edge on the flap, and a soft shadow that falls straight down (south) from the flap.
+ - a thin crease line, a thin edge on the flap, and a soft shadow that falls straight down (south) from the flap,
+ - the pale strip along the bottom edge becomes a shadow (darker), so nothing reads as a white underside.
 Nothing is lightened: no white overlay anywhere.
 Run:  python3 -I tools/make_folds.py
 """
@@ -76,6 +77,20 @@ def make(name, c, px):
     ImageDraw.Draw(line).line([(A[0] * SS, A[1] * SS), (C[0] * SS, C[1] * SS)], fill=255, width=max(2, int(c / 28 * SS)))
     line = np.asarray(line.resize((W, H), Image.LANCZOS)).astype(np.float32) / 255
     out[..., :3] *= (1 - 0.45 * line[..., None])
+    # 6. the pale strip along the bottom edge of the supplied picture read as a white underside: make it a shadow
+    #    (darker, never lighter). The last few rows of every column darken toward a soft brown, and the half-transparent pale fringe below becomes that brown.
+    sh_rgb = np.array([34, 17, 9], np.float32)
+    from scipy import ndimage as ndi
+    ybs = np.array([(np.nonzero(out[:, x, 3] > 200)[0].max() if (out[:, x, 3] > 200).any() else -1) for x in range(W)], np.float32)
+    ybs = np.round(ndi.uniform_filter1d(ndi.median_filter(ybs, 9, mode='nearest'), 5, mode='nearest')).astype(int)  # smooth, so the shadow has no stair steps
+    for x in range(W):
+        yb = ybs[x]
+        if yb < 0: continue
+        for k in range(8):
+            y = yb - k; w = 0.8 * (1 - k / 8) ** 1.5
+            out[y, x, :3] = out[y, x, :3] * (1 - w) + sh_rgb * w
+        for y in range(yb + 1, min(H, yb + 12)):
+            if out[y, x, 3] > 0: out[y, x, :3] = sh_rgb
     return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), 'RGBA')
 
 if __name__ == '__main__':
