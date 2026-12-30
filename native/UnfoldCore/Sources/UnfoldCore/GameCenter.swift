@@ -34,6 +34,7 @@ public enum GameCenter {
         /// the percent (achievement) or the score (leaderboard)
         public let value: Int
         public let isScore: Bool
+        public init(id: String, value: Int, isScore: Bool) { self.id = id; self.value = value; self.isScore = isScore }
     }
     /// What to send now: every achievement whose percent has risen and every leaderboard whose score has risen since the last report, nothing else.
     /// Nothing at 0. Call `Extras.markReported` with the updates once Game Center has accepted them, so a failed send is tried again next time.

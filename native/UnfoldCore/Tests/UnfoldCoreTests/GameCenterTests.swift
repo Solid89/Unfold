@@ -27,13 +27,13 @@ final class GameCenterTests: XCTestCase {
         var u = GameCenter.updates(save: s, extras: x); let byID = { Dictionary(uniqueKeysWithValues: u.map { ($0.id, $0) }) }
         XCTAssertEqual(byID()["unfold.ach.first-fold"]?.value, 100); XCTAssertEqual(byID()["unfold.ach.ten-perfect"]?.value, 100); XCTAssertEqual(byID()["unfold.ach.twenty-five-steps"]?.value, 40)
         XCTAssertEqual(byID()["unfold.ach.fifty-perfect"]?.value, 20); XCTAssertNil(byID()["unfold.ach.a-whole-month"], "nothing at 0"); XCTAssertEqual(byID()["unfold.lb.stars"]?.value, 30); XCTAssertEqual(byID()["unfold.lb.perfect"]?.value, 10); XCTAssertNil(byID()["unfold.lb.streak"])
-        XCTAssertEqual(u.filter { $0.isScore }.count, 2); XCTAssertEqual(u.filter { !$0.isScore }.count, 6)
+        XCTAssertEqual(u.filter { $0.isScore }.count, 2); XCTAssertEqual(u.filter { !$0.isScore }.count, 8)
         XCTAssertEqual(GameCenter.updates(save: s, extras: x), u, "until marked, the same again: a send that failed is retried")
         x.markReported(u); XCTAssertTrue(GameCenter.updates(save: s, extras: x).isEmpty)
         s.stars["go-10"] = 3; u = GameCenter.updates(save: s, extras: x)
-        XCTAssertEqual(Set(u.map { $0.id }), ["unfold.ach.ten-perfect".replacingOccurrences(of: "ten-perfect", with: "twenty-five-steps"), "unfold.ach.fifty-perfect", "unfold.lb.stars", "unfold.lb.perfect"].subtracting(["unfold.ach.fifty-perfect"]).union(["unfold.ach.fifty-perfect"]).subtracting(Set<String>()).intersection(Set(u.map { $0.id })))
-        XCTAssertEqual(u.count, 4); XCTAssertEqual(byID()["unfold.ach.twenty-five-steps"]?.value, 44)
-        x.claim("first-fold", save: s); XCTAssertEqual(GameCenter.updates(save: s, extras: x).count, 4, "claiming a reward is not progress, so it reports nothing new")
+        XCTAssertEqual(Set(u.map { $0.id }), ["unfold.ach.twenty-five-steps", "unfold.ach.one-hundred", "unfold.ach.fifty-perfect", "unfold.ach.flawless", "unfold.lb.stars", "unfold.lb.perfect"])
+        XCTAssertEqual(byID()["unfold.ach.twenty-five-steps"]?.value, 44); XCTAssertEqual(byID()["unfold.ach.fifty-perfect"]?.value, 22); XCTAssertEqual(byID()["unfold.lb.stars"]?.value, 33)
+        x.claim("first-fold", save: s); XCTAssertEqual(GameCenter.updates(save: s, extras: x), u, "claiming a reward is not progress, so it reports nothing new")
         x.markReported([GameCenter.Update(id: "unfold.lb.stars", value: 5, isScore: true)]); XCTAssertEqual(x.reported["unfold.lb.stars"], 30, "values only go up")
     }
 
