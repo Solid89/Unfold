@@ -15,6 +15,12 @@ final class StoreTests: XCTestCase {
         XCTAssertEqual(Store.pack(holding: 51)?.id, "crease"); XCTAssertEqual(Store.pack(holding: 300)?.id, "master"); XCTAssertNil(Store.pack(holding: 50))
     }
 
+    func testRulingsOfDec30() {
+        XCTAssertEqual(Extras.startingHints, 3); XCTAssertTrue(Store.dailyIsFree); XCTAssertFalse(Store.calendarIsGated); XCTAssertTrue(Extras().entitlements.ownsDaily, "free with nothing bought")
+        for over in 0...4 { XCTAssertEqual(Stars.earned(moves: 5 + over, par: 5, paintCount: 4), Stars.worth(moves: 5 + over, par: 5, paintCount: 4, hinted: false)) }
+        XCTAssertEqual(Stars.earned(moves: 5, par: 5, paintCount: 4), 3, "a hint taken in the play does not change it"); XCTAssertEqual(Stars.worth(moves: 5, par: 5, paintCount: 4, hinted: true), 2, "the web game's rule is unchanged")
+    }
+
     func testWhatIsOpen() {
         var x = Extras(); var e = x.entitlements
         XCTAssertTrue(e.owns(puzzle: 1)); XCTAssertTrue(e.owns(puzzle: 50)); XCTAssertFalse(e.owns(puzzle: 51)); XCTAssertFalse(e.owns(puzzle: 300))
@@ -30,19 +36,20 @@ final class StoreTests: XCTestCase {
 
     func testBuyingPaysOnceAndRestoreHasNoHints() {
         var x = Extras()
-        XCTAssertTrue(x.buy("h35", receipt: "a")); XCTAssertEqual(x.hints, 35); XCTAssertFalse(x.buy("h35", receipt: "a"), "the same transaction again"); XCTAssertEqual(x.hints, 35)
-        XCTAssertTrue(x.buy("h10", receipt: "b")); XCTAssertEqual(x.hints, 45); XCTAssertFalse(x.buy("nothing", receipt: "c")); XCTAssertTrue(x.owned.isEmpty, "hints are not an entitlement")
-        XCTAssertTrue(x.buy("starter", receipt: "d")); XCTAssertEqual(x.hints, 75); XCTAssertTrue(x.entitlements.owns(papers: "sakura")); XCTAssertTrue(x.owned.contains("sakura"))
+        XCTAssertTrue(x.buy("h35", receipt: "a")); XCTAssertEqual(x.hints, 38); XCTAssertFalse(x.buy("h35", receipt: "a"), "the same transaction again"); XCTAssertEqual(x.hints, 38)
+        XCTAssertTrue(x.buy("h10", receipt: "b")); XCTAssertEqual(x.hints, 48); XCTAssertFalse(x.buy("nothing", receipt: "c")); XCTAssertTrue(x.owned.isEmpty, "hints are not an entitlement")
+        XCTAssertTrue(x.buy("starter", receipt: "d")); XCTAssertEqual(x.hints, 78); XCTAssertTrue(x.entitlements.owns(papers: "sakura")); XCTAssertTrue(x.owned.contains("sakura"))
         var y = Extras(); y.restore(productIds: ["starter", "h100", "crease", "bogus"])
-        XCTAssertEqual(y.hints, 0, "hint credits cannot be restored"); XCTAssertEqual(y.owned, ["starter", "sakura", "crease"]); XCTAssertTrue(y.entitlements.owns(papers: "sakura"))
+        XCTAssertEqual(y.hints, 3, "hint credits cannot be restored: only the 3 a new player starts with"); XCTAssertEqual(y.owned, ["starter", "sakura", "crease"]); XCTAssertTrue(y.entitlements.owns(papers: "sakura"))
     }
 
     func testHints() {
-        var x = Extras(); XCTAssertFalse(x.useHint(on: "go-4"), "none to spend"); XCTAssertTrue(x.hinted.isEmpty); XCTAssertEqual(x.hints, 0)
-        x.buy("h10", receipt: "r0"); XCTAssertTrue(x.useHint(on: "go-4")); XCTAssertEqual(x.hints, 9); XCTAssertEqual(x.hinted, [5])
-        XCTAssertTrue(x.useHint(on: "daily")); XCTAssertEqual(x.hints, 8); XCTAssertEqual(x.hinted, [5], "a daily is not a main puzzle")
-        for _ in 0..<8 { x.useHint(on: nil) }; XCTAssertEqual(x.hints, 0); XCTAssertFalse(x.useHint(on: "go-5")); XCTAssertEqual(x.hints, 0); XCTAssertEqual(x.hinted, [5])
-        XCTAssertTrue(x.claimFeedbackGift()); XCTAssertEqual(x.hints, 3); XCTAssertFalse(x.claimFeedbackGift()); XCTAssertEqual(x.hints, 3)
+        var x = Extras(); XCTAssertEqual(Extras.startingHints, 3); XCTAssertEqual(x.hints, 3, "a new player starts with 3"); XCTAssertTrue(x.hinted.isEmpty)
+        XCTAssertTrue(x.useHint(on: "go-4")); XCTAssertEqual(x.hints, 2); XCTAssertEqual(x.hinted, [5])
+        XCTAssertTrue(x.useHint(on: "daily")); XCTAssertEqual(x.hints, 1); XCTAssertEqual(x.hinted, [5], "a daily is not a main puzzle")
+        XCTAssertTrue(x.useHint(on: nil)); XCTAssertEqual(x.hints, 0); XCTAssertFalse(x.useHint(on: "go-5"), "none to spend"); XCTAssertEqual(x.hints, 0); XCTAssertEqual(x.hinted, [5])
+        x.buy("h10", receipt: "r0"); XCTAssertEqual(x.hints, 10); XCTAssertTrue(x.useHint(on: "go-6")); XCTAssertEqual(x.hints, 9)
+        XCTAssertTrue(x.claimFeedbackGift()); XCTAssertEqual(x.hints, 12); XCTAssertFalse(x.claimFeedbackGift()); XCTAssertEqual(x.hints, 12)
         x.finished(level: "go-9", stars: 3, aided: false); XCTAssertEqual(x.unaided, [10]); XCTAssertEqual(x.unaidedStars, [10])
         x.finished(level: "go-9", stars: 3, aided: false); XCTAssertEqual(x.unaided, [10], "a replay adds nothing")
         x.finished(level: "go-10", stars: 2, aided: false); XCTAssertEqual(x.unaided, [10, 11]); XCTAssertEqual(x.unaidedStars, [10])
@@ -72,10 +79,10 @@ final class StoreTests: XCTestCase {
         XCTAssertEqual(m["twenty-five-steps"]!.state, .locked); XCTAssertEqual(m["twenty-five-steps"]!.shown, 12); XCTAssertEqual(m["warm-up"]!.shown, 50)
         XCTAssertEqual(Achievements.ready(save: s, extras: x), 5)
         XCTAssertNil(x.claim("twenty-five-steps", save: s), "not yet"); XCTAssertNil(x.claim("nonsense", save: s))
-        XCTAssertEqual(x.claim("first-fold", save: s), .hints(2)); XCTAssertEqual(x.hints, 2); XCTAssertNil(x.claim("first-fold", save: s), "once"); XCTAssertEqual(x.hints, 2)
-        XCTAssertEqual(x.claim("ten-perfect", save: s), .hints(3)); XCTAssertEqual(x.hints, 5); m = st(); XCTAssertEqual(m["first-fold"]!.state, .claimed); XCTAssertEqual(Achievements.ready(save: s, extras: x), 3)
+        XCTAssertEqual(x.claim("first-fold", save: s), .hints(2)); XCTAssertEqual(x.hints, 5); XCTAssertNil(x.claim("first-fold", save: s), "once"); XCTAssertEqual(x.hints, 5)
+        XCTAssertEqual(x.claim("ten-perfect", save: s), .hints(3)); XCTAssertEqual(x.hints, 8); m = st(); XCTAssertEqual(m["first-fold"]!.state, .claimed); XCTAssertEqual(Achievements.ready(save: s, extras: x), 3)
         for i in 0..<28 { s.days["2027-01-\(String(format: "%02d", i + 1))"] = 1 }
-        XCTAssertEqual(x.claim("a-whole-month", save: s), .figure("Paper doll")); XCTAssertEqual(x.figures, ["Paper doll"]); XCTAssertEqual(x.hints, 5, "a figure pays no hints")
+        XCTAssertEqual(x.claim("a-whole-month", save: s), .figure("Paper doll")); XCTAssertEqual(x.figures, ["Paper doll"]); XCTAssertEqual(x.hints, 8, "a figure pays no hints")
         for i in 0..<300 { s.stars["go-\(i)"] = 3 }
         XCTAssertEqual(st()["the-whole-road"]!.state, .ready); XCTAssertEqual(st()["flawless"]!.state, .ready)
         x.hinted = [3]; x.unaided = Set(1...25); x.unaidedStars = Set(1...25)
@@ -94,7 +101,7 @@ final class StoreTests: XCTestCase {
         var x = Extras(); x.buy("h10", receipt: "r0"); x.device = "phone"; x.spent["phone"] = 3; x.hinted = [3, 1]; x.unaided = [2]; x.unaidedStars = [2]; x.claimed = ["first-fold"]; x.figures = ["Paper doll"]; x.owned = ["crease", "sakura"]; x.receipts["r1"] = "crease"; x.feedbackGift = true; x.haptics = false; x.colorblind = true; x.notifications = false
         let t = try x.encoded(); XCTAssertEqual(try Extras.decode(t), x); XCTAssertEqual(try x.encoded(), t, "the same text every time"); XCTAssertTrue(t.contains("\"hinted\":[1,3]"))
         let d = try Extras.decode(#"{"spent":{"a":-4,"b":2,"":9},"receipts":{"x":"h10","y":"nonsense"},"hinted":[0,1,301,2],"unaided":[5],"unaidedStars":[5,6],"claimed":["first-fold","bogus"],"figures":["Paper doll","Mona Lisa"],"owned":["crease","h10","nope"],"haptics":false}"#)
-        XCTAssertEqual(d.hints, 10, "10 bought and 2 for the claimed First Fold, less 2 spent; the negative count counts as 0"); XCTAssertEqual(d.receipts, ["x": "h10"]); XCTAssertEqual(d.spent, ["a": 0, "b": 2]); XCTAssertEqual(d.hinted, [1, 2]); XCTAssertEqual(d.unaidedStars, [5], "three-star unaided plays are unaided plays"); XCTAssertEqual(d.claimed, ["first-fold"]); XCTAssertEqual(d.figures, ["Paper doll"]); XCTAssertEqual(d.owned, ["crease"]); XCTAssertFalse(d.haptics); XCTAssertTrue(d.notifications)
+        XCTAssertEqual(d.hints, 13, "3 to start, 10 bought and 2 for the claimed First Fold, less 2 spent; the negative count counts as 0"); XCTAssertEqual(d.receipts, ["x": "h10"]); XCTAssertEqual(d.spent, ["a": 0, "b": 2]); XCTAssertEqual(d.hinted, [1, 2]); XCTAssertEqual(d.unaidedStars, [5], "three-star unaided plays are unaided plays"); XCTAssertEqual(d.claimed, ["first-fold"]); XCTAssertEqual(d.figures, ["Paper doll"]); XCTAssertEqual(d.owned, ["crease"]); XCTAssertFalse(d.haptics); XCTAssertTrue(d.notifications)
         XCTAssertEqual(try Extras.decode("{}"), Extras())
     }
 

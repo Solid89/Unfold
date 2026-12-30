@@ -25,6 +25,8 @@ public struct Product: Equatable {
 public enum Store {
     /// puzzles 1 to 50 and the daily puzzle are free; 51 to 300 are sold in packs
     public static let freePuzzles = 50, lastPuzzle = 300
+    /// The daily puzzle is free every day, and the calendar of past days is open: nothing about the daily is behind a purchase (Kelly, Dec 30, 2026).
+    public static let dailyIsFree = true, calendarIsGated = false
 
     public static let products: [Product] = [
         Product(id: "crease", kind: .pack, name: "Crease", cents: 149, puzzles: 51...100, hints: 0, papers: nil),
@@ -61,6 +63,8 @@ public struct Entitlements: Equatable {
         guard let p = Store.pack(holding: number) else { return false }
         return owned.contains(p.id)
     }
+    /// the daily puzzle of any day, today's or one in the calendar, is always open to play (the days themselves open by date, which `Progress` knows)
+    public var ownsDaily: Bool { Store.dailyIsFree }
     public func owns(pack id: String) -> Bool {
         guard let p = Store.product(id) else { return false }
         return p.kind == .pack ? (owned.contains(id) || unlockedAll) : owned.contains(id)

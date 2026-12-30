@@ -27,16 +27,16 @@ final class CloudTests: XCTestCase {
         for _ in 0..<2 { x1.useHint(on: nil) }
         x2.claim("first-fold", save: s)                                                      // the same achievement claimed on the other device, apart
         for _ in 0..<3 { x2.buy("h10", receipt: "tx2-\(x2.receipts.count)"); x2.useHint(on: nil) }  // 3 packs of 10 bought on B, 3 spent
-        XCTAssertEqual(x1.hints, 35); XCTAssertEqual(x2.hints, 2 + 30 - 3)
+        XCTAssertEqual(x1.hints, 3 + 35 + 2 - 2); XCTAssertEqual(x2.hints, 3 + 2 + 30 - 3)
         let m1 = Extras.merge(x1, x2), m2 = Extras.merge(x2, x1)
-        XCTAssertEqual(m1.hints, 35 + 30 + 2 - 5, "the claim is paid once, everything bought is in, everything spent is out"); XCTAssertEqual(m1.hints, m2.hints, "the same from either side")
+        XCTAssertEqual(m1.hints, 3 + 35 + 30 + 2 - 5, "the 3 to start with once, the claim is paid once, everything bought is in, everything spent is out"); XCTAssertEqual(m1.hints, m2.hints, "the same from either side")
         XCTAssertEqual(Extras.merge(m1, x2).hints, m1.hints); XCTAssertEqual(Extras.merge(m1, m1), m1)
         XCTAssertEqual(m1.device, a); XCTAssertEqual(m2.device, b, "settings and device stay each device's own")
         var y1 = Extras(), y2 = Extras(); y1.device = a; y2.device = b; y1.buy("h10", receipt: "same"); y2.buy("h10", receipt: "same")
-        XCTAssertEqual(Extras.merge(y1, y2).hints, 10, "one transaction, seen by both, pays once")
-        var g1 = Extras(), g2 = Extras(); g1.device = a; g2.device = b; g1.claimFeedbackGift(); g2.claimFeedbackGift(); XCTAssertEqual(Extras.merge(g1, g2).hints, 3)
+        XCTAssertEqual(Extras.merge(y1, y2).hints, 13, "one transaction, seen by both, pays once")
+        var g1 = Extras(), g2 = Extras(); g1.device = a; g2.device = b; g1.claimFeedbackGift(); g2.claimFeedbackGift(); XCTAssertEqual(Extras.merge(g1, g2).hints, 6)
         var z1 = Extras(), z2 = Extras(); z1.device = a; z2.device = b; z1.buy("h10", receipt: "t"); z2.buy("h10", receipt: "t"); z1.useHint(on: nil); z2.useHint(on: nil); z2.useHint(on: nil)
-        XCTAssertEqual(Extras.merge(z1, z2).hints, 7)
+        XCTAssertEqual(Extras.merge(z1, z2).hints, 10)
         var o1 = Extras(), o2 = Extras(); o1.device = a; o2.device = b; o1.buy("crease", receipt: "c"); o2.hinted = [3]; XCTAssertEqual(Extras.merge(o1, o2).owned, ["crease"]); XCTAssertEqual(Extras.merge(o1, o2).hinted, [3])
     }
 

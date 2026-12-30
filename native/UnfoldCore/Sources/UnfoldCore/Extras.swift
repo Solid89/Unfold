@@ -5,8 +5,8 @@ import Foundation
 
 public struct Extras: Codable, Equatable {
     public static let key = "unfold-extras-1"
-    /// What a new player starts with. Today's web game has no credits (a hint costs a star); this is not decided yet.
-    public static let startingHints = 0
+    /// What a new player starts with (Kelly, Dec 30, 2026). The web game has no credits; there a hint costs a star.
+    public static let startingHints = 3
     /// what "Tell us what you think" pays, once
     public static let feedbackHints = 3
 

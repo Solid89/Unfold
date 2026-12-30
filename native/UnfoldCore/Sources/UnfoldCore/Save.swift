@@ -6,8 +6,11 @@
 import Foundation
 
 public enum Stars {
+    /// The star rule of the app (Kelly, Dec 30, 2026): a hint costs a hint credit and NOTHING else, so a hint no longer takes a star ("no double charge").
+    public static func earned(moves: Int, par: Int, paintCount: Int) -> Int { worth(moves: moves, par: par, paintCount: paintCount, hinted: false) }
     /// 1 to 3 stars for a finished puzzle. Each move over par costs a star (two over on boards of five or more colours),
-    /// using a hint costs one more, and a win is never worth less than one. (`worth` in game/app.js)
+    /// using a hint costs one more, and a win is never worth less than one. (`worth` in game/app.js, kept as the web game has it so the golden file
+    /// still checks; the app uses `earned`, where a hint costs a credit instead of a star.)
     public static func worth(moves: Int, par: Int, paintCount: Int, hinted: Bool) -> Int {
         let over = moves - par
         return max(1, 3 - (over > (paintCount <= 4 ? 1 : 2) ? 2 : over > 0 ? 1 : 0) - (hinted ? 1 : 0))
