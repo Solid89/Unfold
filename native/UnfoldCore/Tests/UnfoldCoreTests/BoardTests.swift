@@ -74,14 +74,14 @@ final class BoardTests: XCTestCase {
             XCTAssertEqual(s.count, 6)
             for (a, e) in zip(s, f.strips) {
                 XCTAssertEqual(a.front, e.front); XCTAssertEqual(a.light, e.li, accuracy: 1e-5)
-                for (p, q) in zip(a.q, e.q) { XCTAssertEqual([p.x, p.y, p.shadowX, p.shadowY].map { ($0 * 1e6).rounded() / 1e6 }, q, accuracy: 1e-4) }
+                for (p, q) in zip(a.q, e.q) { for (x, y) in zip([p.x, p.y, p.shadowX, p.shadowY], q) { XCTAssertEqual(x, y, accuracy: 1e-4) } }
             }
         }
     }
 
     func testPacingAndPoses() {
         let (g, d) = Flap.timing(far: 5); XCTAssertEqual(g, 230); XCTAssertEqual(d, 437, accuracy: 1e-9)
-        XCTAssertEqual(Flap.timing(far: 20).gap, 2700.0 / 21, accuracy: 1e-9); XCTAssertEqual(Flap.timing(far: 0, pace: 2).duration, 300.0 / 2 < 230 * 1.9 / 2 ? 230 * 1.9 / 2 : 150, accuracy: 1e-9)
+        XCTAssertEqual(Flap.timing(far: 20).gap, 2700.0 / 21, accuracy: 1e-9); XCTAssertEqual(Flap.timing(far: 0, pace: 2).gap, 115); XCTAssertEqual(Flap.timing(far: 0, pace: 2).duration, 218.5, accuracy: 1e-9)
         let open0 = Flap.pose(progress: 0, folding: false), open1 = Flap.pose(progress: 1, folding: false), fold1 = Flap.pose(progress: 1, folding: true)
         XCTAssertEqual(open0.th, 0, accuracy: 1e-12); XCTAssertEqual(open1.th, Double.pi * 0.9 * (1 - (0.3 + 0.7)), accuracy: 1e-9)
         XCTAssertEqual(fold1.th, Double.pi * 0.985, accuracy: 1e-9); XCTAssertEqual(Flap.pose(progress: 0.5, folding: true).curl, -0.9, accuracy: 1e-9)
@@ -90,7 +90,8 @@ final class BoardTests: XCTestCase {
     func testStartTimesFollowTheRipple() throws {
         let b = try board(0), region = Array(Set([100] + Engine.touched(b, b.col, 100))).sorted(), w = Geometry.walk(b, start: 100, inside: region)
         let (gap, _) = Flap.timing(far: w.map { $0.d }.max()!), t = Flap.starts(w, gap: gap)
-        XCTAssertEqual(t[0], 0); XCTAssertTrue(zip(w, t).allSatisfy { $0.0.d == 0 || t[w.firstIndex { n in n.i == $0.0.par }!] + gap == $0.1 })
+        XCTAssertEqual(t[0], 0)
+        for (k, n) in w.enumerated() where n.par >= 0 { let p = w.firstIndex { $0.i == n.par }!; XCTAssertEqual(t[k], t[p] + gap, accuracy: 1e-9) }
         XCTAssertEqual(Flap.starts(w, gap: gap, wait: 100).first, 100)
     }
 
