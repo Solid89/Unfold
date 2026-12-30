@@ -10,12 +10,12 @@
 body.skin, body.menu, body.lvls, body.day, body.day {
   /* colours sampled from the artwork */
   --washi: #f1e6cf; --sk-ink: #26262f; --ink-soft: #5a4f43; --gold: #d3a63c; --gold-deep: #9a7420;
-  --indigo: #2a4268; --sage: #7d8c5e; --terracotta: #c4705f; --rose: #d99a8c; --seal: #a8412b; --wood: #5a3622;
+  --indigo: #2a4268; --sage: #7d8c5e; --terracotta: #c4705f; --rose: #d99a8c; --seal: #a8412b; --wood: #3a2320;
   --display: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
   --text: "Shippori Mincho", "Hiragino Mincho ProN", Georgia, serif;
 }
 
-body.skin { background: #5a3622 url(art/wood.jpg) 0 0 / 640px; font-family: var(--text); color: var(--sk-ink) }
+body.skin { background: #3a2320 url(art/wood.jpg) 0 0 / 640px; font-family: var(--text); color: var(--sk-ink) }
 body.skin::before { content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
   background: linear-gradient(115deg, #ffd8982e 0 12%, transparent 12% 20%, #ffd8981f 20% 27%, transparent 27% 60%, #ffd8981a 60% 66%, transparent 66%), radial-gradient(120% 70% at 15% 0%, #ffe0a640, transparent 60%) }
 body.skin .play { position: relative; z-index: 1; color: var(--washi) }
@@ -65,7 +65,7 @@ body.skin .dlg:focus-visible { outline: none }
 /* ================= menu (home) and level select =================
    The real home and levels screens, dressed in the design: the wooden table, paper sheets and tabs, wax seals on levels not reached yet.
    Classes menu / lvls are put on body by app.js while those screens are open. */
-body.menu, body.lvls, body.day { background: #5a3622 url(art/wood.jpg) 0 0 / 640px; font-family: var(--text); color: var(--washi) }
+body.menu, body.lvls, body.day { background: #3a2320 url(art/wood.jpg) 0 0 / 640px; font-family: var(--text); color: var(--washi) }
 body.menu::before, body.lvls::before, body.day::before { content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
   background: linear-gradient(115deg, #ffd8982e 0 12%, transparent 12% 20%, #ffd8981f 20% 27%, transparent 27% 60%, #ffd8981a 60% 66%, transparent 66%), radial-gradient(120% 70% at 15% 0%, #ffe0a640, transparent 60%) }
 body.menu #app, body.lvls #app, body.day #app { position: relative; z-index: 1 }
@@ -91,7 +91,7 @@ body.menu .btn { background: none; box-shadow: none; border: solid transparent; 
 body.menu .btn:active { transition: none; transform: translateY(3px) scale(.985); filter: drop-shadow(0 1px 2px #1a0d0699) brightness(.86) }
 body.menu .tile.plan { border-radius: 8px; border: 2px solid #c9a95c; box-shadow: 0 6px 10px #1a0d0680 }
 body.menu .bonus { font-family: var(--display); font-weight: 700; font-size: 28px; line-height: 1.1; color: #f6ecd6; text-shadow: 0 2px 6px #1a0d06cc }
-body.menu #tabs, body.lvls #tabs, body.day #tabs { background: linear-gradient(#3a2415, #26150b); border-top: 2px solid #c9a95c; color: var(--washi); box-shadow: 0 -4px 10px #1a0d0699 }
+body.menu #tabs, body.lvls #tabs, body.day #tabs { background: linear-gradient(#2a1816, #1c0f0e); border-top: 2px solid #c9a95c; color: var(--washi); box-shadow: 0 -4px 10px #1a0d0699 }
 body.menu #tabs [aria-current], body.lvls #tabs [aria-current], body.day #tabs [aria-current] { color: #f1cf72 } body.menu #tabs [aria-current]::before, body.lvls #tabs [aria-current]::before, body.day #tabs [aria-current]::before { background: #d3a63c }
 body.menu #tabs button, body.lvls #tabs button, body.day #tabs button { font-family: var(--text) }
 /* level select */
@@ -135,14 +135,14 @@ body.day .tally .streak { display: inline-flex; align-items: center; gap: 6px }
 /* ================= settings (a popup over the menu): paper sheet from the shared popup rules above, plus its controls ================= */
 body.skin .dlg label { font: 700 22px/1.15 var(--display); color: var(--sk-ink); margin-top: 14px; gap: 8px }
 body.skin .dlg input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 34px; padding: 0; background: none; accent-color: var(--gold) }
-body.skin .dlg input[type=range]::-webkit-slider-runnable-track { height: 10px; border-radius: 5px; background: linear-gradient(#5a3622, #7a4e30); border: 1px solid #3a2415; box-shadow: inset 0 2px 3px #1a0d06aa, 0 1px 0 #c9a95c88 }
-body.skin .dlg input[type=range]::-moz-range-track { height: 8px; border-radius: 5px; background: linear-gradient(#5a3622, #7a4e30); border: 1px solid #3a2415; box-shadow: inset 0 2px 3px #1a0d06aa }
+body.skin .dlg input[type=range]::-webkit-slider-runnable-track { height: 10px; border-radius: 5px; background: linear-gradient(#3a2320, #5a3a34); border: 1px solid #2a1816; box-shadow: inset 0 2px 3px #1a0d06aa, 0 1px 0 #c9a95c88 }
+body.skin .dlg input[type=range]::-moz-range-track { height: 8px; border-radius: 5px; background: linear-gradient(#3a2320, #5a3a34); border: 1px solid #2a1816; box-shadow: inset 0 2px 3px #1a0d06aa }
 body.skin .dlg input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 34px; height: 34px; margin-top: -13px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #f6ecd6, #e0cfa8); border: 2px solid #c9a95c; box-shadow: 0 3px 4px #1a0d0699, inset 0 0 0 3px #f1e6cf }
 body.skin .dlg input[type=range]::-moz-range-thumb { width: 30px; height: 30px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #f6ecd6, #e0cfa8); border: 2px solid #c9a95c; box-shadow: 0 3px 4px #1a0d0699 }
 body.skin .dlg input[type=range]:active::-webkit-slider-thumb { background: radial-gradient(circle at 35% 30%, #d8c9a4, #bda97c); box-shadow: 0 1px 2px #1a0d06aa, inset 0 0 0 3px #d8c9a4; transform: translateY(1px) }
 body.skin .dlg input[type=range]:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; border-radius: 6px }
 body.skin .dlg .ends { font: 600 14px/1.2 var(--text); color: var(--ink-soft) }
-body.skin .dlg .keep { border-top: 2px dashed #7a4e3066 }
+body.skin .dlg .keep { border-top: 2px dashed #5a3a3466 }
 body.skin .dlg .keep h3, body.skin .dlg .keep h4 { font: 700 26px/1.1 var(--display); color: #7a2e1e }
 body.skin .dlg .keep p { font: 500 15px/1.35 var(--text) }
 body.skin .dlg .wipes button { font: 700 16px/1.2 var(--text); color: var(--sk-ink) }
