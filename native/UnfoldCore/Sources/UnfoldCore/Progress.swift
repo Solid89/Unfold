@@ -13,6 +13,9 @@ public struct PlayLevel: Equatable {
     public var daily = false, key: String?, weekday: Int?
     public var step: Int?               // the lesson step of a main-path level
     public var own: String?             // the id of a puzzle the player made
+    public init(id: String, name: String, src: String, par: Int, next: String? = nil, home: String = "", scene: String? = nil, tip: Tip? = nil, event: Bool = false, daily: Bool = false, key: String? = nil, weekday: Int? = nil, step: Int? = nil, own: String? = nil) {
+        self.id = id; self.name = name; self.src = src; self.par = par; self.next = next; self.home = home; self.scene = scene; self.tip = tip; self.event = event; self.daily = daily; self.key = key; self.weekday = weekday; self.step = step; self.own = own
+    }
 }
 
 public struct Progress {
