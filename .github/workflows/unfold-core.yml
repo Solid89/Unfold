@@ -16,8 +16,9 @@ jobs:
       - run: swift --version
       - name: Test (release build, so the solver runs at full speed)
         working-directory: native/UnfoldCore
+        shell: bash
         run: |
-          set -o pipefail 2>/dev/null || true
+          set -o pipefail
           swift test -c release 2>&1 | tail -150
   macos:
     if: github.event_name == 'workflow_dispatch'
