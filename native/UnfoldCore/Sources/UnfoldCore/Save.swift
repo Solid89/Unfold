@@ -126,7 +126,12 @@ public struct Save: Codable, Equatable {
 
     // MARK: merging two copies of the save (two devices, or the browser and the app). Nothing earned on either side is lost.
 
-    private static let mx: (Int, Int) -> Int = { Swift.max($0, $1) }, mn: (Int, Int) -> Int = { Swift.min($0, $1) }
+    /// counts that only grow (stars, days, folds...) keep the larger value of the two sides; `fewest` keeps the smaller (best move counts)
+    private static func counts(_ a: [String: Int], _ b: [String: Int], fewest: Bool = false) -> [String: Int] {
+        var o = a
+        for (k, v) in b { if let x = o[k] { o[k] = fewest ? Swift.min(x, v) : Swift.max(x, v) } else { o[k] = v } }
+        return o
+    }
     private static func top2<V>(_ a: [String: V], _ b: [String: V], _ pick: (V, V) -> V) -> [String: V] {
         var o = a; for (k, v) in b { o[k] = o[k].map { pick($0, v) } ?? v }; return o
     }
@@ -138,11 +143,11 @@ public struct Save: Codable, Equatable {
             var m = newer; m.mine = top2(older.mine, newer.mine) { x, y in (y.at ?? 0) >= (x.at ?? 0) ? y : x }; return m
         }
         var m = (b.at > a.at) ? b : a
-        m.stars = top2(a.stars, b.stars, mx); m.days = top2(a.days, b.days, mx); m.best = top2(a.best, b.best, mn); m.on = top2(a.on, b.on, mx)
-        m.folds = max(a.folds, b.folds); m.whole = top2(a.whole ?? [:], b.whole ?? [:], mx)
+        m.stars = counts(a.stars, b.stars); m.days = counts(a.days, b.days); m.best = counts(a.best, b.best, fewest: true); m.on = counts(a.on, b.on)
+        m.folds = max(a.folds, b.folds); m.whole = counts(a.whole ?? [:], b.whole ?? [:])
         m.naps = top2(a.naps, b.naps) { x, y in var r = (y.at ?? 0) > (x.at ?? 0) ? y : x; r.all = x.all.merging(y.all) { _, new in new }; return r }
         m.mine = top2(a.mine, b.mine) { x, y in (y.at ?? 0) > (x.at ?? 0) ? y : x }
-        m.open = top2(a.open, b.open, mx); m.treats = top2(a.treats, b.treats, mx); m.last = max(a.last, b.last)
+        m.open = counts(a.open, b.open); m.treats = counts(a.treats, b.treats); m.last = max(a.last, b.last)
         m.first = (a.first ?? []).count >= (b.first ?? []).count ? (a.first ?? []) : b.first
         if let units = unitsOf {
             let got = m.allot(unitsOf: units)

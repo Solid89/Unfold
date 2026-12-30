@@ -66,13 +66,18 @@ final class SaveTests: XCTestCase {
     }
 
     func testAFinishedFigureStaysFinishedAfterAMerge() {
+        // a folded the garden first and finished it (8 wins); b folded the shapes first with few wins and has the longer order,
+        // so the merged lineup puts the shapes first and would take the garden's units away: the garden is marked whole instead
         var a = Save(), b = Save()
-        a.stars = Dictionary(uniqueKeysWithValues: (0..<10).map { ("go-\($0)", 3) })          // ten wins: the first figure (8 units) is done
-        b.stars = ["go-0": 3]
-        let units: (String) -> Int = { $0.hasSuffix("-2") ? 4 : 8 }
+        a.first = ["k-garden"]; a.stars = Dictionary(uniqueKeysWithValues: (0..<8).map { ("go-\($0)", 3) })
+        b.first = ["k-shapes", "k-garden"]; b.stars = ["go-0": 3]
+        let units: (String) -> Int = { _ in 8 }
+        XCTAssertEqual(a.allot(unitsOf: units)["k-garden"], 8)
         let m = Save.merge(a, b, unitsOf: units)
-        XCTAssertEqual(m.whole?["k-shapes"], 1)
-        XCTAssertEqual(m.allot(unitsOf: units)["k-shapes"], 8)
+        XCTAssertEqual(m.first, ["k-shapes", "k-garden"])
+        XCTAssertEqual(m.whole?["k-garden"], 1)
+        XCTAssertEqual(m.allot(unitsOf: units)["k-garden"], 8, "nothing that was finished on either side comes apart")
+        XCTAssertNil(Save.merge(a, b).whole?["k-garden"], "without the unit table the guard is skipped")
     }
 
     func testStreakCountsDaysInARowAndForgivesOneMissInSeven() {
