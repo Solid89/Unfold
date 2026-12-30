@@ -18,6 +18,12 @@
 <link rel="stylesheet" href="skin.css">
 </head>
 <body>
+<div class="boot" id="boot" style="--art:url(art/splash.webp)" role="status" aria-label="Loading Unfold">
+  <p class="boot-name">Unfold</p>
+  <div class="boot-line" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="boot-bar"><i id="boot-fill"></i></div>
+  <div class="boot-petals" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></div>
+</div>
+<script>(function () { var b = document.getElementById('boot'), q = location.search, seen = false; try { seen = sessionStorage.getItem('unfold-booted') === '1'; } catch (e) { } if ((navigator.webdriver && !/[?&]boot\b/.test(q)) || /[?&]noboot\b/.test(q) || (seen && !/[?&]boot\b/.test(q))) b.hidden = true; })();</script>
 <main id="app"></main>
 <nav id="tabs" aria-label="Main"></nav>
 <div id="modal" hidden></div>
@@ -39,6 +45,7 @@
 <script src="papers.js"></script>
 <script src="kusudama.js"></script>
 <script src="native.js"></script>
+<script src="howto.js"></script>
 <script src="audio.js"></script>
 <script src="fold.js"></script>
 <script src="shapes.js"></script>
@@ -47,5 +54,6 @@
 <script src="mural.js"></script>
 <script src="maker.js"></script>
 <script src="app.js"></script>
+<script src="boot.js"></script>
 </body>
 </html>

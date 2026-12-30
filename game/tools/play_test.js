@@ -1,7 +1,7 @@
 // Plays the real game in a phone-sized browser. Needs Playwright. node play_test.js [folder for screenshots]
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), D = path.join(__dirname, '..'), O = process.argv[2], E = require('../engine'), L = require('../levels'), X = require('../extra'), LAD = (require('../more'), require('../ladder')).flatMap(s => s.levels.map(l => l[0]));
 const T = { html: 'text/html', js: 'text/javascript', css: 'text/css', jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp', woff2: 'font/woff2', m4a: 'audio/mp4', webmanifest: 'application/manifest+json' };
-const sv = http.createServer((q, r) => { const f = D + (q.url === '/' ? '/index.html' : q.url); try { const b = fs.readFileSync(f); r.setHeader('content-type', T[f.split('.').pop()]); r.end(b); } catch { r.statusCode = 404; r.end(); } }).listen(0);
+const sv = http.createServer((q, r) => { const u = q.url.split('?')[0], f = D + (u === '/' ? '/index.html' : u); try { const b = fs.readFileSync(f); r.setHeader('content-type', T[f.split('.').pop()]); r.end(b); } catch { r.statusCode = 404; r.end(); } }).listen(0);
 const day = n => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const go = (n, k = 3) => Object.fromEntries(Array.from({ length: n }, (_, i) => ['go-' + i, k]));
 const stars = n => { const s = {}; for (const w of L.WORLDS) for (let i = 0; i < 6; i++) if (n >= 3) { s[`${w.id}-${i}`] = 3; n -= 3; } return s; };
@@ -155,6 +155,42 @@ const stars = n => { const s = {}; for (const w of L.WORLDS) for (let i = 0; i <
     part('cleaning leaves no trace', {}, async h => {
       const r = await h.p.evaluate(() => { const A = Native.clean({ stars: {}, naps: { 'go-0': { c: 'C', all: { C: 3 } } }, mine: { pab: { gone: 1, at: 5 } } }), B = Native.clean({ stars: {} }); return { a: [Object.keys(A.naps).length, Object.keys(A.mine).length], b: [Object.keys(B.naps).length, Object.keys(B.mine).length] }; });
       ok('the backup keeps its own naps and puzzles', r.a[0] === 1 && r.a[1] === 1, JSON.stringify(r)); ok('the next one starts empty', r.b[0] === 0 && r.b[1] === 0, JSON.stringify(r));
+    }),
+    // the title page and How to play: forced on (?boot&how), because automated runs skip both
+    part('title page and how to play', {}, async h => {
+      const url = new URL(h.p.url()); await h.p.goto(url.origin + '/?boot&how'); await h.p.waitForSelector('#boot:not([hidden])');
+      ok('the title page shows first', await h.p.isVisible('#boot') && /Unfold/.test(await h.p.innerText('#boot')) && await h.p.getAttribute('#boot-bar', 'role') === 'progressbar');
+      await h.p.waitForTimeout(400); const mid = +await h.p.getAttribute('#boot-bar', 'aria-valuenow'); ok('its line fills as files arrive', mid >= 0 && mid <= 100, String(mid)); await h.shot('title');
+      ok('it covers the whole screen and takes taps', await h.p.evaluate(() => { const e = document.elementFromPoint(innerWidth / 2, innerHeight / 2); return !!e.closest('#boot'); }));
+      await h.p.waitForSelector('.how', { timeout: 9000 }); ok('the title page goes away by itself', await h.p.evaluate(() => document.getElementById('boot').hidden));
+      ok('a new player gets four panels', await h.p.locator('.how-slide').count() === 4 && /1 of 4/.test(await h.p.innerText('.how-n') || await h.p.textContent('.how-n')), await h.p.textContent('.how-n')); await h.p.waitForTimeout(500); await h.shot('how-1');
+      ok('the game behind cannot be reached', await h.p.evaluate(() => document.getElementById('app').inert));
+      const imgs = await h.p.evaluate(() => [...document.querySelectorAll('.how-slide img')].map(i => i.complete && i.naturalWidth > 100)); ok('all four pictures load', imgs.every(Boolean));
+      const box = await h.p.locator('.how-view').boundingBox(), vp = h.p.viewportSize(); ok('the panel fits the screen', box.x >= 0 && box.y >= 0 && box.x + box.width <= vp.width + 1 && box.y + box.height <= vp.height + 1, JSON.stringify(box));
+      await h.p.click('[data-how-next]'); await h.p.waitForTimeout(450); ok('Next moves on', /2 of 4/.test(await h.p.textContent('.how-n'))); await h.shot('how-2');
+      await h.p.keyboard.press('ArrowRight'); await h.p.keyboard.press('ArrowLeft'); await h.p.waitForTimeout(100); ok('arrow keys work', /2 of 4/.test(await h.p.textContent('.how-n')));
+      await h.p.click('[data-how-next]'); await h.p.click('[data-how-next]'); await h.p.waitForTimeout(450); ok('the last panel offers to start', /Start folding/.test(await h.p.innerText('[data-how-next]')) && await h.p.locator('[data-how-skip]').isHidden()); await h.shot('how-4');
+      await h.p.click('[data-how-next]'); await h.p.waitForTimeout(200); ok('Start folding closes it and gives the game back', await h.p.locator('.how').count() === 0 && !(await h.p.evaluate(() => document.getElementById('app').inert)));
+      ok('and it is remembered', await h.p.evaluate(() => localStorage.getItem('unfold-how') === '1'));
+      await h.p.goto(url.origin + '/?how'); await h.p.waitForSelector('.land'); await h.p.waitForTimeout(600); ok('it does not come back on its own', await h.p.locator('.how').count() === 0);
+      await h.p.click('[data-settings]'); await h.p.click('[data-howto]'); await h.p.waitForSelector('.how'); ok('Settings can open it again', await h.p.locator('.how').count() === 1 && /Done|Next/.test(await h.p.innerText('[data-how-next]')));
+      await h.p.keyboard.press('Escape'); await h.p.waitForTimeout(150); ok('Escape closes it', await h.p.locator('.how').count() === 0);
+      ok('the game stays as it was', JSON.stringify(Object.keys(await h.save()).sort()).includes('pace'));
+    }),
+    part('how to play: skipping, swiping, and a player who has played', { v: 7, stars: { 'go-0': 3 } }, async h => {
+      const url = new URL(h.p.url()); await h.p.goto(url.origin + '/?how'); await h.p.waitForSelector('.land'); await h.p.waitForTimeout(700); ok('a player who has played is not shown it', await h.p.locator('.how').count() === 0);
+      await h.p.evaluate(() => { localStorage.removeItem('unfold-how'); Howto.open(false); }); await h.p.waitForSelector('.how'); const b = await h.p.locator('.how-view').boundingBox();
+      await h.p.mouse.move(b.x + b.width * .8, b.y + b.height * .4); await h.p.mouse.down(); await h.p.mouse.move(b.x + b.width * .2, b.y + b.height * .4, { steps: 4 }); await h.p.mouse.up(); await h.p.waitForTimeout(450); ok('a swipe turns the page', /2 of 4/.test(await h.p.textContent('.how-n')));
+      await h.p.click('[data-how-skip]'); await h.p.waitForTimeout(150); ok('Skip closes it, and counts as seen', await h.p.locator('.how').count() === 0 && await h.p.evaluate(() => localStorage.getItem('unfold-how') === '1'));
+    }, { width: 390, height: 844, touch: true }),
+    part('how to play fits a small phone', { v: 7, stars: {} }, async h => {
+      await h.p.evaluate(() => { localStorage.removeItem('unfold-how'); Howto.open(false); }); await h.p.waitForSelector('.how'); await h.p.waitForTimeout(300);
+      const fit = await h.p.evaluate(() => [...document.querySelectorAll('.how-slide figcaption')].every(c => c.scrollHeight <= c.clientHeight + 1)); ok('every caption fits its strip on a 320 by 568 screen', fit);
+      const v = await h.p.locator('.how-view').boundingBox(), g = await h.p.locator('.how-go').boundingBox(); ok('the panel and the buttons both fit', v.y + v.height <= g.y + 1 && g.y + g.height <= 568 && v.x >= 0 && v.x + v.width <= 320);
+    }, { width: 320, height: 568 }),
+    part('title page: a slow file cannot trap anyone', {}, async h => {
+      await h.p.route('**/art/crane.webp', r => new Promise(() => { })); const url = new URL(h.p.url()); const t0 = Date.now(); await h.p.goto(url.origin + '/?boot', { waitUntil: 'commit' }); await h.p.waitForSelector('#boot:not([hidden])');
+      await h.p.waitForFunction(() => document.getElementById('boot').hidden, null, { timeout: 12000 }); const took = Date.now() - t0; ok('it leaves after at most about seven seconds', took < 9500 && took > 5000, String(took));
     }),
     part('reset in a puzzle', { v: 7, stars: go(6) }, async h => { await h.go('play-go-5'); if (await h.p.locator('[data-close]').count()) await h.p.click('[data-close]'); await h.p.click('[data-pick] >> nth=1'); await h.p.locator('#cv').tap(); await h.p.waitForTimeout(300); await h.p.click('[data-settings]'); await h.p.click('[data-reset]'); await h.p.waitForTimeout(400); for (let i = 0; i < 4; i++) await h.p.locator('[data-hold]').tap(); await h.p.waitForTimeout(700); ok('quick taps with a finger do nothing', Object.keys((await h.save()).stars).length === 6 && await h.p.locator('[data-hold]').count() === 1); const c = await h.p.context().newCDPSession(h.p), b = await h.p.locator('[data-hold]').boundingBox(), at = { x: b.x + 40, y: b.y + 20 }; await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] }); await h.p.waitForTimeout(5000); await c.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await h.p.waitForSelector('.dlg [data-go=""]'); await h.p.click('.dlg [data-go=""]'); await h.p.waitForSelector('.land'); ok('a held finger resets, and leads to the front page', /Level 1\b/.test(await h.p.innerText('.next')) && await h.p.evaluate(() => localStorage.getItem('unfold-now') === null)); }, { width: 390, height: 844, touch: 1 }),
     part('inside the app', { v: 7, stars: go(6) }, async h => {
