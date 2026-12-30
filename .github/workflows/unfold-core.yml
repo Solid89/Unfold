@@ -15,4 +15,6 @@ jobs:
         run: swift --version
       - name: Test (release build, so the solver runs at full speed)
         working-directory: native/UnfoldCore
-        run: swift test -c release 2>&1 | tail -80
+        run: |
+          set -o pipefail
+          swift test -c release 2>&1 | tail -120

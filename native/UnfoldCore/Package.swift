@@ -1,4 +1,4 @@
-// swift-tools-version: 5.10
+// swift-tools-version: 6.0
 import PackageDescription
 
 // UnfoldCore: the game's rules with no screens. Step 1 of the native build.
@@ -10,5 +10,6 @@ let package = Package(
     targets: [
         .target(name: "UnfoldCore"),
         .testTarget(name: "UnfoldCoreTests", dependencies: ["UnfoldCore"]),
-    ]
+    ],
+    swiftLanguageModes: [.v5]
 )
