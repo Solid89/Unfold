@@ -10,7 +10,7 @@ text or a packed `raw:` string, the area graph, playing a move (with gold, traci
 32-bit wrapping behaviour the JavaScript had (`Math.imul`, shifts, `| 0`).
 
 `Tests/` replays `../golden/*.json` (what the JavaScript computes): build, play, solve, hint and all 762 daily boards.
-Run on a Mac with `cd native/UnfoldCore && swift test -c release`. The GitHub workflow `UnfoldCore` runs it on every push to `assembly` in the official Swift 6.1 Linux image (macOS runners were out of capacity; the same workflow has a macOS job you can start by hand). Result so far: 7 tests, 0 failures: all 300 puzzles build, play, solve and hint exactly as the JavaScript does, and all 762 daily boards match.
+Run on a Mac with `cd native/UnfoldCore && swift test -c release`. The GitHub workflow `UnfoldCore` runs it on every push to `assembly` in the official Swift 6.1 Linux image (macOS runners were out of capacity; the same workflow has a macOS job you can start by hand). Result so far: 19 tests, 0 failures: all 300 puzzles build, play, solve and hint exactly as the JavaScript does, all 762 daily boards match, and the saves and star rule pass.
 
 Not here yet: saves format, stars/par thresholds, lessons, puzzle data as files (the 300 puzzles are read from the golden file
 for now), mural pieces, origami and collection data. They are the next pieces of step 1.

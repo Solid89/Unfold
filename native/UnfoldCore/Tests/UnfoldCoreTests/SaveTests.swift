@@ -26,6 +26,12 @@ final class SaveTests: XCTestCase {
         XCTAssertEqual(s.on, ["2026-12-05": 1], "old saves: every daily was played on its day")
     }
 
+    func testANewGameIsAtTheCurrentVersion() throws {
+        XCTAssertEqual(Save().v, Save.currentVersion)
+        XCTAssertTrue(try Save().encoded().contains(#"\"v\":7"#))
+        XCTAssertNil(try Save.decode(#"{\"stars\":{}}"#).v, "a save with no version stays unversioned")
+    }
+
     func testWinsTotalsAndNextLevel() {
         var s = Save(); s.stars = ["go-0": 3, "go-1": 2, "go-2": 0]; s.days = ["2026-12-01": 1]
         XCTAssertEqual(s.totalStars, 6); XCTAssertEqual(s.wins, 3); XCTAssertEqual(s.upTo(levels: 300), 2)

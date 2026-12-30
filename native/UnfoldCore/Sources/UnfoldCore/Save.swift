@@ -45,7 +45,8 @@ public struct Save: Codable, Equatable {
     public var whole: [String: Int]?
     public var first: [String]?
 
-    public init() {}
+    /// a new game starts at the newest version, so the web game does not run its old-save migrations on it
+    public init() { v = Save.currentVersion }
 
     private enum K: String, CodingKey { case v, stars, best, days, on, naps, mine, open, treats, last, folds, back, era, pace, music, fx, cloth, at, draft, whole, first }
     public init(from d: Decoder) throws {
