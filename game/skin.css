@@ -34,7 +34,7 @@ body.skin .stacks button:active { transition: none; filter: brightness(.82) }
 /* the three tools are paper tabs */
 body.skin .tools { gap: 6px; align-items: stretch }
 body.skin .tools .btn { flex: 1; min-width: 0; height: 56px; padding: 0 22px; border: solid transparent; border-width: 0 22px; background: none; box-shadow: none; border-radius: 0; color: var(--sk-ink);
-  font: 700 19px/56px var(--display); white-space: nowrap; border-image: url(art/tab-cream.webp) 0 86 0 86 fill / 0 22px 0 22px stretch; filter: drop-shadow(0 4px 4px #1a0d0666); transition: transform .14s, filter .14s }
+  font: 700 19px/56px var(--display); white-space: nowrap; border-image: image-set(url(art/tab-cream.webp) 1x, url(art/tab-cream@2x.webp) 2x) 0 86 0 86 fill / 0 22px 0 22px stretch; filter: drop-shadow(0 4px 4px #1a0d0666); transition: transform .14s, filter .14s }
 body.skin .tools .btn:active:not(:disabled) { transition: none; transform: translateY(3px) scale(.985); filter: drop-shadow(0 1px 2px #1a0d0699) brightness(.86) }
 body.skin .tools .btn:disabled { opacity: 1; filter: drop-shadow(0 3px 3px #1a0d0655) brightness(.78) saturate(.7) }
 body.skin .tools .btn:disabled::after { content: ''; }
@@ -46,15 +46,15 @@ body.skin .tools .btn[data-hint] { flex: 1.7 1 0; font-size: 16px; padding: 0 8p
 body.skin #modal { background: #1a0d068c }
 /* the paper sheet and its shadow sit on their own still layer behind the content, so a figure turning inside the card does not make the browser redraw the shadow every frame */
 body.skin .dlg { color: var(--sk-ink); background: none; box-shadow: none; border: 0; padding: 40px 36px; font-family: var(--text); position: relative; isolation: isolate }
-body.skin .dlg::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; border: 44px solid transparent; border-image: url(art/sheet.webp) 100 fill / 44px stretch; filter: drop-shadow(0 8px 10px #1a0d0680) }
+body.skin .dlg::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; border: 44px solid transparent; border-image: image-set(url(art/sheet.webp) 1x, url(art/sheet@2x.webp) 2x) 100 fill / 44px stretch; filter: drop-shadow(0 8px 10px #1a0d0680) }
 /* a tiled paper grain over the stretched middle hides the stretching on tall sheets; it only darkens (multiply), never lightens */
 body.skin .dlg::after { content: ""; position: absolute; inset: 12px 12px 12px 12px; z-index: -1; pointer-events: none; background: url(tex/cotton.webp) 0 0 / 260px; mix-blend-mode: multiply; opacity: .55 }
 body.skin .dlg:focus, body.skin .dlg:focus-visible { box-shadow: none }
 body.skin .dlg h2, body.skin .dlg h3 { font: 700 34px/1.05 var(--display); color: #7a2e1e; margin: 4px 0 6px }
 body.skin .dlg p { font: 500 16px/1.45 var(--text) }
 body.skin .dlg .go { background: none; position: static; margin: 14px 0 0 !important; padding: 0; gap: 8px }
-body.skin .dlg .btn { height: 56px; padding: 0 20px; border: solid transparent; border-width: 0 20px; background: none; box-shadow: none; border-radius: 0; color: var(--sk-ink); font: 700 20px/56px var(--display); white-space: nowrap; border-image: url(art/tab-rose.webp) 0 86 0 86 fill / 0 20px 0 20px stretch; filter: drop-shadow(0 4px 4px #1a0d0666); transition: transform .14s, filter .14s }
-body.skin .dlg .btn.alt { border-image-source: url(art/tab-cream.webp) }
+body.skin .dlg .btn { height: 56px; padding: 0 20px; border: solid transparent; border-width: 0 20px; background: none; box-shadow: none; border-radius: 0; color: var(--sk-ink); font: 700 20px/56px var(--display); white-space: nowrap; border-image: image-set(url(art/tab-rose.webp) 1x, url(art/tab-rose@2x.webp) 2x) 0 86 0 86 fill / 0 20px 0 20px stretch; filter: drop-shadow(0 4px 4px #1a0d0666); transition: transform .14s, filter .14s }
+body.skin .dlg .btn.alt { border-image-source: image-set(url(art/tab-cream.webp) 1x, url(art/tab-cream@2x.webp) 2x) }
 body.skin .dlg .btn:active { transition: none; transform: translateY(3px) scale(.985); filter: drop-shadow(0 1px 2px #1a0d0699) brightness(.86) }
 body.skin .dlg .gift { background: none }
 body.skin .dlg .loot, body.skin .dlg .loot p, body.skin .dlg .loot small, body.skin .dlg .loot b, body.skin .dlg .gift p, body.skin .dlg .gift small, body.skin .dlg .gift b { color: var(--sk-ink) }
@@ -78,16 +78,16 @@ body.menu .sky { background: none; color: var(--washi) }
 body.menu .sky .flake { display: none }
 body.menu .total { font: 700 24px/1 var(--display); text-shadow: 0 2px 6px #1a0d06cc }
 body.menu .sky h1 { font: 700 clamp(60px, 19vw, 104px)/.95 var(--display); letter-spacing: .01em; color: #f6ecd6; text-shadow: 0 2px 0 #7a5a2a, 0 4px 14px #1a0d06cc; position: relative; margin: 10px 0 6px }
-body.menu .sky h1::after { content: ''; position: absolute; right: -4px; top: -26px; width: clamp(96px, 30vw, 150px); aspect-ratio: 1; background: url(art/crane.webp) center / contain no-repeat; filter: drop-shadow(0 6px 6px #1a0d0699); pointer-events: none }
+body.menu .sky h1::after { content: ''; position: absolute; right: -4px; top: -26px; width: clamp(96px, 30vw, 150px); aspect-ratio: 1; background: image-set(url(art/crane.webp) 1x, url(art/crane@2x.webp) 2x) center / contain no-repeat; filter: drop-shadow(0 6px 6px #1a0d0699); pointer-events: none }
 body.menu .sky .lead { font: 600 17px/1.4 var(--text); text-shadow: 0 1px 4px #1a0d06 }
 body.menu .tile.paper { background: none; box-shadow: none; border-radius: 0; color: var(--sk-ink) }
-body.menu .tile.next { border: 34px solid transparent; border-image: url(art/sheet.webp) 100 fill / 34px stretch; padding: 0; filter: drop-shadow(0 8px 10px #1a0d0680) }
+body.menu .tile.next { border: 34px solid transparent; border-image: image-set(url(art/sheet.webp) 1x, url(art/sheet@2x.webp) 2x) 100 fill / 34px stretch; padding: 0; filter: drop-shadow(0 8px 10px #1a0d0680) }
 body.menu .tile.next h2 { font-family: var(--display); font-weight: 700; line-height: 1.05; color: #7a2e1e }
 body.menu .tile.next p { font-family: var(--text); font-weight: 500 }
-body.menu .tile.slim { border: solid transparent; border-width: 0 20px; border-image: url(art/tab-cream.webp) 0 86 0 86 fill / 0 20px 0 20px stretch; padding: 10px 0 12px; min-height: 76px; filter: drop-shadow(0 4px 4px #1a0d0666); transition: transform .14s, filter .14s }
+body.menu .tile.slim { border: solid transparent; border-width: 0 20px; border-image: image-set(url(art/tab-cream.webp) 1x, url(art/tab-cream@2x.webp) 2x) 0 86 0 86 fill / 0 20px 0 20px stretch; padding: 10px 0 12px; min-height: 76px; filter: drop-shadow(0 4px 4px #1a0d0666); transition: transform .14s, filter .14s }
 body.menu .tile.slim h3 { font: 700 20px/1.1 var(--display) } body.menu .tile.slim p { font: 500 13px/1.25 var(--text) }
 body.menu .tile.slim:active, body.menu .tile.next:active { transition: none; transform: translateY(3px) scale(.985); filter: drop-shadow(0 1px 2px #1a0d0699) brightness(.86) }
-body.menu .btn { background: none; box-shadow: none; border: solid transparent; border-width: 0 20px; border-radius: 0; height: 52px; padding: 0 14px; color: var(--sk-ink); font: 700 20px/52px var(--display); border-image: url(art/tab-rose.webp) 0 86 0 86 fill / 0 20px 0 20px stretch; filter: drop-shadow(0 3px 3px #1a0d0660) }
+body.menu .btn { background: none; box-shadow: none; border: solid transparent; border-width: 0 20px; border-radius: 0; height: 52px; padding: 0 14px; color: var(--sk-ink); font: 700 20px/52px var(--display); border-image: image-set(url(art/tab-rose.webp) 1x, url(art/tab-rose@2x.webp) 2x) 0 86 0 86 fill / 0 20px 0 20px stretch; filter: drop-shadow(0 3px 3px #1a0d0660) }
 body.menu .btn:active { transition: none; transform: translateY(3px) scale(.985); filter: drop-shadow(0 1px 2px #1a0d0699) brightness(.86) }
 body.menu .tile.plan { border-radius: 8px; border: 2px solid #c9a95c; box-shadow: 0 6px 10px #1a0d0680 }
 body.menu .bonus { font-family: var(--display); font-weight: 700; font-size: 28px; line-height: 1.1; color: #f6ecd6; text-shadow: 0 2px 6px #1a0d06cc }
@@ -100,7 +100,7 @@ body.lvls .head h2 { font: 700 40px/1 var(--display); text-shadow: 0 2px 6px #1a
 body.lvls .head p { font: 600 15px/1.3 var(--text); letter-spacing: .04em; text-shadow: 0 1px 4px #1a0d06cc }
 body.lvls .on-cloth { color: var(--washi) }
 body.lvls .steps h2 { font: 700 26px/1.1 var(--display); text-shadow: 0 2px 5px #1a0d06cc }
-body.lvls .steps .btn { background: none; box-shadow: none; border: solid transparent; border-width: 0 20px; border-radius: 0; height: 44px; padding: 0 8px; color: var(--sk-ink); font: 700 17px/44px var(--display); border-image: url(art/tab-cream.webp) 0 86 0 86 fill / 0 20px 0 20px stretch; filter: drop-shadow(0 3px 3px #1a0d0660) }
+body.lvls .steps .btn { background: none; box-shadow: none; border: solid transparent; border-width: 0 20px; border-radius: 0; height: 44px; padding: 0 8px; color: var(--sk-ink); font: 700 17px/44px var(--display); border-image: image-set(url(art/tab-cream.webp) 1x, url(art/tab-cream@2x.webp) 2x) 0 86 0 86 fill / 0 20px 0 20px stretch; filter: drop-shadow(0 3px 3px #1a0d0660) }
 body.lvls .steps .btn:active { transition: none; transform: translateY(3px) scale(.985); filter: drop-shadow(0 1px 2px #1a0d0699) brightness(.86) }
 body.lvls .shut { font: 600 16px/1.35 var(--text); color: var(--washi); opacity: .9; text-shadow: 0 1px 4px #1a0d06 }
 body.lvls .nums { gap: 4px; max-width: 600px }
@@ -122,10 +122,10 @@ body.day .wall .frame { box-shadow: 0 10px 18px #1a0d06aa, 0 2px 3px #1a0d06 }
 body.day .tally { font: 600 17px/1.4 var(--text); text-align: center; text-shadow: 0 1px 4px #1a0d06; display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap }
 body.day .tally .flame { width: 34px; height: 34px; object-fit: contain; filter: drop-shadow(0 2px 3px #1a0d06aa) }
 body.day .wall h2 { font: 700 28px/1.1 var(--display); color: #f6ecd6; text-shadow: 0 2px 6px #1a0d06cc }
-body.day .wall .btn { background: none; box-shadow: none; border: solid transparent; border-width: 0 22px; border-radius: 0; height: 56px; padding: 0 12px; color: var(--sk-ink); font: 700 20px/56px var(--display); white-space: nowrap; border-image: url(art/tab-rose.webp) 0 86 0 86 fill / 0 22px 0 22px stretch; filter: drop-shadow(0 4px 4px #1a0d0666) }
-body.day .wall .btn.alt { border-image-source: url(art/tab-cream.webp) }
+body.day .wall .btn { background: none; box-shadow: none; border: solid transparent; border-width: 0 22px; border-radius: 0; height: 56px; padding: 0 12px; color: var(--sk-ink); font: 700 20px/56px var(--display); white-space: nowrap; border-image: image-set(url(art/tab-rose.webp) 1x, url(art/tab-rose@2x.webp) 2x) 0 86 0 86 fill / 0 22px 0 22px stretch; filter: drop-shadow(0 4px 4px #1a0d0666) }
+body.day .wall .btn.alt { border-image-source: image-set(url(art/tab-cream.webp) 1x, url(art/tab-cream@2x.webp) 2x) }
 body.day .wall .btn:active { transition: none; transform: translateY(3px) scale(.985); filter: drop-shadow(0 1px 2px #1a0d0699) brightness(.86) }
-body.day .pz.paper { background: none; box-shadow: none; border: 16px solid transparent; border-image: url(art/sheet.webp) 100 fill / 16px stretch; color: var(--sk-ink); filter: drop-shadow(0 6px 6px #1a0d0680); padding: 0 }
+body.day .pz.paper { background: none; box-shadow: none; border: 16px solid transparent; border-image: image-set(url(art/sheet.webp) 1x, url(art/sheet@2x.webp) 2x) 100 fill / 16px stretch; color: var(--sk-ink); filter: drop-shadow(0 6px 6px #1a0d0680); padding: 0 }
 body.day .pz h3 { font: 700 20px/1.1 var(--display); color: #7a2e1e } body.day .pz small { font: 500 13px/1.3 var(--text) }
 body.day .pz[aria-current] { outline: 3px solid var(--gold); outline-offset: -4px }
 body.day .pz:active { transition: none; transform: translateY(2px) scale(.98); filter: drop-shadow(0 1px 2px #1a0d0699) brightness(.86) }
@@ -149,10 +149,10 @@ body.skin .dlg .wipes button { font: 700 16px/1.2 var(--text); color: var(--sk-i
 body.skin .dlg .wipes button:active { opacity: .7 }
 /* the reminder switch: sage track, knob to the right and the word ON; sand track, knob to the left and OFF */
 body.skin .dlg .bell label { font: 700 22px/1.15 var(--display); gap: 12px }
-body.skin .dlg .bell input[type=checkbox] { -webkit-appearance: none; appearance: none; position: relative; flex: none; width: 92px; height: 44px; margin: 0; border-radius: 10px; border: 2px solid #8a7a5c; background: #d9c9a4 url(art/tab-cream.webp) center / cover; color: var(--ink-soft); cursor: pointer }
+body.skin .dlg .bell input[type=checkbox] { -webkit-appearance: none; appearance: none; position: relative; flex: none; width: 92px; height: 44px; margin: 0; border-radius: 10px; border: 2px solid #8a7a5c; background: #d9c9a4 image-set(url(art/tab-cream.webp) 1x, url(art/tab-cream@2x.webp) 2x) center / cover; color: var(--ink-soft); cursor: pointer }
 body.skin .dlg .bell input[type=checkbox]::after { content: 'OFF'; position: absolute; right: 12px; top: 0; bottom: 0; display: flex; align-items: center; font: 700 11px/1 var(--text); letter-spacing: .1em }
 body.skin .dlg .bell input[type=checkbox]::before { content: ''; position: absolute; left: 3px; top: 3px; width: 34px; height: 34px; background: linear-gradient(45deg, transparent 49%, #b9945a 49% 51%, transparent 51%), linear-gradient(-45deg, transparent 49%, #b9945a 49% 51%, transparent 51%), #f1e6cf; border: 2px solid #8a7a5c; transform: rotate(45deg) scale(.72); box-shadow: 0 2px 3px #1a0d0680; transition: left .16s }
-body.skin .dlg .bell input[type=checkbox]:checked { background: #7d8c5e url(art/tab-sage.webp) center / cover; border-color: #4f5c36; color: #f4ead4 }
+body.skin .dlg .bell input[type=checkbox]:checked { background: #7d8c5e image-set(url(art/tab-sage.webp) 1x, url(art/tab-sage@2x.webp) 2x) center / cover; border-color: #4f5c36; color: #f4ead4 }
 body.skin .dlg .bell input[type=checkbox]:checked::after { content: 'ON'; right: auto; left: 14px }
 body.skin .dlg .bell input[type=checkbox]:checked::before { left: 51px }
 body.skin .dlg .bell input[type=checkbox]:active { filter: brightness(.86); transition: none }
@@ -161,7 +161,7 @@ body.skin .dlg input[type=time] { width: auto; height: 44px; padding: 0 12px; bo
 @media (prefers-reduced-motion: reduce) { body.skin .dlg .bell input[type=checkbox]::before { transition: none } }
 /* the "Crumple it all up?" card already uses ::before for its hazard tape, so its sheet goes on ::after (no extra grain there) */
 body.skin .dlg.warn::before { inset: auto; left: -9px; right: -9px; top: 10px; height: 24px; z-index: 2; border: 0; border-image: none; filter: none; background: url(tex/cotton.webp) 0 0 / 200px, repeating-linear-gradient(-45deg, #f7b928 0 17px, #33272a 17px 34px); box-shadow: 0 2px 4px #2a130a66; transform: rotate(-1.6deg) }
-body.skin .dlg.warn::after { inset: 0; z-index: -1; border: 44px solid transparent; border-image: url(art/sheet.webp) 100 fill / 44px stretch; background: none; mix-blend-mode: normal; opacity: 1; filter: drop-shadow(0 8px 10px #1a0d0680) }
+body.skin .dlg.warn::after { inset: 0; z-index: -1; border: 44px solid transparent; border-image: image-set(url(art/sheet.webp) 1x, url(art/sheet@2x.webp) 2x) 100 fill / 44px stretch; background: none; mix-blend-mode: normal; opacity: 1; filter: drop-shadow(0 8px 10px #1a0d0680) }
 body.skin .dlg .btn.hold { font-size: 17px; line-height: 1.05; white-space: normal; display: grid; place-items: center; padding: 0 6px }
 body.skin .dlg .btn.hold span { text-align: center }
 body.skin .dlg.win .loot { display: flex; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 8px }
@@ -173,13 +173,13 @@ body.store .pack { position: relative; aspect-ratio: 2 / 3; border: 0; padding: 
 body.store .pack:active { transition: none; transform: translateY(3px) scale(.985); filter: brightness(.86) }
 body.store .pack h3 { position: absolute; top: 12px; left: 14px; right: 10px; margin: 0; font: 700 clamp(26px, 8vw, 34px)/1 var(--display); color: #2a1d14 }
 body.store .pack.dark h3 { color: var(--washi); text-shadow: 0 2px 4px #000a }
-body.store .pack .tag { position: absolute; right: 2px; bottom: 4px; width: 40%; aspect-ratio: 263 / 512; background: url(art/tag-cream.webp) center / contain no-repeat; display: grid; place-items: center; padding: 34% 3% 0; font: 700 clamp(15px, 4.6vw, 21px)/1 var(--display); color: #2a1d14; filter: drop-shadow(0 3px 3px #1a0d0670) }
+body.store .pack .tag { position: absolute; right: 2px; bottom: 4px; width: 40%; aspect-ratio: 263 / 512; background: image-set(url(art/tag-cream.webp) 1x, url(art/tag-cream@2x.webp) 2x) center / contain no-repeat; display: grid; place-items: center; padding: 34% 3% 0; font: 700 clamp(15px, 4.6vw, 21px)/1 var(--display); color: #2a1d14; filter: drop-shadow(0 3px 3px #1a0d0670) }
 body.store .pack .tag small { display: block; font: 700 10px/1 var(--text); letter-spacing: .1em; margin-top: 3px }
 body.store .pack .stamp { position: absolute; right: 8px; bottom: 8px; width: 40%; height: auto; filter: drop-shadow(0 3px 3px #1a0d0670) }
 body.store .wide { display: grid; gap: 12px; margin-top: 16px }
-body.store .sb { display: block; height: 64px; min-width: 180px; padding: 0 38px; border: solid transparent; border-width: 0 20px; border-image: url(art/tab-cream.webp) 0 86 0 86 fill / 0 20px 0 20px stretch; background: none; font: 700 20px/64px var(--display); color: #2a1d14; filter: drop-shadow(0 4px 4px #1a0d0670); transition: transform .14s, filter .14s; width: 100%; max-width: 420px; justify-self: center; margin-inline: auto }
-body.store .sb.indigo { border-image-source: url(art/tab-indigo.webp); color: var(--washi); padding: 0 96px 0 30px }
-body.store .sb.rose { border-image-source: url(art/tab-rose.webp); width: auto; margin-top: 8px }
+body.store .sb { display: block; height: 64px; min-width: 180px; padding: 0 38px; border: solid transparent; border-width: 0 20px; border-image: image-set(url(art/tab-cream.webp) 1x, url(art/tab-cream@2x.webp) 2x) 0 86 0 86 fill / 0 20px 0 20px stretch; background: none; font: 700 20px/64px var(--display); color: #2a1d14; filter: drop-shadow(0 4px 4px #1a0d0670); transition: transform .14s, filter .14s; width: 100%; max-width: 420px; justify-self: center; margin-inline: auto }
+body.store .sb.indigo { border-image-source: image-set(url(art/tab-indigo.webp) 1x, url(art/tab-indigo@2x.webp) 2x); color: var(--washi); padding: 0 96px 0 30px }
+body.store .sb.rose { border-image-source: image-set(url(art/tab-rose.webp) 1x, url(art/tab-rose@2x.webp) 2x); width: auto; margin-top: 8px }
 body.store .sb:active { transition: none; transform: translateY(3px) scale(.985); filter: drop-shadow(0 1px 2px #1a0d0699) brightness(.86) }
 body.store .rule { display: flex; align-items: center; gap: 10px; margin: 18px 0; color: #c9a95c }
 body.store .rule::before, body.store .rule::after { content: ''; flex: 1; height: 2px; background: linear-gradient(90deg, transparent, #c9a95c, transparent) }
