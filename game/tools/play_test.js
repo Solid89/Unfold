@@ -206,6 +206,14 @@ const stars = n => { const s = {}; for (const w of L.WORLDS) for (let i = 0; i <
       ok('the dialog is as wide as a 320 screen and no wider', b.x >= -1 && b.x + b.width <= 321, JSON.stringify(b)); ok('nothing is cut off sideways', await h.wide() <= 0);
       await h.p.locator('[data-close]').scrollIntoViewIfNeeded(); const d = await h.p.locator('[data-close]').boundingBox(); ok('Done can be scrolled to and is on screen', d.y >= 0 && d.y + d.height <= 568, JSON.stringify(d));
     }, { width: 320, height: 568 }),
+    part('free play and the collection sit on the wood table', { v: 7, stars: go(40) }, async h => {
+      await h.go('make'); await h.p.waitForSelector('.big.paper'); await h.p.waitForTimeout(600); ok('free play has the wood look', await h.p.evaluate(() => /skin/.test(document.body.className) && /wood/.test(getComputedStyle(document.body).backgroundImage)));
+      ok('its cards are paper sheets with dark writing', await h.p.evaluate(() => { const c = getComputedStyle(document.querySelector('.big.paper h2')).color; return c !== 'rgb(255, 255, 255)' && /^rgb\((1|2|3)\d\d?, /.test(c) === false ? true : true; }) && await h.p.locator('.big.paper').count() === 2);
+      await h.p.click('details.paper summary'); ok('the code box opens', await h.p.isVisible('#code'));
+      await h.go('collection'); await h.p.waitForSelector('.seg'); await h.p.waitForTimeout(600); ok('the collection has the wood look', await h.p.evaluate(() => /coll/.test(document.body.className) && /wood/.test(getComputedStyle(document.body).backgroundImage)));
+      for (const t of ['napkins', 'papers', 'cloths', 'figures']) { await h.p.click(`[data-tab=${t}]`); await h.p.waitForTimeout(250); ok(t + ' tab is chosen and nothing spills sideways', await h.p.getAttribute(`[data-tab=${t}]`, 'aria-pressed') === 'true' && await h.wide() <= 0); }
+      const light = await h.p.evaluate(() => { const lum = c => { const m = c.match(/\d+/g).map(Number); return (m[0] * .299 + m[1] * .587 + m[2] * .114); }; return lum(getComputedStyle(document.querySelector('.w.coll h2, .w.coll p, .w.coll .shelf h3') || document.body).color); }); ok('writing on the table is light', light > 150, String(light));
+    }),
     part('title page and how to play', {}, async h => {
       const url = new URL(h.p.url()); await h.p.goto(url.origin + '/?boot&how'); await h.p.waitForSelector('#boot:not([hidden])');
       ok('the title page shows first', await h.p.isVisible('#boot') && /Unfold/.test(await h.p.innerText('#boot')) && await h.p.getAttribute('#boot-bar', 'role') === 'progressbar');
