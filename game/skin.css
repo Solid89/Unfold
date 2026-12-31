@@ -270,7 +270,7 @@ body.skin .dlg .rowx > span { text-align: left }
 
 /* ---- free play and the collection, on the wood table (body.free, body.coll sit on top of the Levels skin) ---- */
 body.free .head h2, body.coll .head h2 { font-size: 40px }
-body.free .big.paper, body.free .pz.paper, body.free details.paper { background: none; box-shadow: none; border: 16px solid transparent; border-image: image-set(url(art/sheet.webp) 1x, url(art/sheet@2x.webp) 2x) 100 fill / 16px stretch; color: var(--sk-ink); filter: drop-shadow(0 6px 6px #1a0d0680); padding: 0; border-radius: 0 }
+body.free .big.paper, body.free .pz.paper, body.free details.paper, body.free .goals.paper, body.free .ev.paper, body.free .prize.paper { background: none; box-shadow: none; border: 16px solid transparent; border-image: image-set(url(art/sheet.webp) 1x, url(art/sheet@2x.webp) 2x) 100 fill / 16px stretch; color: var(--sk-ink); filter: drop-shadow(0 6px 6px #1a0d0680); padding: 0; border-radius: 0 }
 body.free .big.paper { max-width: 560px; margin-inline: auto; text-align: left } body.free .big.paper h2 { font: 700 30px/1.05 var(--display); color: #7a2e1e; margin: 0 0 4px } body.free .big.paper p { font: 500 15px/1.35 var(--text); color: var(--ink-soft); margin: 0 }
 body.free .big.paper:active, body.free .pz.paper > button:active { transition: none; transform: translateY(2px) scale(.985); filter: drop-shadow(0 1px 2px #1a0d0699) brightness(.86) }
 body.free .pz h3 { font: 700 20px/1.1 var(--display); color: #7a2e1e } body.free .pz small { font: 500 13px/1.3 var(--text); color: var(--ink-soft) }
@@ -288,3 +288,10 @@ body.coll .coll p, body.coll .shelf small, body.coll .drawer small { color: #f1e
 body.coll .shelf h3, body.coll .drawer > * { color: var(--washi); text-shadow: 0 1px 4px #1a0d06cc }
 body.coll .shelf h3 { font: 700 20px/1.1 var(--display) }
 body.coll .sw button { color: var(--washi); font: 700 17px/1.2 var(--display); text-shadow: 0 1px 4px #1a0d06cc }
+body.free .goals.paper, body.free .ev.paper, body.free .prize.paper { padding: 0; color: var(--sk-ink) }
+body.free .goals { margin-inline: auto } body.free .goal { padding: 6px 4px } body.free .goal b { font: 700 18px/1.1 var(--display); color: #7a2e1e } body.free .goal small, body.free .ev p, body.free .prize p { color: var(--ink-soft) }
+body.free .ev h3, body.free .prize h3 { font: 700 20px/1.1 var(--display); color: #7a2e1e }
+body.free .head .w h2 img, body.free .head h2 img { filter: drop-shadow(0 2px 5px #1a0d06cc) }
+body.free .on-cloth b { color: #f6e3a8 }
+body.free .prize button { color: var(--sk-ink) }
+body.skin .make .nm { color: var(--washi); font: 600 17px/1 var(--display) } body.skin .make .nm input { font: 500 17px/1.2 var(--text); color: var(--sk-ink); background: #fffaf0e0; border: 2px solid #b9945a; border-radius: 6px }

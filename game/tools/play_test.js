@@ -224,6 +224,15 @@ const stars = n => { const s = {}; for (const w of L.WORLDS) for (let i = 0; i <
       ok('relax says Show me', /Show me/.test(await h.p.innerText('[data-hint]'))); await h.p.click('[data-hint]'); await h.p.waitForTimeout(100);
       ok('and spends nothing', ((await h.p.evaluate(() => JSON.parse(localStorage.getItem('unfold-extras-1') || '{}'))).spent || {}).web === undefined);
     }),
+    part('world pages, events and the maker sit on the wood table', { v: 7, stars: go(60) }, async h => {
+      const wood = () => h.p.evaluate(() => /skin/.test(document.body.className) && /wood/.test(getComputedStyle(document.body).backgroundImage));
+      for (const [hash, sel, name] of [['world-shapes', '.pz.paper', 'a world page'], ['events', '.goals.paper, .ev.paper', 'events'], ['make-new', '#mk', 'the maker']]) {
+        await h.go(hash); await h.p.waitForSelector(sel); await h.p.waitForTimeout(500);
+        ok(name + ' has the wood look', await wood()); ok(name + ' does not spill sideways', await h.wide() <= 0);
+      }
+      await h.go('world-shapes'); await h.p.waitForSelector('.pz.paper'); ok('a world page card still opens its puzzle', (await h.p.getAttribute('.pz.paper', 'data-go')).startsWith('play-shapes-'));
+      await h.go('make-new'); await h.p.waitForSelector('#mk'); await h.p.waitForTimeout(400); ok('the maker keeps its tools', await h.p.locator('[data-tool]').count() >= 3 && await h.p.isVisible('[data-mksave]'));
+    }),
     part('a sheet sliding in never lets the page scroll sideways', { v: 7, stars: go(40) }, async h => {
       await h.go(''); await h.p.waitForTimeout(800);
       const moved = await h.p.evaluate(async () => { const r = []; location.hash = '#mural'; for (let i = 0; i < 40; i++) { await new Promise(x => setTimeout(x, 15)); scrollTo(300, 0); r.push(scrollX); } return Math.max(...r); });
