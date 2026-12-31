@@ -233,6 +233,14 @@ const stars = n => { const s = {}; for (const w of L.WORLDS) for (let i = 0; i <
       await h.go('world-shapes'); await h.p.waitForSelector('.pz.paper'); ok('a world page card still opens its puzzle', (await h.p.getAttribute('.pz.paper', 'data-go')).startsWith('play-shapes-'));
       await h.go('make-new'); await h.p.waitForSelector('#mk'); await h.p.waitForTimeout(400); ok('the maker keeps its tools', await h.p.locator('[data-tool]').count() >= 3 && await h.p.isVisible('[data-mksave]'));
     }),
+    part('the torii gate and the paper kite have their own pictures', { v: 7, stars: go(5) }, async h => {
+      await h.go('achievements'); await h.p.waitForSelector('[data-ach]');
+      for (const [id, art] of [['the-whole-road', 'torii'], ['unaided', 'kite'], ['a-whole-month', 'doll']]) {
+        await h.p.click(`[data-ach=${id}]`); await h.p.waitForSelector('.dlg .ach-prize img'); await h.p.waitForTimeout(250);
+        const r = await h.p.evaluate(async () => { const i = document.querySelector('.dlg .ach-prize img'); await i.decode().catch(() => { }); const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; const x = c.getContext('2d'); x.drawImage(i, 0, 0); const px = [[0, 0], [c.width - 1, 0], [0, c.height - 1], [c.width - 1, c.height - 1]].map(([a, b]) => x.getImageData(a, b, 1, 1).data[3]); return { src: i.getAttribute('src'), w: i.naturalWidth, corners: px }; });
+        ok(`${id} shows ${art}.webp, loaded, with clear corners`, r.src === `art/${art}.webp` && r.w > 100 && r.corners.every(v => v === 0), JSON.stringify(r)); await h.p.click('.dlg [data-close]'); await h.p.waitForTimeout(250);
+      }
+    }),
     part('a sheet sliding in never lets the page scroll sideways', { v: 7, stars: go(40) }, async h => {
       await h.go(''); await h.p.waitForTimeout(800);
       const moved = await h.p.evaluate(async () => { const r = []; location.hash = '#mural'; for (let i = 0; i < 40; i++) { await new Promise(x => setTimeout(x, 15)); scrollTo(300, 0); r.push(scrollX); } return Math.max(...r); });

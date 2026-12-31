@@ -15,7 +15,7 @@ const Ach = (() => {
     ['a-little-help', 'Resolve', 'A Little Help', 'Use a hint for the first time.', 'hinted', 1, H(1)], ['own-way', 'Resolve', 'Own Way', 'Solve 25 puzzles without using a hint on them.', 'unaided', 25, H(3)], ['sure-hands', 'Resolve', 'Sure Hands', 'Solve 100 puzzles without using a hint on them.', 'unaided', 100, H(5)], ['unaided', 'Resolve', 'Unaided', 'Three stars on 50 puzzles without using a hint on them.', 'unaidedStars', 50, F('Paper kite')],
   ].map(([id, shelf, name, text, measure, need, reward]) => ({ id, shelf, name, text, measure, need, reward }));
   const SHELVES = ['Discovery', 'Patience', 'Mastery', 'Folding', 'Journey', 'Resolve'];
-  const FIGURE_ART = { 'Paper doll': 'doll', 'Gilded crane': 'crane', 'Paper fan': 'fan', 'Torii gate': 'doll', 'Paper kite': 'doll' };   // stand-in pictures until the real figure art is chosen
+  const FIGURE_ART = { 'Paper doll': 'doll', 'Gilded crane': 'crane', 'Paper fan': 'fan', 'Torii gate': 'torii', 'Paper kite': 'kite' };   // the five reward figures' pictures (the doll, crane and fan are older art; the torii gate and the kite came on Dec 31, 2026)
   const main = k => { const m = /^go-(0|[1-9]\d*)$/.exec(k); return m && +m[1] < LAST ? +m[1] + 1 : null; };   // "go-0" is puzzle 1
   const nums = a => [...new Set((Array.isArray(a) ? a : []).filter(n => Number.isInteger(n) && n >= 1 && n <= LAST))];
   const read = () => { try { const o = JSON.parse(localStorage.getItem(KEY)); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch { return {}; } };
