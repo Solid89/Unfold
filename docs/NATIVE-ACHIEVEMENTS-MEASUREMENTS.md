@@ -12,7 +12,7 @@ Wood table, tab bar visible (no tab is current on this screen). Page scrolls; co
 | Title | x 58, y 14, h 40 | Cormorant Garamond 700 **40 pt**, cream, soft dark shadow: "Achievements" |
 | Count line | x 16, y 64, h 20 | Shippori Mincho 600 **15 pt**: "1 of 19 earned, 4 to claim" (the second part only when something is ready) |
 | Shelf heading | e.g. y 110, h 13 | Shippori 700 **13 pt**, upper case, letter spacing .22 em, cream, with a thin gold line on both sides that fades out toward the text |
-| Shelf shelf | 358×179, 6 pt gap, padding 8 top, 6 sides, 14 bottom | a "shelf": a 10 pt cream-paper edge `#e4d4b2` along the bottom with a soft shadow (0 8 6 −4) |
+| Shelf block | 358×179, 6 pt gap, padding 8 top, 6 sides, 14 bottom | a "shelf": a 10 pt cream-paper edge `#e4d4b2` along the bottom with a soft shadow (0 8 6 −4) |
 | Medals per row | **3** on every shelf except Resolve, which has **4** | Discovery 3, Patience 3, Mastery 3, Folding 3, Journey 3, Resolve 4 (19 in all) |
 | Shelf spacing | shelves start 220 pt apart (110, 330, 550, 770, 991); Resolve at 1211 | |
 | Medal (3 per row) | **111×147** button, picture **104×124** (width = min(100%, 104)), name below | name Cormorant 700 **13 pt**, centred, cream, shadow; picture shadow 0 4 4 |
@@ -36,7 +36,7 @@ A dark veil (`#1a0d06` at 55%) covers the screen and a paper card (`.dlg.paper`)
 | What to do | y 434, h 23 | Shippori 500 **16 pt**, ink `#26262f`: "Earn three stars on a puzzle" |
 | Label | y 467 | "REWARD": Shippori 700 **12 pt**, upper case, letter spacing .14 em, gold `#9a7420` |
 | Prize box | x 52, y 487, **286×78**, 12 pt radius, 1.5 pt border `#b9945a` at 60%, padding 10 | picture **64** wide (bulb for hints, the figure for a figure) then text Cormorant 700 **30 pt**: "2 hints" or "Gilded crane" |
-| Buttons | y 579, h 56: **Claim** x 52 w 139 (rose tab), **Not yet** x 199 w 139 (cream tab) | Cormorant 700 **20 pt**; Claim becomes the only action while the reward is ready |
+| Buttons | y 579, h 56: **Claim** x 52 w 139 (rose tab), **Not yet** x 199 w 139 (cream tab) | Cormorant 700 **20 pt** |
 | After Claim | the text reads "Added to your hints. You have N." for hints, or the figure is added to the Collection; the medal gets its green check | claiming adds hints to the credit balance (`Ach.claim`), nothing else |
 
 | Element | Locked ("Flawless") | |
