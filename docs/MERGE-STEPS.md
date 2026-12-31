@@ -17,7 +17,7 @@
 
 ## What the merge brings
 
-`main` has **one** commit that `assembly` lacks: `076b2c1` (`.claude/settings.json`, 10 lines, Dec 29, allows git add/commit/push for Claude sessions). `assembly` is 95 commits ahead (about 300 files). **`ios/` has no changes**; nothing in `ios/` or `.github/workflows/ios.yml` is touched. The web game (`game/`), the design pages (`assembly/`), the Swift core (`native/`), golden files, docs and tools are what move.
+`main` has **one** commit that `assembly` lacks: `076b2c1` (`.claude/settings.json`, 10 lines, Dec 29, allows git add/commit/push for Claude sessions). `assembly` is about 100 commits ahead (about 300 files). **`ios/` has no changes**; nothing in `ios/` or `.github/workflows/ios.yml` is touched. The web game (`game/`), the design pages (`assembly/`), the Swift core (`native/`), golden files, docs and tools are what move.
 
 ## Before the merge (Kelly or Alfred)
 
