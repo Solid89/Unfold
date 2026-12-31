@@ -31,13 +31,13 @@ Page starts at y 0, tab bar visible. In the web game this is a **preview, nothin
 |---|---|---|
 | Title "Packs" | x 58, y 14, h 40 | Cormorant 700 **40 pt**; back button 48×48 at x 4, y 10 |
 | Lead | x 16, y 64, 358×39 | Shippori 600 15 pt: "Puzzles 1 to 50 and the daily puzzle are always free" |
-| Pack cards | **173×260**, two per row (x 16 and 201), rows at y 119, 395, 670 | cover picture fills the card (`cover-*.webp`), 6 pt radius; name Cormorant 700 **31 pt** at the top (dark ink; cream on the dark Master Fold cover); a paper **price tag** at the lower right (72×136) with the price (Cormorant 700 **18 pt**) and "BUY" (Shippori 700 10 pt). Owned packs lose the tag and show a check |
+| Pack cards | **173×260**, two per row (x 16 and 201), rows at y 119, 395, 670 | cover picture fills the card (`cover-*.webp`), 6 pt radius; name Cormorant 700 **31 pt** at the top (dark ink; cream on the dark Master Fold cover); a paper **price tag** at the lower right (72×136) with the price (Cormorant 700 **18 pt**) and "BUY" (Shippori 700 10 pt). What an owned pack looks like was **not measured** (nothing was owned in the test save) |
 | Order | Crease $1.49, Pleat $1.49, Origami $1.49, Tessellation $1.99, Master Fold $1.99 | |
 | Unlock All | y 946, 358×64 | **indigo tab**, cream text Cormorant 700 20 pt, "Unlock All  $5.99" |
 | Restore Purchases | y 1022, 358×64 | cream tab, dark text 20 pt |
 | Section ornament | 34 pt tall pictures between sections (sakura, lotus, waves) | |
 | Hints heading | y 1156, h 18 | Shippori 700 14 pt, upper case |
-| Hint items | **113×129**, three across (x 16, 139, 261), 9 pt gaps | bulb picture 86×74, name Cormorant 700 **15 pt**, price Cormorant 700 **17 pt** in light gold `#f6d98a`: 10 hints $0.99, 35 hints $1.99, 100 hints $3.99 |
+| Hint items | **113×129**, three across (x 16, 139, 261), 10 pt gaps | bulb picture 86×74, name Cormorant 700 **15 pt**, price Cormorant 700 **17 pt** in light gold `#f6d98a`: 10 hints $0.99, 35 hints $1.99, 100 hints $3.99 |
 | Papers heading | y 1384 | Papers: Sakura $1.49, Indigo Nights $1.49, Gold Foil Deluxe $1.99; items 113×140 with an 86×86 tile picture |
 | Starter Bundle | y 1624, 358×129 | heading Cormorant 700 **26 pt** cream, "30 hints and the Sakura paper collection" (Shippori 500 16 pt), **rose tab 180×64** "$2.99" |
 | Small print | y 1773, 358×50 | Shippori 600 12 pt at 69% opacity; web only ("Preview: nothing is on sale"); replace with the purchase and restore notes Apple requires |
@@ -54,7 +54,7 @@ Page starts at y 24. The title is the world's own lettering picture, not text.
 | Star line | x 16, y 116, h 20 | Shippori 600 15 pt: "0 of 18 stars" |
 | Puzzle cards | **170×271**, two per row (x 16 and 204), rows 289 apart (y 170, 459, 747…) | paper card (`sheet.webp` style 9-slice): picture 138×166 at the top, name Cormorant 700 **20 pt** red `#7a2e1e`, small line Shippori 500 13 pt `#5a4f43` ("3 stars in 2 moves" = the target), three stars 66×20 below |
 | Prize cards | y 1044 and 1176, **358×116** | a paper card with the prize and its goal: "Paper boat, 9 stars in Shapes" and a figure that is "In your collection"; figure picture 84×84 |
-| Locked puzzle | shown with a wax seal and the stars needed ("Collect N more stars to open this") | the line appears in the sentence under the card, not a dialog |
+| Locked puzzle | not in this picture (every world puzzle here is open) | tapping a locked one plays the "no" sound and puts "Collect N more stars to open this." in the line under the card (from `game/app.js`); the look of the lock was **not measured** |
 
 ## 4. Collection (`#collection`)
 
@@ -63,7 +63,7 @@ Page starts at y 20. Title block: "Collection" (Cormorant 700 **40 pt**, y 64), 
 | Element | Measured | Rule |
 |---|---|---|
 | Tabs | x 16, y 178, **358×48**, four equal tabs 89×44: **Origami, Napkins, Papers, Cloths** | a dark strip (`#1a0d06` at 60%, radius 6); the chosen tab is a **cream fill with dark text**, the others cream text; Cormorant 700 **17 pt** |
-| Origami (figures) | two per row, each **171×184** (x 16 and 203), rows 205 apart | the folded figure picture 171×141 above its name (Cormorant 700 **20 pt**, cream) and a small line ("9 stars in Garden", "Folded"); unfolded ones are a pale outline |
+| Origami (figures) | two per row, each **171×184** (x 16 and 203), rows 205 apart | the folded figure picture 171×141 above its name (Cormorant 700 **20 pt**, cream) and a small line ("9 stars in Garden", "Folded"); how an unfolded (not yet earned) figure looks was **not measured** |
 | Other tabs | Napkins (your folded sheets), Papers (the patterned back papers, choose one), Cloths (table colours) | same card size rules; **not measured in detail** |
 | Count | 39 figures in this test save (3 folded) | |
 
