@@ -19,7 +19,7 @@ Unfold is a quiet puzzle about paper. Each sheet is folded into colored flaps; t
 
 🏆 More than puzzles
 - A free daily puzzle, with a calendar and streak to keep
-- Achievements that pay out coins, hints, and origami figures
+- Achievements that pay out hints and origami figures
 - A collection shelf that fills with the figures you earn — including seasonal folds through the year
 - Paper patterns and cosmetic themes to make the studio your own
 

@@ -39,7 +39,7 @@ Kelvin agreed Dec 26, 2026. Agreement submits/prices/publishes nothing.
 - No ads, ever. Native StoreKit 2 only. Ratings incentive (Kelly, Dec 27, 2026, mirroring Toy Workshop): reward feedback, not the rating — a "Tell us what you think" button in Settings pays a one-time gift of 3 hint credits for sending feedback, completely separate from App Store stars; Apple's review prompt shows unrewarded after a happy moment (finishing First Fold, a perfect solve, a 7-day daily streak). Never reward 5 stars. Feedback destination is the support email still blank in POLICIES.md.
 - Platform: iOS first, then Android web app, then Android app. Loading/title page.
 - Technical v1: iOS 18.0 floor, universal iPhone+iPad (portrait iPhone, both iPad), Apple crash reports (no Sentry), English-only strings externalized, accessibility incl. Colorblind Assist, 100% offline (daily local-seeded), local notifications only, internal TestFlight until submission, local-first saves + iCloud Key-Value; Game Center added Dec 30 (Kelly: required on every game; achievements mirrored, leaderboards stars, streak, perfect puzzles), privacy-friendly analytics (4 purchase events, no ATT).
-- Achievements pay ONE payout each: coins, a hint, or an origami figure. Popup shows reward; claim state on Achievements screen.
+- Achievements pay ONE payout each: a number of hints or an origami figure (no coins; Kelly ruling, Dec 31, 2026). Popup shows reward; claim state on Achievements screen.
 - Launch staggered: Toy Workshop first, Unfold 4–8 weeks later.
 
 ## Assembly work
