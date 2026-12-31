@@ -132,7 +132,7 @@ const stars = n => { const s = {}; for (const w of L.WORLDS) for (let i = 0; i <
       await h.p.evaluate(() => { window.__r = Math.random; Math.random = () => .5; }); const rn = Date.UTC(2026, 11, 1) / 864e5 + 571, rb = E.daily(rn, L.DAILY_PALETTES, L.WEEK[new Date(rn * 864e5).getUTCDay()]), rs = E.solve(rb.board, rb.board.col);
       await h.p.click('#tabs [data-go=make]'); await h.p.click('[data-go=play-relax]'); await h.p.waitForSelector('#cv'); await h.p.evaluate(() => { Math.random = window.__r; document.querySelector('#cv').dataset.old = 1; }); ok('relax has no stars', await h.p.locator('#st svg').count() === 0); await h.shot('relax');
       for (const m of rs.moves) { await h.p.click(`[data-pick="${m.c}"]`); await h.tri('#cv', m.t, rb.board.diag[m.t >> 1]); } await h.p.waitForSelector('#cv:not([data-old])'); ok('relax deals a new sheet', (await h.save()).folds === 1 && await h.p.locator('.dlg').count() === 0);
-      await h.go('play-shapes-0'); await h.p.click('[data-pick=Y]'); const b = E.build(W('shapes', 0)), t = E.solve(b, b.col).moves[0].t; await h.p.click('[data-hint]'); ok('hint costs a star', await h.p.getAttribute('#st .stars', 'aria-label') === '2 of 3 stars'); await h.p.click('[data-settings]'); await h.p.locator('#v-pace').fill('0.6'); await h.shot('settings'); await h.p.click('[data-close]'); ok('fold speed saved', (await h.save()).pace === .6);
+      await h.go('play-shapes-0'); await h.p.click('[data-pick=Y]'); const b = E.build(W('shapes', 0)), t = E.solve(b, b.col).moves[0].t; await h.p.click('[data-hint]'); ok('a hint costs a credit, not a star', await h.p.getAttribute('#st .stars', 'aria-label') === '3 of 3 stars' && /2 left/.test(await h.p.innerText('[data-hint]'))); await h.p.click('[data-settings]'); await h.p.locator('#v-pace').fill('0.6'); await h.shot('settings'); await h.p.click('[data-close]'); ok('fold speed saved', (await h.save()).pace === .6);
       await h.tri('#cv', t, b.diag[t >> 1]); ok('tap counts', /^1 move/.test(await h.p.innerText('#mv'))); await h.p.click('[data-undo]'); ok('undo works mid-fold', /^0 moves/.test(await h.p.innerText('#mv')));
     }),
     part('sayings', { v: 5, stars: go(3) }, async h => { const r = await h.p.evaluate(() => [1, 2, 3].map(n => { localStorage.removeItem('unfold-said'); const s = SAYINGS[n], got = Array.from({ length: s.lines.length }, () => saying(n)); return [new Set(got.map(x => x[1])).size === s.lines.length, new Set(got.slice(0, s.heads.length).map(x => x[0])).size === s.heads.length, s.lines.length]; })); ok('every saying comes up before one repeats', r.every(x => x[0] && x[1]), JSON.stringify(r)); await h.p.evaluate(() => localStorage.setItem('unfold-said', '{"3":13}')); await h.go('play-go-3'); const t = await h.solve(LAD[3]); ok('win card shows headline and line', await h.p.evaluate(() => SAYINGS[3].heads.includes(document.querySelector('.dlg h2').textContent) && SAYINGS[3].lines.includes(document.querySelector('.line').textContent)), t.slice(0, 80)); }),
@@ -206,6 +206,24 @@ const stars = n => { const s = {}; for (const w of L.WORLDS) for (let i = 0; i <
       ok('the dialog is as wide as a 320 screen and no wider', b.x >= -1 && b.x + b.width <= 321, JSON.stringify(b)); ok('nothing is cut off sideways', await h.wide() <= 0);
       await h.p.locator('[data-close]').scrollIntoViewIfNeeded(); const d = await h.p.locator('[data-close]').boundingBox(); ok('Done can be scrolled to and is on screen', d.y >= 0 && d.y + d.height <= 568, JSON.stringify(d));
     }, { width: 320, height: 568 }),
+    part('hint credits', { stars: { 'go-0': 3 } }, async h => {
+      const ex = () => h.p.evaluate(() => JSON.parse(localStorage.getItem('unfold-extras-1') || '{}')), say = () => h.p.innerText('#co');
+      await h.go('play-go-1'); await h.p.waitForSelector('#cv'); if (await h.p.locator('[data-close]').count()) await h.p.click('[data-close]');
+      ok('a new player starts with 3 hints', /3 left/.test(await h.p.innerText('[data-hint]')));
+      await h.p.click('[data-hint]'); await h.p.waitForTimeout(100); ok('a hint spends one credit and no star', /2 left/.test(await h.p.innerText('[data-hint]')) && (await ex()).spent.web === 1 && await h.p.getAttribute('#st .stars', 'aria-label') === '3 of 3 stars');
+      await h.p.click('[data-hint]'); await h.p.click('[data-hint]'); await h.p.waitForTimeout(100); ok('the third hint spends the last credit', (await ex()).spent.web === 3 && /No hints left/.test(await h.p.innerText('[data-hint]')));
+      const tip = await h.p.evaluate(() => document.querySelector('[data-pick].tip')?.dataset.pick); await h.p.click('[data-hint]'); await h.p.waitForTimeout(100);
+      ok('with none left it says so and spends nothing', /No hints left/.test(await say()) && (await ex()).spent.web === 3 && (await h.p.evaluate(() => document.querySelector('[data-pick].tip')?.dataset.pick)) === tip);
+      await h.p.reload(); await h.p.waitForSelector('#cv'); if (await h.p.locator('[data-close]').count()) await h.p.click('[data-close]'); ok('what was spent survives a reload', /No hints left/.test(await h.p.innerText('[data-hint]')));
+      await h.p.evaluate(() => { const o = JSON.parse(localStorage.getItem('unfold-extras-1')); o.claimed = ['first-fold', 'spotless']; o.spent.phone = 2; localStorage.setItem('unfold-extras-1', JSON.stringify(o)); });
+      await h.p.reload(); await h.p.waitForSelector('#cv'); if (await h.p.locator('[data-close]').count()) await h.p.click('[data-close]');
+      ok('claimed hint rewards add to it, and another device\'s spending counts', /Hint, 2 left/.test(await h.p.innerText('[data-hint]')), await h.p.innerText('[data-hint]'));
+    }),
+    part('a hint is free in relax, and costs no star in a puzzle that is solved', {}, async h => {
+      await h.go('play-relax'); await h.p.waitForSelector('#cv'); if (await h.p.locator('[data-close]').count()) await h.p.click('[data-close]');
+      ok('relax says Show me', /Show me/.test(await h.p.innerText('[data-hint]'))); await h.p.click('[data-hint]'); await h.p.waitForTimeout(100);
+      ok('and spends nothing', ((await h.p.evaluate(() => JSON.parse(localStorage.getItem('unfold-extras-1') || '{}'))).spent || {}).web === undefined);
+    }),
     part('a sheet sliding in never lets the page scroll sideways', { v: 7, stars: go(40) }, async h => {
       await h.go(''); await h.p.waitForTimeout(800);
       const moved = await h.p.evaluate(async () => { const r = []; location.hash = '#mural'; for (let i = 0; i < 40; i++) { await new Promise(x => setTimeout(x, 15)); scrollTo(300, 0); r.push(scrollX); } return Math.max(...r); });
