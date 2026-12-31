@@ -7,7 +7,7 @@ Web route in brackets. Tab bar (four): **Play, Daily, Free play, Collection** (w
 | # | Screen | Web route | Shows | UnfoldCore |
 |---|---|---|---|---|
 | 1 | Title page | first launch | crane, title, one Begin button, then splash/loading | `Settings` |
-| 2 | How to play | first launch, Settings | four panels, once, again from Settings | `Settings.howtoSeen` |
+| 2 | How to play | first launch, Settings | four panels, once, again from Settings | `Settings` (check whether the seen flag is there; I did not verify) |
 | 3 | Home / Play | `#` | worlds list with locked/open state, Events strip, star total | `Catalog`, `Progress` |
 | 4 | World page | `#world-<id>` | the world's puzzles as sheets with stars and wax seal if locked | `Catalog`, `Content` |
 | 5 | Play | `#play-<id>` | board, moves and "fewest is N", colour tabs, Undo, Restart, Hint (credits left), settings badge | `Engine`, `Board`/`Geometry`/`Flap`/`Shading` |
