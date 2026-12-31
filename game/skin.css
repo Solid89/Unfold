@@ -249,3 +249,21 @@ body.skin .dlg .ach-state { font: 700 13px/1.3 var(--text); letter-spacing: .08e
 body.ach .row3 > .medal { min-width: 0 } body.ach .medal span { overflow-wrap: anywhere; hyphens: auto }
 body.ach .row3.n4 .medal { font-size: 12px } body.ach .row3.n4 .medal .pip { width: 26px; height: 26px; right: 2% }
 body.ach .row3 > .medal { width: 100%; justify-self: stretch } body.ach .medal img.m { width: 100%; max-width: 104px }
+
+/* ---- settings: rows with paper switches (from the settings prototype) ---- */
+body.skin .dlg .set { margin: 6px 0 0 } body.skin .dlg .rowx { display: flex; align-items: center; gap: 14px; padding: 8px 2px; border-bottom: 1px solid #b9945a66; min-height: 60px }
+body.skin .dlg .rowx > img { width: 36px; height: 36px; flex: none }
+body.skin .dlg .rowx > span { flex: 1; font: 700 22px/1.1 var(--display); color: var(--sk-ink) } body.skin .dlg .rowx small { display: block; font: 500 12px/1.3 var(--text); color: var(--ink-soft); margin-top: 2px }
+body.skin .dlg .sw { position: relative; flex: none; width: 92px; height: 44px; border-radius: 10px; border: 2px solid #8a7a5c; background: #d9c9a4 image-set(url(art/tab-cream.webp) 1x, url(art/tab-cream@2x.webp) 2x) center / cover; font: 700 11px/1 var(--text); letter-spacing: .1em; color: var(--ink-soft); display: flex; align-items: center; justify-content: flex-end; padding: 0 12px; transition: background .14s, filter .14s; cursor: pointer }
+body.skin .dlg .sw::before { content: ''; position: absolute; left: 3px; top: 3px; width: 34px; height: 34px; background: linear-gradient(45deg, transparent 49%, #b9945a 49% 51%, transparent 51%), linear-gradient(-45deg, transparent 49%, #b9945a 49% 51%, transparent 51%), #f1e6cf; border: 2px solid #8a7a5c; transform: rotate(45deg) scale(.78); box-shadow: 0 2px 3px #1a0d0670; transition: left .14s }
+body.skin .dlg .sw[aria-checked=true] { background: #7d8c5e image-set(url(art/tab-sage.webp) 1x, url(art/tab-sage@2x.webp) 2x) center / cover; border-color: #4f5c36; color: #f4ead4; justify-content: flex-start }
+body.skin .dlg .sw[aria-checked=true]::before { left: 51px }
+body.skin .dlg .sw:active { transition: none; filter: brightness(.86) }
+body.skin .dlg .sw::after { content: 'OFF' } body.skin .dlg .sw[aria-checked=true]::after { content: 'ON' }
+body.skin .dlg .sw:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px }
+body.skin .dlg .links { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 8px; margin-top: 16px }
+body.skin .dlg .links .btn { width: 100%; padding: 0 6px; border-width: 0 16px; font-size: 18px; text-align: center }
+@media (prefers-reduced-motion: reduce) { body.skin .dlg .sw, body.skin .dlg .sw::before { transition: none } }
+body.skin .dlg .rowx { padding: 2px 2px; min-height: 52px } body.skin .dlg .rowx > span { font-size: 21px }
+body.skin .dlg .links { gap: 4px 8px; margin-top: 10px } body.skin .dlg .links .btn { height: 46px; font: 700 18px/46px var(--display) }
+body.skin .dlg .rowx > span { text-align: left }
