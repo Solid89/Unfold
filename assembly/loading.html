@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Unfold: loading</title><link rel="stylesheet" href="ds.css">
+<style>body{background:#eadbb9}</style></head>
+<body><main class="boot fit" id="boot" style="--art:url(art/loading.webp)" role="status" aria-label="Loading">
+  <h1 class="name">Unfold</h1>
+  <div class="line" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bar"><i id="fill"></i></div>
+  <div class="petals" id="petals" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></div>
+</main>
+<script>
+// Real progress: the line fills as the next screen's pictures and fonts are actually fetched. It never lies about it:
+// if everything is already there it still shows the line for a moment so the screen is not a flash.
+const NEXT = (() => { const n = new URLSearchParams(location.search).get('next') || 'menu.html'; return /^[a-z0-9-]+\.html(\?[\w=.-]*)?$/.test(n) ? n : 'menu.html'; })();
+const FILES = ['art/crane.webp', 'art/wood.jpg', 'art/tab-cream.webp', 'art/tab-sage.webp', 'art/tab-rose.webp', 'art/tab-indigo.webp', 'art/sheet.webp', 'art/seal.webp', 'art/undo.webp', 'art/tile-sakura.webp', 'art/tile-mountain.webp', 'art/tile-bamboo.webp', 'art/orn-waves.webp', 'art/orn-sakura.webp', 'fonts/cormorant-garamond-latin-700-normal.woff2', 'fonts/shippori-mincho-latin-500-normal.woff2'];
+const fill = document.getElementById('fill'), bar = document.getElementById('bar'), petals = [...document.querySelectorAll('#petals b')]; let done = 0; const t0 = performance.now(), MIN = 1300;
+const show = p => { fill.style.width = p + '%'; bar.setAttribute('aria-valuenow', Math.round(p)); petals.forEach((b, i) => b.classList.toggle('on', p >= (i + 1) * 20 - 1)); };
+const tick = () => { done++; show(done / FILES.length * 100); };
+Promise.all(FILES.map(f => fetch(f).then(r => r.blob()).catch(() => {}).then(tick))).then(() => new Promise(r => setTimeout(r, Math.max(0, MIN - (performance.now() - t0))))).then(() => { document.getElementById('boot').classList.add('out'); setTimeout(() => { location.replace(NEXT); }, 450); });
+</script></body></html>

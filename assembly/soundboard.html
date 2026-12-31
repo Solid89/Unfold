@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Unfold sound board</title>
+<style>
+:root{--ink:#26262f;--washi:#f1e6cf;--gold:#b98a24;--indigo:#2a3a5c}
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#eadbb9;color:var(--ink);font:17px/1.35 Georgia,serif;padding:20px 16px calc(40px + env(safe-area-inset-bottom))}
+main{max-width:640px;margin:0 auto}h1{margin:.2em 0 .1em;font-size:34px;color:var(--indigo)}p.n{margin:0 0 18px;font-size:15px}
+h2{font-size:15px;letter-spacing:.14em;text-transform:uppercase;margin:26px 0 8px;color:#6b5320}
+.row{display:flex;align-items:center;gap:12px;background:var(--washi);border:2px solid #cdb98c;border-radius:14px;padding:10px 12px;margin:0 0 9px}
+.row b{display:block;font-size:18px}.row small{display:block;font-size:13px;color:#5b5444}
+button{flex:none;min-width:84px;min-height:48px;border:2px solid #8a6a1c;border-radius:12px;background:#c99a2e;color:#26262f;font:700 17px Georgia,serif;box-shadow:0 3px 0 #8a6a1c;transition:none}
+button:active{transform:translateY(3px);box-shadow:none;filter:brightness(.86)}
+button[aria-pressed=true]{background:#a8761a;color:#fff}
+.sm{min-width:0;padding:0 12px;font-size:14px;min-height:40px}
+.row div{flex:1;min-width:0}
+</style></head><body><main>
+<h1>Unfold sounds</h1>
+<p class="n">Tap to listen. All are CC0 (see <code>sound/LICENSES.md</code>). Both loops stay and rotate. Turn the silent switch off.</p>
+<h2>Paper effects</h2><div id="fx"></div>
+<h2>Rotation (what the game will do)</h2><div class="row"><div><b>Rotate both loops</b><small id="now">Starts on a random loop, crossfades to the other near its end, then back.</small></div><button id="rot" aria-pressed="false">Start</button></div><div class="row"><div><b>Crease, varied</b><small id="cv">Alternates two recordings with a tiny pitch change.</small></div><button id="bc">Tap</button></div><div class="row"><div><b>Paper tap, varied</b><small id="tv">Same idea for taps.</small></div><button id="bt">Tap</button></div><h2>Each loop on its own</h2><div id="mu"></div>
+<script src="sound/player.js"></script>
+<script>
+const U=UnfoldSound.create({base:'sound/',ext:'.m4a'});const rot=document.getElementById('rot');let rotOn=false,poll=null;
+rot.onclick=()=>{rotOn=!rotOn;stop();rot.setAttribute('aria-pressed',rotOn);rot.textContent=rotOn?'Stop':'Start';if(rotOn){U.startMusic();poll=setInterval(()=>document.getElementById('now').textContent='Playing '+U.now()+' (crossfades near the end)',500)}else{U.stopMusic();clearInterval(poll)}};
+document.getElementById('bc').onclick=()=>{document.getElementById('cv').textContent='Played '+U.play('crease')};document.getElementById('bt').onclick=()=>{document.getElementById('tv').textContent='Played '+U.play('tap')};
+const FX=[['unfold','Unfold whoosh','book page flip, starninjas'],['crease','Crease','paper, luckius'],['crease-2','Crease (variation)','paper, luckius'],['seal-break','Gold seal breaking','paper rip, luckius (stand-in)'],['petal','Petal burst','swish with a faint bell'],['tap','Paper tap','swish, artisticdude'],['tap-2','Paper tap (variation)','swish, artisticdude'],['chime','Figure chime','bell, pwl']],
+MU=[['loop-a','Loop A: "Vaporware"','calm piano and pads, The Cynic Project'],['loop-b','Loop B: "Hot Springs Town"','Kistol']];
+let playing=null;const stop=()=>{if(playing){playing.a.pause();playing.b.setAttribute('aria-pressed','false');playing=null}};
+function row(host,[f,t,s],loop){const r=document.createElement('div');r.className='row';r.innerHTML=`<div><b>${t}</b><small>${s}</small></div>`;const a=new Audio('sound/'+f+'.m4a');a.preload='auto';a.loop=!!loop;const b=document.createElement('button');b.textContent=loop?'Play':'Play';b.setAttribute('aria-pressed','false');
+ b.onclick=()=>{if(playing&&playing.b===b){stop();return}stop();a.currentTime=0;a.play().catch(()=>{});playing={a,b};b.setAttribute('aria-pressed','true');b.textContent=loop?'Stop':'Play'};a.onended=()=>{if(playing&&playing.a===a){b.setAttribute('aria-pressed','false');playing=null}};r.append(b);
+ if(loop){const j=document.createElement('button');j.className='sm';j.textContent='Hear the seam';j.title='jumps to 5 seconds before the end';j.onclick=()=>{stop();const go=()=>{a.currentTime=Math.max(0,a.duration-5);a.play().catch(()=>{});playing={a,b};b.setAttribute('aria-pressed','true')};a.readyState>0?go():a.addEventListener('loadedmetadata',go,{once:true})};r.append(j)}host.append(r)}
+FX.forEach(x=>row(document.getElementById('fx'),x));MU.forEach(x=>row(document.getElementById('mu'),x,true));
+</script></main></body></html>

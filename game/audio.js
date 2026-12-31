@@ -1,4 +1,4 @@
-/* All sound is made here, live: a slow lo-fi beat and paper noises. No recordings. */
+/* Sound: recorded paper effects and two calm loops (CC0, sound/LICENSES.md), with a slow lo-fi beat and paper noises made live as the fallback. */
 const Sound = (() => {
   let ac, musicBus, fxBus, noise, timer, step = 0, next = 0, vol = { music: .5, fx: .8 };
   const hz = m => 440 * 2 ** ((m - 69) / 12);
@@ -54,12 +54,32 @@ const Sound = (() => {
   }
   function pump() { while (next < ac.currentTime + .35) { sixteenth(ac, noise, step++, next, musicBus.in); next += 15 / (scene.bpm || 74); } }
   function start() {                                        // call from a tap or key press
-    if (!ac) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; ac = new C(); noise = makeNoise(ac); const lim = ac.createDynamicsCompressor(); lim.threshold.value = -6; lim.ratio.value = 16; lim.attack.value = .002; lim.connect(ac.destination); musicBus = ac.createGain(); musicBus.connect(lim); musicBus.in = warm(ac, musicBus); fxBus = ac.createGain(); fxBus.connect(lim); set(vol); }
+    if (!ac) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; ac = new C(); noise = makeNoise(ac); const lim = ac.createDynamicsCompressor(); lim.threshold.value = -6; lim.ratio.value = 16; lim.attack.value = .002; lim.connect(ac.destination); musicBus = ac.createGain(); musicBus.connect(lim); musicBus.in = warm(ac, musicBus); fxBus = ac.createGain(); fxBus.connect(lim); recBus = ac.createGain(); recBus.connect(lim); set(vol); loadRec(); }
     if (ac.state !== 'running') ac.resume().catch(() => {});
-    if (vol.music > 0 && !timer) { next = ac.currentTime + .1; timer = setInterval(pump, 90); }
+    if (vol.music > 0 && !loopStart() && !timer) { next = ac.currentTime + .1; timer = setInterval(pump, 90); }
   }
-  function set(v) { vol = { ...vol, ...v }; if (!ac) return; musicBus.gain.setTargetAtTime(vol.music * 2.8, ac.currentTime, .08); fxBus.gain.setTargetAtTime(vol.fx, ac.currentTime, .02); if (!vol.music) { clearInterval(timer); timer = 0; } }
-  document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) { clearInterval(timer); timer = 0; ac.suspend(); } else start(); });
+  function set(v) { vol = { ...vol, ...v }; if (!ac) return; musicBus.gain.setTargetAtTime(vol.music * 2.8, ac.currentTime, .08); fxBus.gain.setTargetAtTime(vol.fx, ac.currentTime, .02); recBus.gain.setTargetAtTime(vol.music * .9, ac.currentTime, .08); if (!vol.music) { clearInterval(timer); timer = 0; if (loop) loop.a.pause(); } }
+  document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) { clearInterval(timer); timer = 0; if (loop) loop.a.pause(); ac.suspend(); } else start(); });
+  // ---- recorded sound (CC0, see sound/LICENSES.md): short effects are decoded once and played from memory; the two calm loops take turns,
+  // crossfading near each end. If any recording cannot be had, the live-made sound below carries on in its place.
+  const REC = { flap: ['crease', 'crease-2'], crease: ['crease', 'crease-2'], pick: ['tap', 'tap-2'], fold: ['unfold'], gift: ['petal'], star: ['chime'] }, GAIN = { flap: .5, crease: .7, pick: .8, fold: .6, gift: .7, star: .7 }, LOOPS = ['loop-a', 'loop-b'], FADE = 6, bufs = {}, lastFx = {};
+  let recBus, loop = null, loopDead = false, recLoading = false;
+  const ramp = (g, from, to, s) => { g.gain.cancelScheduledValues(ac.currentTime); g.gain.setValueAtTime(from, ac.currentTime); g.gain.linearRampToValueAtTime(to, ac.currentTime + s); };
+  function loadRec() { if (recLoading) return; recLoading = true; new Set(Object.values(REC).flat()).forEach(n => fetch('sound/' + n + '.m4a').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => ac.decodeAudioData(b)).then(buf => { bufs[n] = buf; }).catch(() => {})); }
+  function recPlay(k, a) {
+    const names = (REC[k] || []).filter(n => bufs[n]); if (!names.length) return false;
+    const pool = names.length > 1 ? names.filter(n => n !== lastFx[k]) : names, n = pool[Math.random() * pool.length | 0]; lastFx[k] = n;
+    const src = ac.createBufferSource(), g = ac.createGain(), at = ac.currentTime + (k === 'flap' || k === 'gift' || k === 'star' ? a[0] || 0 : 0);
+    src.buffer = bufs[n]; src.playbackRate.value = (.97 + Math.random() * .06) * (k === 'star' ? 2 ** ([0, 4, 7][a[1]] / 12 || 0) : 1); g.gain.value = GAIN[k] || .7; src.connect(g); g.connect(fxBus); src.start(at); return true;
+  }
+  function loopFail() { loopDead = true; if (loop) { loop.a.pause(); loop = null; } if (vol.music > 0 && !timer && ac) { next = ac.currentTime + .1; timer = setInterval(pump, 90); } }
+  function playLoop(n, fade) {
+    const a = new Audio('sound/' + n + '.m4a'), g = ac.createGain(); a.preload = 'auto'; a.addEventListener('error', loopFail); ac.createMediaElementSource(a).connect(g); g.connect(recBus);
+    const prev = loop; loop = { a, g, n }; if (fade) ramp(g, 0, 1, FADE); if (prev) { ramp(prev.g, prev.g.gain.value, 0, FADE); setTimeout(() => prev.a.pause(), FADE * 1000 + 200); }
+    a.addEventListener('timeupdate', () => { if (loop && loop.a === a && !a.dataset.next && a.duration && a.duration - a.currentTime <= FADE + .5) { a.dataset.next = 1; playLoop(LOOPS[(LOOPS.indexOf(n) + 1) % LOOPS.length], true); } });
+    a.play().catch(loopFail);
+  }
+  function loopStart() { if (loopDead || !recBus) return false; if (!loop) playLoop(LOOPS[Math.random() * LOOPS.length | 0], false); else if (loop.a.paused) loop.a.play().catch(loopFail); return true; }
   // ---- paper sounds
   const fx = {
     flap: (d = 0) => { const t = ac.currentTime + d, f = 1500 + Math.random() * 1700, b = hiss(ac, noise, t, 'bandpass', f, .9, .10 + Math.random() * .06, .012, .07, fxBus); b.frequency.exponentialRampToValueAtTime(f * .5, t + .09); hiss(ac, noise, t + .06, 'lowpass', 420, .4, .16, .002, .05, fxBus); },
@@ -81,6 +101,6 @@ const Sound = (() => {
     crease: (big = 1) => { const t = ac.currentTime; hiss(ac, noise, t, 'lowpass', 340 - 90 * big, .5, .24 + .32 * big, .004, .09 + .05 * big, fxBus); const b = hiss(ac, noise, t + .03, 'bandpass', 3000 - 700 * big, 1, .12 + .1 * big, .03, .1 + .13 * big, fxBus); b.frequency.exponentialRampToValueAtTime(1100, t + .2 + .12 * big); },
     gift: d => [67, 72, 76, 79, 84].forEach((m, i) => tone(ac, ac.currentTime + d + i * .07, hz(m), 'sine', .13, .004, .9, fxBus))
   };
-  const play = (k, ...a) => { Native.feel(k, k === 'bounce' || k === 'crease' ? a[0] : 1); if (ac && ac.state === 'running' && vol.fx) fx[k](...a); };
-  return { start, set, play, scene: setScene, _test: { makeNoise, warm, sixteenth, SCENES, use: n => scene = SCENES[n] } };
+  const play = (k, ...a) => { Native.feel(k, k === 'bounce' || k === 'crease' ? a[0] : 1); if (ac && ac.state === 'running' && vol.fx && !recPlay(k, a)) fx[k](...a); };
+  return { start, set, play, scene: setScene, _test: { rec: () => ({ bufs: Object.keys(bufs), loop: loop && loop.n, dead: loopDead }), makeNoise, warm, sixteenth, SCENES, use: n => scene = SCENES[n] } };
 })();

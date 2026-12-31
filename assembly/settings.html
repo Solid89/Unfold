@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Unfold: settings</title><link rel="stylesheet" href="ds.css"></head>
+<body><main class="page">
+  <div class="top"><a class="badge" href="menu.html" aria-label="Back"><img src="art/undo.webp" alt=""></a><h1 class="h1">Settings</h1><span style="width:60px"></span></div>
+  <section class="sheet set" aria-label="Settings">
+    <div class="rowx"><img src="art/sound.webp" alt=""><span id="l-music">Music</span><button class="sw" role="switch" aria-labelledby="l-music" data-k="music"></button></div>
+    <div class="rowx"><img src="art/sound.webp" alt=""><span id="l-fx">Sound<small>Paper folds and taps</small></span><button class="sw" role="switch" aria-labelledby="l-fx" data-k="fx"></button></div>
+    <div class="rowx"><img src="art/vibrate.webp" alt=""><span id="l-hap">Haptics</span><button class="sw" role="switch" aria-labelledby="l-hap" data-k="hap"></button></div>
+    <div class="list">
+      <button class="tab" data-pop="lang">Language</button>
+      <button class="tab" data-pop="feed">Tell us what you think</button>
+      <button class="tab" data-pop="credits">Credits</button>
+      <button class="tab" data-pop="privacy">Privacy</button>
+    </div>
+  </section>
+  <p class="fine">Unfold 1.0, prototype. Settings here are kept on this device.</p>
+</main>
+<div class="scrim" id="pop" hidden role="dialog" aria-modal="true" aria-labelledby="pt"></div>
+<script>
+// Music and sound start from the real game's levels; the prototype keeps its own copy and never writes the game save.
+const KEY = 'unfold-assembly-settings'; let g = {}; try { g = JSON.parse(localStorage.getItem('unfold-save-1')) || {}; } catch {}
+let st = { music: (g.music ?? .5) > 0, fx: (g.fx ?? .8) > 0, hap: true }; try { st = { ...st, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
+function paint() { document.querySelectorAll('.sw').forEach(b => b.setAttribute('aria-checked', !!st[b.dataset.k])); }
+document.querySelectorAll('.sw').forEach(b => b.onclick = () => { st[b.dataset.k] = !st[b.dataset.k]; try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {} paint(); });
+paint();
+const pop = document.getElementById('pop');
+const TEXT = {
+  lang: ['Language', '<p class="body">Unfold is in English.</p>'],
+  feed: ['Tell us what you think', '<p class="body">Send us a note about the game and we will add <b>3 hints</b> as a thank you. It has nothing to do with App Store stars, and we never ask for them.</p><p class="state">Feedback address coming before launch</p>'],
+  credits: ['Credits', '<p class="body">Game and art for Unfold.<br>Type: Cormorant Garamond and Shippori Mincho, both under the SIL Open Font License.</p>'],
+  privacy: ['Privacy', '<p class="body">No ads. No tracking. It works fully offline. The game keeps your progress on your device, and in iCloud if you use it.</p>'],
+};
+document.querySelectorAll('[data-pop]').forEach(b => b.onclick = () => { const [t, h] = TEXT[b.dataset.pop]; pop.innerHTML = '<section class="sheet" style="text-align:center"><h2 class="h2" id="pt">' + t + '</h2>' + h + '<button class="tab" data-x>Done</button></section>'; pop.hidden = false; pop.querySelector('.tab').focus(); pop.querySelector('[data-x]').onclick = () => { pop.hidden = true; }; });
+pop.addEventListener('click', e => { if (e.target === pop) pop.hidden = true; }); addEventListener('keydown', e => { if (e.key === 'Escape') pop.hidden = true; });
+</script></body></html>

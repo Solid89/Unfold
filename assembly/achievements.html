@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Unfold: achievements</title><link rel="stylesheet" href="ds.css"></head>
+<body><main class="page">
+  <div class="top"><a class="badge" href="menu.html" aria-label="Back"><img src="art/undo.webp" alt=""></a><h1 class="h1">Achievements</h1><span style="width:60px"></span></div>
+  <p class="cap" id="sum"></p>
+  <div id="shelves"></div>
+</main>
+<div class="scrim" id="pop" hidden role="dialog" aria-modal="true" aria-labelledby="pt"></div>
+<script>
+// Reads the real game's save and writes nothing to it. Claims are kept apart, in this prototype's own key.
+let sv = {}; try { sv = JSON.parse(localStorage.getItem('unfold-save-1')) || {}; } catch {}
+const CK = 'unfold-assembly-claims'; let claimed = {}; try { claimed = JSON.parse(localStorage.getItem(CK)) || {}; } catch {}
+const stars = sv.stars || {}, levels = Object.keys(stars).filter(k => k.startsWith('go-') && stars[k] > 0), perfect = levels.filter(k => stars[k] === 3).length,
+  dailies = Object.values(sv.days || {}).filter(v => v > 0).length, played = Object.keys(sv.on || {}).length, folds = sv.folds || 0;
+// hints-used counts: sets of main-puzzle numbers kept by the game (not tracked yet, so they read 0 until the game counts them)
+const size = x => x ? (Array.isArray(x) ? x.length : Object.keys(x).length) : 0, hinted = size(sv.hinted), unaided = size(sv.unaided), unaidedStars = size(sv.unaidedStars);
+// ONE payout each: a number of hints or one origami figure. No coins.
+const H = n => ({ t: 'hint', n }), F = name => ({ t: 'figure', name });
+const SHELVES = [
+  ['Discovery', [['First Fold', 'Solve your first puzzle.', levels.length, 1, H(2)], ['Today’s Paper', 'Solve a daily puzzle.', dailies, 1, H(2)], ['Spotless', 'Earn three stars on a puzzle.', perfect, 1, H(2)]]],
+  ['Patience', [['Seven Mornings', 'Solve 7 daily puzzles.', dailies, 7, H(5)], ['Steady Hands', 'Solve the daily on its own day, on 14 different days.', played, 14, H(5)], ['A Whole Month', 'Solve 28 daily puzzles.', dailies, 28, F('Paper doll')]]],
+  ['Mastery', [['Ten Perfect', 'Three stars on 10 puzzles.', perfect, 10, H(3)], ['Fifty Perfect', 'Three stars on 50 puzzles.', perfect, 50, H(5)], ['Flawless', 'Three stars on 150 puzzles.', perfect, 150, F('Gilded crane')]]],
+  ['Folding', [['Warm Up', 'Finish 50 sheets. Replays count.', folds, 50, H(2)], ['Busy Hands', 'Finish 250 sheets.', folds, 250, H(5)], ['Folding Master', 'Finish 1,000 sheets.', folds, 1000, F('Paper fan')]]],
+  ['Journey', [['Twenty-five Steps', 'Solve 25 puzzles.', levels.length, 25, H(3)], ['One Hundred', 'Solve 100 puzzles.', levels.length, 100, H(5)], ['The Whole Road', 'Solve all 300 puzzles.', levels.length, 300, F('Torii gate')]]],
+  ['Resolve', [['A Little Help', 'Use a hint for the first time.', hinted, 1, H(1)], ['Own Way', 'Solve 25 puzzles without using a hint on them.', unaided, 25, H(3)], ['Sure Hands', 'Solve 100 puzzles without using a hint on them.', unaided, 100, H(5)], ['Unaided', 'Three stars on 50 puzzles without using a hint on them.', unaidedStars, 50, F('Paper kite')]]],
+];
+const ART = { 'Paper doll': 'doll', 'Gilded crane': 'crane', 'Paper fan': 'fan', 'Torii gate': 'doll', 'Paper kite': 'doll' };   // stand-in pictures until the real figure art is chosen
+const RW = { hint: ['bulb', r => r.n + (r.n === 1 ? ' hint' : ' hints')], figure: [null, r => r.name] };
+const box = document.getElementById('shelves'), pop = document.getElementById('pop'); let all = [];
+function status(a) { return claimed[a.id] ? 'claimed' : a.have >= a.need ? 'ready' : 'locked'; }
+function draw() {
+  box.textContent = ''; all = []; let ready = 0, done = 0;
+  SHELVES.forEach(([title, list], si) => {
+    const sec = document.createElement('section'); sec.className = 'shelf'; sec.innerHTML = '<h2>' + title + '</h2><div class="row3"></div>'; const row = sec.querySelector('.row3'); if (list.length === 4) row.style.cssText = 'grid-template-columns: repeat(4, 1fr); gap: 2px';
+    list.forEach(([name, text, have, need, reward], i) => {
+      const a = { id: si + '-' + i, name, text, have, need, reward }; all.push(a); const s = status(a); if (s === 'ready') ready++; if (s === 'claimed') done++;
+      const b = document.createElement('button'); b.className = 'medal ' + s;
+      const img = s === 'locked' ? 'rosette-locked' : ['rosette-bronze', 'rosette-silver', 'rosette-gold'][si % 3];
+      b.innerHTML = '<img class="m" src="art/' + img + '.webp" alt="">' + (s === 'claimed' ? '<img class="pip" src="art/check.webp" alt="">' : s === 'locked' ? '<img class="pip" src="art/seal.webp" alt="">' : '<img class="pip" src="art/hint.webp" alt="">') + '<span>' + name + '</span>';
+      b.setAttribute('aria-label', name + ', ' + (s === 'claimed' ? 'reward claimed' : s === 'ready' ? 'ready to claim' : 'locked, ' + Math.min(have, need) + ' of ' + need)); b.onclick = () => open(a); row.append(b);
+    }); box.append(sec);
+  });
+  document.getElementById('sum').textContent = done + ' of ' + all.length + ' earned' + (ready ? ', ' + ready + ' to claim' : '');
+}
+function prize(a) { const [img0, label] = RW[a.reward.t], img = img0 || ART[a.reward.name] || 'doll'; return '<div class="prize"><img src="art/' + img + '.webp" alt=""><b>' + label(a.reward) + '</b></div>'; }
+function open(a, just) {
+  const s = status(a), img = s === 'locked' ? 'rosette-locked' : ['rosette-bronze', 'rosette-silver', 'rosette-gold'][+a.id[0] % 3];
+  pop.innerHTML = '<section class="sheet"><img class="big" src="art/' + img + '.webp" alt=""><h2 class="h2" id="pt">' + (just ? 'Reward claimed' : a.name) + '</h2><p class="body">' + (just ? a.name : a.text) + '</p><p class="label" style="color:var(--gold-deep)">Reward</p>' + prize(a) +
+    (s === 'locked' ? '<p class="state">LOCKED: ' + Math.min(a.have, a.need) + ' OF ' + a.need + '</p><button class="tab" data-x>Close</button>' : s === 'ready' ? '<button class="tab rose" data-claim>Claim</button>' : '<p class="state">' + (just ? 'ADDED TO YOUR COLLECTION' : 'CLAIMED') + '</p><button class="tab" data-x>Done</button>') + '</section>';
+  pop.hidden = false; pop.querySelector('.tab').focus();
+  pop.querySelector('[data-x]')?.addEventListener('click', () => pop.hidden = true);
+  pop.querySelector('[data-claim]')?.addEventListener('click', () => { claimed[a.id] = 1; try { localStorage.setItem(CK, JSON.stringify(claimed)); } catch {} draw(); open(a, true); });
+}
+pop.addEventListener('click', e => { if (e.target === pop) pop.hidden = true; }); addEventListener('keydown', e => { if (e.key === 'Escape') pop.hidden = true; });
+draw();
+</script></body></html>

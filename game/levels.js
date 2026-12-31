@@ -6,7 +6,7 @@
 const COLORS = {
   C: ['Coral', '#e4483f'], Y: ['Mustard', '#f6bc2b'], T: ['Teal', '#13808b'], W: ['Cream', '#f8efdc'], G: ['Leaf', '#3f9552'],
   P: ['Blossom', '#f2a7ba'], N: ['Indigo', '#23437c'], B: ['Bark', '#8b5a2c'], O: ['Tangerine', '#f57d1d'], S: ['Sky', '#8bcdec'],
-  V: ['Plum', '#884382'], L: ['Lime', '#abd346'], K: ['Ink', '#363537'], R: ['Cherry', '#8a1a30'],
+  V: ['Plum', '#884382'], L: ['Lime', '#abd346'], K: ['Ebony', '#292220'], R: ['Cherry', '#8a1a30'],
   $: ['Gold leaf', '#d8a632'], '~': ['Tracing paper', '#e6eef0']
 };
 const WORLDS = [

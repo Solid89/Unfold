@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Unfold: levels</title><link rel="stylesheet" href="ds.css"></head>
+<body><main class="page">
+  <div class="top"><a class="badge" href="menu.html" aria-label="Back"><img src="art/undo.webp" alt=""></a><h1 class="h1">First Fold</h1><span style="width:60px"></span></div>
+  <p class="cap">Puzzles 1 to 50 are free</p>
+  <div class="grid" id="g"></div>
+</main>
+<script>
+// reads the real game's save: stars per level; a level opens after the one before it is done
+let st = {}; try { st = (JSON.parse(localStorage.getItem('unfold-save-1')) || {}).stars || {}; } catch {}
+const done = n => st['go-' + n] || 0; let open = 0; while (done(open)) open++;
+const g = document.getElementById('g');
+for (let n = 0; n < 50; n++) {
+  const a = document.createElement('a'), lock = n > open; a.className = 'lv'; a.href = lock ? '#' : 'play.html?go=go-' + n;
+  if (lock) { a.setAttribute('aria-disabled', 'true'); a.addEventListener('click', e => e.preventDefault()); }
+  a.setAttribute('aria-label', 'Level ' + (n + 1) + (lock ? ', locked' : done(n) ? ', ' + done(n) + ' of 3 stars' : ''));
+  a.innerHTML = '<span>' + (n + 1) + '</span>' + (done(n) ? '<i class="st">' + '★'.repeat(done(n)) + '</i>' : ''); g.append(a);
+}
+</script></body></html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Unfold design system</title>
+<link rel="stylesheet" href="ds.css">
+</head>
+<body>
+<main class="page">
+  <h1 class="title">Unfold</h1>
+  <div class="row" style="margin-top:-6px"><img src="art/crane.webp" alt="" width="280" style="filter:drop-shadow(0 12px 10px #1a0d0699)"></div>
+
+  <div class="rule"><img src="art/orn-waves.webp" alt=""></div>
+  <p class="cap">Paper tabs. Press and hold one: it sinks and darkens, never lightens.</p>
+  <div class="col" style="margin-top:14px">
+    <button class="tab">Play</button>
+    <button class="tab sage">Daily</button>
+    <button class="tab rose">Packs</button>
+    <button class="tab indigo">Settings</button>
+    <button class="tab rose" aria-disabled="true">Crease</button>
+  </div>
+  <p class="cap">The last one is locked: folded shut under a wax seal</p>
+
+  <div class="rule"><img src="art/orn-sakura.webp" alt=""></div>
+  <p class="cap">Paper sheet. Grows to any size, keeps its turned corner</p>
+  <div class="row" style="margin-top:14px;align-items:flex-start">
+    <section class="sheet" style="width:min(100%,330px)">
+      <h2 class="h2">First Fold</h2>
+      <p class="body">Fifty puzzles to begin with. Tap a colour, then tap the paper.</p>
+      <div class="row" style="justify-content:flex-start"><span class="label" style="color:var(--gold-deep)">Puzzles 1 to 50</span></div>
+      <button class="tab" style="margin:8px auto 0">Begin</button>
+    </section>
+    <section class="sheet" style="width:min(100%,250px)">
+      <h2 class="h2">Level 12</h2>
+      <p class="body">Perfect. <span class="num" style="font-size:1.3em">6</span> moves.</p>
+    </section>
+  </div>
+
+  <div class="rule"><img src="art/orn-lotus.webp" alt=""></div>
+  <p class="cap">Round badges for icons. Sound on and off differ in shape</p>
+  <div class="row" style="margin-top:14px">
+    <button class="badge" aria-label="Undo"><img src="art/undo.webp" alt=""></button>
+    <button class="badge" aria-label="Redo"><img src="art/redo.webp" alt=""></button>
+    <button class="badge" aria-label="Hint"><img src="art/hint.webp" alt=""></button>
+    <button class="badge" aria-label="Settings"><img src="art/gear.webp" alt=""></button>
+    <button class="badge" aria-label="Sound on"><img src="art/sound.webp" alt=""></button>
+    <button class="badge" aria-label="Sound off"><img src="art/mute.webp" alt=""></button>
+    <button class="badge" aria-label="Vibration"><img src="art/vibrate.webp" alt=""></button>
+  </div>
+
+  <div class="rule"><img src="art/orn-waves.webp" alt=""></div>
+  <p class="cap">Papers to choose. The chosen one has a gold frame</p>
+  <div class="row" style="margin-top:14px">
+    <button class="chip" aria-pressed="true" aria-label="Sakura"><img src="art/tile-sakura.webp" alt=""></button>
+    <button class="chip" aria-pressed="false" aria-label="Mountain"><img src="art/tile-mountain.webp" alt=""></button>
+    <button class="chip" aria-pressed="false" aria-label="Bamboo"><img src="art/tile-bamboo.webp" alt=""></button>
+  </div>
+
+  <div class="rule"><img src="art/orn-sakura.webp" alt=""></div>
+  <p class="cap">Rewards and marks</p>
+  <div class="row" style="margin-top:14px;gap:22px">
+    <img src="art/trophy-gold.webp" alt="" width="120"><img src="art/trophy-silver.webp" alt="" width="120"><img src="art/trophy-bronze.webp" alt="" width="120">
+    <img src="art/flame.webp" alt="" width="84"><img src="art/check.webp" alt="" width="76">
+    <img src="art/seal.webp" alt="" width="84"><img src="art/seal-broken.webp" alt="" width="84">
+    <img src="art/envelope.webp" alt="" width="190">
+  </div>
+</main>
+<script>document.addEventListener('touchstart', () => {}, { passive: true });   // lets :active show at once on iPhone</script>
+</body>
+</html>

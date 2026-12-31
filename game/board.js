@@ -4,7 +4,6 @@ class Board {
   constructor(canvas, tex) {
     this.cv = canvas; this.x = canvas.getContext('2d'); this.base = document.createElement('canvas'); this.bx = this.base.getContext('2d');
     this.pace = 1; this.back = -1; this.tex = tex; this.flaps = []; this.air = new Set(); this.pats = {}; this.raf = 0; this.calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    this.tone = Array.from({ length: Engine.N }, (_, i) => Math.sin(i * 12.9898) * .035);
   }
   size(cell) { this.dpr = Math.min(2, devicePixelRatio || 1); this.u = Math.round(cell * this.dpr); this.m = Math.round(this.u * .55); const w = Engine.W * this.u + 2 * this.m, h = Engine.H * this.u + 2 * this.m; for (const c of [this.cv, this.base]) { c.width = w; c.height = h; } this.cv.style.width = w / this.dpr + 'px'; this.cv.style.height = h / this.dpr + 'px'; this.cv.style.margin = -this.m / this.dpr + 'px'; this.pats = {}; if (this.b) this.repaint(); }
   set(b, col, veil = []) { this.finish(); if (this.nap) { this.nap.stop(); this.nap = null; } this.b = b; this.col = col.slice(); this.gone = new Set(); this.veil = new Set(veil); this.hintSet = null; this.repaint(); }
@@ -29,7 +28,7 @@ class Board {
     if (k[1] === '!') wrap(() => { for (let i = 0; i < 46; i++) { const x = px(i), y = py(i), r = s * (.036 + .03 * rnd(i + 11)); const h = g.createRadialGradient(x, y, 0, x, y, r); h.addColorStop(0, 'rgba(255,250,190,1)'); h.addColorStop(.25, 'rgba(255,190,60,.9)'); h.addColorStop(.55, 'rgba(120,30,10,.5)'); h.addColorStop(1, 'rgba(60,10,5,0)'); g.fillStyle = h; g.fillRect(x - r, y - r, 2 * r, 2 * r); } });
     if (k.endsWith('&')) { g.setLineDash([s / 17, s / 26]); const pale = '$WYSPL~'.includes(k[0]); for (const [o, c] of [[s / 80, pale ? 'rgba(255,255,255,.7)' : 'rgba(30,14,6,.6)'], [0, pale ? '#7a3512' : '#ffe3a1']]) { g.strokeStyle = c; g.lineWidth = s / 46; for (let i = -7; i < 7; i++) { g.beginPath(); g.moveTo(i * s / 7 + o, o); g.lineTo(i * s / 7 + s + o, s + o); g.stroke(); } } g.setLineDash([]); }
   }
-  lift(g) { g.shadowColor = 'rgba(40,22,14,.42)'; g.shadowBlur = 9 * this.dpr; g.shadowOffsetX = 3 * this.dpr; g.shadowOffsetY = 5 * this.dpr; }
+  lift(g) { g.shadowColor = 'rgba(40,22,14,.42)'; g.shadowBlur = 9 * this.dpr; g.shadowOffsetX = 0; g.shadowOffsetY = 5 * this.dpr; }
   sheet() { if (this.sh && this.sh.width === this.cv.width) return this.sh; const c = this.sh = document.createElement('canvas'); c.width = this.cv.width; c.height = this.cv.height; const g = c.getContext('2d'); this.lift(g); g.fillStyle = '#e9ddc8'; g.fillRect(this.m, this.m, Engine.W * this.u, Engine.H * this.u); return c; }
   P(p) { return [this.m + p[0] * this.u, this.m + p[1] * this.u]; }
   path(g, pts) { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); }
@@ -37,7 +36,16 @@ class Board {
     const g = this.bx, pts = this.b.tri[i].map(p => this.P(p)); this.path(g, pts);
     if (this.gone.has(i)) { g.save(); g.globalCompositeOperation = 'destination-out'; g.fillStyle = g.strokeStyle = '#000'; g.lineWidth = 2.6; g.fill(); g.stroke(); g.restore(); return; }
     const p = this.pat(this.veil.has(i) ? '?' : this.face(i)); g.fillStyle = g.strokeStyle = p; g.lineWidth = 1; g.fill(); g.stroke();
-    const t = this.tone[i] * (this.col[i] === '$' ? 3.2 : 1); g.fillStyle = t > 0 ? `rgba(255,255,255,${t})` : `rgba(30,15,10,${-t})`; g.fill();
+    g.fillStyle = `rgba(30,15,10,${this.rise(i) * (this.col[i] === '$' ? 1.2 : 1)})`; g.fill();
+  }
+  // The sheet is not flat: every square rises a little and settles back, and no two do it by the same amount.
+  // The light comes from the north (top of the screen), so the half of a square that faces north is lit and the half that faces
+  // south is in shade. Only ever darkens (never a pale overlay): a lit slope is just left a little less dark.
+  rise(i) {
+    const t = this.b.tri[i], x = (t[0][0] + t[1][0] + t[2][0]) / 3, y = (t[0][1] + t[1][1] + t[2][1]) / 3, cx = Math.floor(x), cy = Math.floor(y), fx = x - cx, fy = y - cy;
+    const v = Math.abs(Math.sin(cx * 12.9898 + cy * 78.233) * 43758.5453) % 1, amp = .35 + .65 * v;  // each square its own height, never the same
+    const slope = amp * Math.sin(Math.PI * fx) ** 2 * Math.sin(2 * Math.PI * fy);  // + faces north (lit), - faces south (shade)
+    return Math.min(.06, Math.max(0, .024 - .04 * slope));
   }
   edges(only) {
     const g = this.bx, k = this.dpr, seen = only && new Set(only); g.lineCap = 'round';
@@ -56,7 +64,7 @@ class Board {
     const K = 6, cx = this.cv.width / 2, cy = this.cv.height / 2, D = this.u * 13, out = []; let X = 0, Z = 0, ph = th, prev;
     const at = s => { const k = s / h, r = [[A[0] + (C[0] - A[0]) * k, A[1] + (C[1] - A[1]) * k], [B[0] + (C[0] - B[0]) * k, B[1] + (C[1] - B[1]) * k]].map(p => { const al = (p[0] - A[0]) * ex + (p[1] - A[1]) * ey, px = A[0] + ex * al + nx * X, py = A[1] + ey * al + ny * X, m = D / (D - Math.max(0, Z)); return [cx + (px - cx) * m, cy + (py - cy) * m, px + Z * .5, py + Z * .62]; }); return r; };
     prev = at(0);
-    for (let i = 1; i <= K; i++) { ph = th + curl * (i - .5) / K; X += Math.cos(ph) * h / K; Z += Math.sin(ph) * h / K; const c = at(h * i / K), front = Math.cos(ph) > 0, sg = front ? 1 : -1, li = (-.5 * -nx * Math.sin(ph) + -.56 * -ny * Math.sin(ph) + .66 * Math.cos(ph)) * sg / .66; out.push({ q: [prev[0], prev[1], c[1], c[0]], front, li }); prev = c; }
+    for (let i = 1; i <= K; i++) { ph = th + curl * (i - .5) / K; X += Math.cos(ph) * h / K; Z += Math.sin(ph) * h / K; const c = at(h * i / K), front = Math.cos(ph) > 0, sg = front ? 1 : -1, li = (-.75 * -ny * Math.sin(ph) + .66 * Math.cos(ph)) * sg / .66; out.push({ q: [prev[0], prev[1], c[1], c[0]], front, li }); prev = c; }
     return out;
   }
   draw(now) {
@@ -69,7 +77,7 @@ class Board {
     for (const f of this.flaps) if (f.on) { const u = Math.max(0, (now - f.t0) / f.dur), e = f.fold ? u * u * (3 - 2 * u) : 1 - (.3 * u + .7 * u * u * (1.7 - .7 * u)); f.s = this.flapShape(f, Math.PI * (f.fold ? .985 : .9) * e, (f.fold ? -.9 : .95) * Math.sin(Math.PI * u)); live.push(f); }
     g.fillStyle = 'rgba(38,18,12,.13)'; for (const f of live) for (const s of f.s) for (const k of [.8, 1.15]) { this.path(g, s.q.map(p => [p[0] + (p[2] - p[0]) * k, p[1] + (p[3] - p[1]) * k])); g.fill(); }
     for (const f of live) for (const s of f.s) { this.path(g, s.q); const p = this.pat(s.front ? f.front : 'back'); g.fillStyle = g.strokeStyle = p; g.lineWidth = 1; g.lineJoin = 'round'; g.fill(); g.stroke(); }
-    for (const f of live) for (const s of f.s) { this.path(g, s.q); const l = s.li; g.fillStyle = l < 1 ? `rgba(35,18,20,${Math.min(.55, (1 - l) * .42)})` : `rgba(255,252,240,${Math.min(.4, (l - 1) * .4)})`; g.fill(); }
+    for (const f of live) for (const s of f.s) { this.path(g, s.q); const l = s.li; g.fillStyle = `rgba(35,18,20,${Math.min(.55, Math.max(0, (1.12 - l) * .42))})`; g.fill(); }
     if (this.hintSet) { const a = .5 + .5 * Math.sin(now / 260), g2 = this.hintSet; g.strokeStyle = `rgba(255,255,255,${.55 + .45 * a})`; g.lineWidth = (3 + 2 * a) * this.dpr; g.lineCap = 'round'; g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 5 * this.dpr; g.beginPath(); for (const [a1, b1] of g2) { g.moveTo(...this.P(a1)); g.lineTo(...this.P(b1)); } g.stroke(); g.shadowBlur = 0; g.shadowColor = 'transparent'; }
     if (this.cursor != null) { g.strokeStyle = '#fff'; g.lineWidth = 3 * this.dpr; this.path(g, this.b.tri[this.cursor].map(p => this.P(p))); g.stroke(); g.strokeStyle = '#000'; g.lineWidth = this.dpr; g.stroke(); }
     if (this.flaps.length || this.hintSet) this.tick(); else if (this.after) { const a = this.after; this.after = null; a(); }

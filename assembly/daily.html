@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Unfold: daily</title><link rel="stylesheet" href="ds.css"></head>
+<body><main class="page">
+  <div class="top"><a class="badge" href="menu.html" aria-label="Back"><img src="art/undo.webp" alt=""></a><h1 class="h1">Daily</h1><span style="width:60px"></span></div>
+  <section class="sheet cal" aria-label="Daily calendar">
+    <div class="mon"><button id="prev" aria-label="Earlier month">‹</button><h2 id="mn"></h2><button id="next" aria-label="Later month">›</button></div>
+    <div class="wk"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+    <div class="days" id="days"></div>
+  </section>
+  <section class="sheet" style="margin-top:14px" aria-label="Daily streak">
+    <div class="flame"><img src="art/flame.webp" alt=""><b id="run"></b></div>
+    <p class="body" id="runtxt" style="text-align:center;margin:0"></p>
+    <div class="rewards" id="rw"></div>
+  </section>
+</main>
+<script>
+// Reads the real game's save (stars per day in `days`, days played in `on`). Nothing is written.
+let sv = {}; try { sv = JSON.parse(localStorage.getItem('unfold-save-1')) || {}; } catch {}
+const days = sv.days || {}, on = sv.on || {}, FIRST = '2026-12-01', FIG = ['crane', 'butterfly', 'blossom', 'fan', 'lantern'];
+const key = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const now = new Date(), today = key(now), NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+let ym = [now.getFullYear(), now.getMonth()];
+const first = FIRST.split('-').map(Number), lowest = [first[0], first[1] - 1];
+function draw() {
+  const [y, m] = ym, lead = new Date(y, m, 1).getDay(), n = new Date(y, m + 1, 0).getDate(), box = document.getElementById('days'); box.textContent = '';
+  document.getElementById('mn').textContent = NAMES[m] + ' ' + y;
+  document.getElementById('prev').disabled = y * 12 + m <= lowest[0] * 12 + lowest[1]; document.getElementById('next').disabled = y * 12 + m >= now.getFullYear() * 12 + now.getMonth();
+  const total = Math.ceil((lead + n) / 7) * 7;
+  for (let i = 0; i < total; i++) {
+    const dn = i - lead + 1, el = document.createElement(dn < 1 || dn > n ? 'span' : 'a'); el.className = 'd';
+    if (dn < 1 || dn > n) { el.classList.add('pad'); box.append(el); continue; }
+    const k = key(new Date(y, m, dn)), st = days[k] || 0, ok = k >= FIRST && k <= today; el.innerHTML = '<b>' + dn + '</b>';
+    if (st) { el.innerHTML += '<img src="art/' + FIG[(dn + m) % FIG.length] + '.webp" alt="">'; if (st === 3) el.classList.add('gold'); }
+    else if (ok) el.classList.add('shut'); else el.classList.add('later');
+    if (k === today) el.classList.add('today');
+    el.setAttribute('aria-label', dn + ' ' + NAMES[m] + (st ? ', solved with ' + st + ' of 3 stars' : ok ? (k === today ? ', today, not yet played' : ', not yet played') : ', not open yet'));
+    if (ok) el.href = 'play.html?go=daily-' + k; else el.addEventListener('click', e => e.preventDefault());
+    box.append(el);
+  }
+}
+document.getElementById('prev').onclick = () => { ym = ym[1] ? [ym[0], ym[1] - 1] : [ym[0] - 1, 11]; draw(); };
+document.getElementById('next').onclick = () => { ym = ym[1] < 11 ? [ym[0], ym[1] + 1] : [ym[0] + 1, 0]; draw(); };
+draw();
+// streak: days in a row ending today, or yesterday if today is still to play
+let run = 0, d = new Date(now); if (!on[key(d)]) d.setDate(d.getDate() - 1); while (on[key(d)]) { run++; d.setDate(d.getDate() - 1); }
+document.getElementById('run').textContent = run;
+document.getElementById('runtxt').textContent = run ? run + (run === 1 ? ' day' : ' days') + ' in a row' : 'Play today to start a streak';
+const rw = document.getElementById('rw'), at = run % 7;
+for (let i = 0; i < 7; i++) { const r = document.createElement('div'); r.className = 'r' + (i < at ? ' done' : i === at ? ' next' : ''); r.innerHTML = '<span>Day ' + (i + 1) + '</span><img src="art/envelope.webp" alt="">' + (i < at ? '<img class="tick" src="art/check.webp" alt="done">' : ''); rw.append(r); }
+</script></body></html>

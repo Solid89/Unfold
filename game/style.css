@@ -13,6 +13,8 @@ h3 { font-weight: 900; font-size: 19px; line-height: 1.2 }
 button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; min-height: 44px; min-width: 44px; padding: 0; text-align: left; touch-action: manipulation; -webkit-tap-highlight-color: transparent }
 :focus-visible { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 6px #222 } .dlg:focus, .dlg:focus-visible { outline: none; box-shadow: 0 1px 1px #2a130a40, 3px 7px 14px #2a130a45 }
 button, canvas, svg { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none } @media (display-mode: standalone) { html { overscroll-behavior-y: none } }
+/* the sheet that slides in from the side must never make the page scroll sideways while it moves */
+html { overflow-x: clip }
 .w { width: min(1040px, 100% - 32px); margin-inline: auto }
 .fig { width: 100%; height: auto; display: block; filter: drop-shadow(2px 4px 3px #2a130a55) }
 .paper { background: var(--paper) url(tex/cotton.webp) 0 0/260px; color: var(--ink); box-shadow: 0 1px 1px #2a130a40, 3px 7px 14px #2a130a45; border-radius: 2px }

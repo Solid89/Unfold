@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Unfold: packs</title><link rel="stylesheet" href="ds.css"></head>
+<body><main class="page">
+  <div class="top"><a class="badge" href="menu.html" aria-label="Back"><img src="art/undo.webp" alt=""></a><h1 class="h1">Packs</h1><span style="width:60px"></span></div>
+  <p class="cap">Puzzles 1 to 50 and the daily puzzle are always free</p>
+  <div class="packs" id="packs"></div>
+  <div class="wide"><button class="tab indigo" id="all">Unlock All  $5.99</button><button class="tab" id="restore">Restore Purchases</button></div>
+
+  <div class="rule"><img src="art/orn-sakura.webp" alt=""></div>
+  <h2 class="cap" style="font-size:14px">Hints</h2>
+  <div class="shop" id="hints"></div>
+
+  <div class="rule"><img src="art/orn-waves.webp" alt=""></div>
+  <h2 class="cap" style="font-size:14px">Papers</h2>
+  <div class="shop" id="papers"></div>
+
+  <div class="rule"><img src="art/orn-lotus.webp" alt=""></div>
+  <section class="sheet" style="text-align:center"><h2 class="h2">Starter Bundle</h2><p class="body">30 hints and the Sakura paper collection.</p><button class="tab rose" id="starter" style="margin:6px auto 0">$2.99</button></section>
+
+  <div class="rule"><img src="art/orn-sakura.webp" alt=""></div>
+  <section class="sheet" style="text-align:center"><h2 class="h2">Seasonal</h2><p class="body">Weekend puzzles and four seasonal collections come with the game. New papers and figures are earned by playing, never bought.</p></section>
+  <p class="fine">Prototype: no real purchases happen here. Prices are the studio's planned ones and nothing is on sale.</p>
+</main>
+<div class="scrim" id="pop" hidden role="dialog" aria-modal="true" aria-labelledby="pt"></div>
+<script>
+const KEY = 'unfold-assembly-owned'; let own = {}; try { own = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
+const PACKS = [['crease', 'Crease', '1.49', 0, 'cover-crease'], ['pleat', 'Pleat', '1.49', 0, 'cover-pleat'], ['origami', 'Origami', '1.49', 0, 'cover-origami'], ['tess', 'Tessellation', '1.99', 0, 'cover-tessellation'], ['master', 'Master Fold', '1.99', 1, 'cover-master-fold']];
+const HINTS = [['h10', '10 hints', '0.99'], ['h35', '35 hints', '1.99'], ['h100', '100 hints', '3.99']];
+const PAPERS = [['sakura', 'Sakura', '1.49', 'tile-sakura'], ['indigo', 'Indigo Nights', '1.49', 'tile-mountain'], ['gold', 'Gold Foil Deluxe', '1.99', 'tile-bamboo']];
+const has = id => own.all && PACKS.some(p => p[0] === id) || own[id];
+function save() { try { localStorage.setItem(KEY, JSON.stringify(own)); } catch {} }
+const pop = document.getElementById('pop');
+function thanks(title, art) {
+  pop.innerHTML = '<section class="sheet" style="text-align:center"><img class="big" src="art/' + art + '.webp" alt="" style="width:170px"><h2 class="h2" id="pt">Thank you</h2><p class="body">' + title + '</p><button class="tab" data-x>Done</button></section>'; pop.hidden = false; pop.querySelector('.tab').focus(); pop.querySelector('[data-x]').onclick = () => { pop.hidden = true; };
+}
+function buy(id, title, art, many) { (many || [id]).forEach(k => own[k] = 1); save(); draw(); thanks(title, art); }
+function draw() {
+  const g = document.getElementById('packs'); g.textContent = '';
+  PACKS.forEach(([id, name, price, dark, cover]) => {
+    const b = document.createElement('button'); b.className = 'pack' + (dark ? ' dark' : '') + (has(id) ? ' mine' : ''); b.style.backgroundImage = 'url(art/' + cover + '.webp)';
+    b.innerHTML = '<h3>' + name + '</h3>' + (has(id) ? '<img class="stamp" src="art/owned.webp" alt="">' : '<span class="tag">$' + price + '<small>BUY</small></span>');
+    b.setAttribute('aria-label', name + (has(id) ? ', owned' : ', $' + price)); b.onclick = () => has(id) ? 0 : buy(id, name + ' is yours.', 'seal-broken'); g.append(b);
+  });
+  const row = (el, list, fn) => { el.textContent = ''; list.forEach(x => { const b = document.createElement('button'); b.className = 'item'; fn(b, x); el.append(b); }); };
+  row(document.getElementById('hints'), HINTS, (b, [id, name, price]) => { b.innerHTML = '<img src="art/bulb.webp" alt=""><span>' + name + '</span><span class="price">$' + price + '</span>'; b.onclick = () => buy(id, name + ' added.', 'bulb'); });
+  row(document.getElementById('papers'), PAPERS, (b, [id, name, price, img]) => { const mine = own[id]; b.innerHTML = '<img src="art/' + img + '.webp" alt=""><span>' + name + '</span>' + (mine ? '<span class="price">Owned ✓</span>' : '<span class="price">$' + price + '</span>'); b.onclick = () => mine ? 0 : buy(id, name + ' paper collection added.', img); });
+  document.getElementById('all').textContent = own.all ? 'Everything unlocked' : 'Unlock All  $5.99';
+}
+document.getElementById('all').onclick = () => own.all ? 0 : buy('all', 'Every pack is unlocked.', 'seal-broken');
+document.getElementById('starter').onclick = () => buy('starter', 'Starter Bundle: 30 hints and the Sakura collection.', 'bulb', ['starter', 'sakura']);
+document.getElementById('restore').onclick = () => thanks('Purchases restored.', 'envelope');
+pop.addEventListener('click', e => { if (e.target === pop) pop.hidden = true; }); addEventListener('keydown', e => { if (e.key === 'Escape') pop.hidden = true; });
+draw();
+</script></body></html>
