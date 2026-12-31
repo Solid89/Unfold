@@ -206,6 +206,11 @@ const stars = n => { const s = {}; for (const w of L.WORLDS) for (let i = 0; i <
       ok('the dialog is as wide as a 320 screen and no wider', b.x >= -1 && b.x + b.width <= 321, JSON.stringify(b)); ok('nothing is cut off sideways', await h.wide() <= 0);
       await h.p.locator('[data-close]').scrollIntoViewIfNeeded(); const d = await h.p.locator('[data-close]').boundingBox(); ok('Done can be scrolled to and is on screen', d.y >= 0 && d.y + d.height <= 568, JSON.stringify(d));
     }, { width: 320, height: 568 }),
+    part('a sheet sliding in never lets the page scroll sideways', { v: 7, stars: go(40) }, async h => {
+      await h.go(''); await h.p.waitForTimeout(800);
+      const moved = await h.p.evaluate(async () => { const r = []; location.hash = '#mural'; for (let i = 0; i < 40; i++) { await new Promise(x => setTimeout(x, 15)); scrollTo(300, 0); r.push(scrollX); } return Math.max(...r); });
+      ok('the page cannot be pushed sideways while the sheet slides', moved === 0, String(moved));
+    }),
     part('free play and the collection sit on the wood table', { v: 7, stars: go(40) }, async h => {
       await h.go('make'); await h.p.waitForSelector('.big.paper'); await h.p.waitForTimeout(600); ok('free play has the wood look', await h.p.evaluate(() => /skin/.test(document.body.className) && /wood/.test(getComputedStyle(document.body).backgroundImage)));
       ok('its cards are paper sheets with dark writing', await h.p.evaluate(() => { const c = getComputedStyle(document.querySelector('.big.paper h2')).color; return c !== 'rgb(255, 255, 255)' && /^rgb\((1|2|3)\d\d?, /.test(c) === false ? true : true; }) && await h.p.locator('.big.paper').count() === 2);
