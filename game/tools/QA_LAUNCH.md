@@ -10,7 +10,8 @@ Run with `node tools/qa_launch.js [from] [to]`. For each of the 50 free puzzles:
 ## Result (29 December 2026, on `assembly`)
 
 - Replay: all 50 pass. Hints: 300 of 300 walks optimal. Dead ends: 0.
-- **Pars proven by the independent plain search: 42 of 50.** Levels 39, 40, 44, 46, 47, 48, 49 and 50 are **not** independently proven: with five or more colours the plain search of every sequence needs more memory than this machine has (it ran at 13 GB and was stopped). For those eight the par rests on the exact solver alone, which also re-solved every one of them with the stored par and passed the hint walks. A cheaper independent proof (a second solver with a different method) would close this.
+- **Pars proven by the independent plain search: 42 of 50.** Levels 39, 40, 44, 46, 47, 48, 49 and 50 could not be finished by it: with five or more colours the plain search of every sequence needs more memory than this machine has (it ran at 13 GB and was stopped).
+- **Those eight are now proven too (31 December 2026), by `node tools/qa_second.js`:** a depth-limited depth-first search over every tap (a different method from both the exact solver and the breadth-first search), remembering only the sheets seen at each depth. For each of the eight it found no finish in par - 1 taps, found one in par taps (so the search can find a finish when there is one), and the solver's par matched. Levels 44 (par 4) and 39, 40, 46, 47, 48, 49, 50 (par 5): all eight proven, so **all 50 pars are independently proven.** Each takes 1 second to 11 minutes and well under 1 GB.
 - **Daily puzzles:** `check_daily.js` solves every daily puzzle for the next year: 366 days solved, 366 different boards, pars match the stored table. 
 - Also passing: `check_ladder` (330 sheets and lessons), `check_extra` (566 puzzles, all different), `check_rules`, `play_test` (including offline).
 
