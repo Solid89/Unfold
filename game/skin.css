@@ -224,3 +224,28 @@ body.menu .slims > :last-child:nth-child(odd) { grid-column: 1 / -1 }
 .how:focus { outline: none }
 .how-btn:focus-visible { outline: 3px solid #f1d070; outline-offset: 2px }
 @media (prefers-reduced-motion: reduce) { .how-track { transition: none } }
+
+/* ---- achievements (body.ach sits on top of the Levels skin) ---- */
+body.ach .head h2 { font-size: 40px }
+body.ach .trophies { margin-top: 18px; max-width: 640px; margin-inline: auto }
+body.ach .trophies h3 { font: 700 13px/1 var(--text); letter-spacing: .22em; text-transform: uppercase; color: var(--washi); text-shadow: 0 1px 3px #000a; display: flex; align-items: center; gap: 12px; margin: 0 0 10px }
+body.ach .trophies h3::before, body.ach .trophies h3::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--gold)) } body.ach .trophies h3::after { transform: scaleX(-1) }
+body.ach .row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 8px 6px 14px; border-bottom: 10px solid #e4d4b2; border-radius: 0 0 4px 4px; box-shadow: 0 8px 6px -4px #1a0d0690 }
+body.ach .row3.n4 { grid-template-columns: repeat(4, 1fr); gap: 2px }
+body.ach .medal { position: relative; display: grid; justify-items: center; align-content: start; gap: 4px; color: var(--washi); font: 700 13px/1.15 var(--display); text-align: center; text-shadow: 0 1px 3px #000c; transition: transform .14s, filter .14s; padding: 2px 0; background: none; border: 0; cursor: pointer }
+body.ach .medal img.m { width: min(100%, 104px); height: auto; filter: drop-shadow(0 4px 4px #1a0d0670) }
+body.ach .medal:active { transition: none; transform: translateY(2px) scale(.97); filter: brightness(.84) }
+body.ach .medal.locked img.m { filter: drop-shadow(0 4px 4px #1a0d0670) brightness(.78) }
+body.ach .medal .pip { position: absolute; top: 0; right: 6%; width: 30px; height: 30px; filter: drop-shadow(0 2px 2px #0008) }
+body.ach .medal.ready img.m { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 50% }
+body.ach .medal.ready .pip { width: 34px; height: 34px }
+body.ach .medal:focus-visible { outline: 3px solid #f1d070; outline-offset: 2px; border-radius: 8px }
+body.skin .dlg .ach-big { display: block; width: 150px; height: auto; margin: 0 auto; filter: drop-shadow(0 6px 5px #1a0d0670) }
+body.skin .dlg .ach-label { font: 700 12px/1 var(--text); letter-spacing: .14em; text-transform: uppercase; color: var(--gold-deep); margin: 10px 0 0 }
+body.skin .dlg .ach-prize { display: flex; align-items: center; justify-content: center; gap: 14px; border: 1.5px solid #b9945a99; border-radius: 12px; padding: 10px; margin: 8px 0 }
+body.skin .dlg .ach-prize img { width: 64px; height: auto } body.skin .dlg .ach-prize b { font: 700 30px/1 var(--display); color: var(--sk-ink) }
+body.skin .dlg .ach-state { font: 700 13px/1.3 var(--text); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); margin: 6px 0 0 }
+.dlg .unlock { font-weight: 700 }
+body.ach .row3 > .medal { min-width: 0 } body.ach .medal span { overflow-wrap: anywhere; hyphens: auto }
+body.ach .row3.n4 .medal { font-size: 12px } body.ach .row3.n4 .medal .pip { width: 26px; height: 26px; right: 2% }
+body.ach .row3 > .medal { width: 100%; justify-self: stretch } body.ach .medal img.m { width: 100%; max-width: 104px }

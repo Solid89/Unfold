@@ -157,6 +157,37 @@ const stars = n => { const s = {}; for (const w of L.WORLDS) for (let i = 0; i <
       ok('the backup keeps its own naps and puzzles', r.a[0] === 1 && r.a[1] === 1, JSON.stringify(r)); ok('the next one starts empty', r.b[0] === 0 && r.b[1] === 0, JSON.stringify(r));
     }),
     // the title page and How to play: forced on (?boot&how), because automated runs skip both
+    part('achievements', { v: 7, stars: go(30), days: { [day(0)]: 3, [day(-1)]: 3 }, on: { [day(0)]: 1 }, folds: 60 }, async h => {
+      await h.go(''); ok('the front page has an Achievements button', /Achievements/.test(await h.p.innerText('main')));
+      await h.p.click('[data-go=achievements]'); await h.p.waitForSelector('.medal'); await h.calm(); await h.shot('achievements', 1);
+      ok('19 medals on 6 shelves', await h.p.locator('.medal').count() === 19 && await h.p.locator('.trophies').count() === 6);
+      const ready = await h.p.locator('.medal.ready').evaluateAll(a => a.map(x => x.dataset.ach).sort()); ok('the earned ones wait to be claimed', JSON.stringify(ready) === JSON.stringify(['first-fold', 'spotless', 'todays-paper', 'twenty-five-steps', 'ten-perfect', 'warm-up'].sort()), ready.join());
+      ok('and are counted at the top', /0 of 19 earned, 6 to claim/.test(await h.p.innerText('.head')));
+      const before = JSON.stringify(await h.save()); await h.p.click('[data-ach=twenty-five-steps]'); await h.p.waitForSelector('.dlg'); ok('a sheet shows the reward', /3 hints/.test(await h.p.innerText('.dlg')) && /Claim/.test(await h.p.innerText('.dlg')));
+      await h.p.click('[data-ach-claim]'); await h.p.waitForTimeout(150); ok('claiming says so', /Reward claimed/i.test(await h.p.innerText('.dlg')) && /Added to your hints/i.test(await h.p.innerText('.dlg')));
+      await h.p.click('[data-close]'); ok('the medal is now claimed', await h.p.locator('.medal.claimed[data-ach=twenty-five-steps]').count() === 1 && /1 of 19 earned, 5 to claim/.test(await h.p.innerText('.head')));
+      const ex = await h.p.evaluate(() => JSON.parse(localStorage.getItem('unfold-extras-1'))); ok('the claim is kept in the app-style extras', ex.claimed.join() === 'twenty-five-steps');
+      ok('the saved game itself is untouched', JSON.stringify(await h.save()) === before);
+      await h.p.click('[data-ach=ten-perfect]'); await h.p.click('[data-ach-claim]'); await h.p.click('[data-close]'); await h.p.reload(); await h.p.waitForSelector('.medal'); ok('claims survive a reload', await h.p.locator('.medal.claimed').count() === 2);
+      await h.p.click('[data-ach=flawless]'); await h.p.waitForSelector('.dlg'); ok('a locked one shows its progress and no claim button', /Locked: 30 of 150/i.test(await h.p.innerText('.dlg')) && await h.p.locator('[data-ach-claim]').count() === 0 && /Gilded crane/.test(await h.p.innerText('.dlg')));
+      await h.p.keyboard.press('Escape'); await h.p.waitForTimeout(100); ok('Escape closes the sheet', await h.p.locator('.dlg').count() === 0 || await h.p.isHidden('#modal'));
+      ok('nothing spills sideways', await h.wide() <= 0);
+    }),
+    part('achievements are told on the win card', {}, async h => {
+      await h.go('play-go-0'); await h.p.waitForSelector('#cv'); if (await h.p.locator('[data-close]').count()) await h.p.click('[data-close]');
+      const t = await h.solve(LAD[0]); ok('the win card names what is ready', /achievements? ready/i.test(t) && /First Fold/.test(t), t.slice(0, 200));
+      const ex = await h.p.evaluate(() => JSON.parse(localStorage.getItem('unfold-extras-1'))); ok('a puzzle solved with no hint is remembered as unaided', ex.unaided.join() === '1' && (ex.hinted || []).length === 0, JSON.stringify(ex));
+      await h.p.click('[data-go=achievements]').catch(() => { }); await h.p.waitForSelector('.medal'); ok('and the button leads to them', await h.p.locator('.medal.ready[data-ach=first-fold]').count() === 1);
+    }),
+    part('a hint is remembered, and the puzzle is not unaided', { stars: { 'go-0': 3 } }, async h => {
+      await h.go('play-go-1'); await h.p.waitForSelector('#cv'); if (await h.p.locator('[data-close]').count()) await h.p.click('[data-close]'); await h.p.click('[data-hint]');
+      const ex = await h.p.evaluate(() => JSON.parse(localStorage.getItem('unfold-extras-1'))); ok('hinted is kept', ex.hinted.join() === '2', JSON.stringify(ex));
+    }),
+    part('achievements fit a small phone', { v: 7, stars: go(30), folds: 60 }, async h => {
+      await h.go('achievements'); await h.p.waitForSelector('.medal'); ok('no sideways scroll at 320 wide', await h.wide() <= 0);
+      const small = await h.p.locator('.medal img.m').evaluateAll(a => a.every(i => i.getBoundingClientRect().width >= 44)); ok('every medal is big enough to tap', small);
+      await h.p.click('[data-ach=first-fold]'); await h.p.waitForSelector('.dlg'); const b = await h.p.locator('.dlg').boundingBox(); ok('the sheet fits the screen', b.y >= 0 && b.y + b.height <= 568, JSON.stringify(b));
+    }, { width: 320, height: 568 }),
     part('title page and how to play', {}, async h => {
       const url = new URL(h.p.url()); await h.p.goto(url.origin + '/?boot&how'); await h.p.waitForSelector('#boot:not([hidden])');
       ok('the title page shows first', await h.p.isVisible('#boot') && /Unfold/.test(await h.p.innerText('#boot')) && await h.p.getAttribute('#boot-bar', 'role') === 'progressbar');
