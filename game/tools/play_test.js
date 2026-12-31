@@ -258,6 +258,7 @@ const stars = n => { const s = {}; for (const w of L.WORLDS) for (let i = 0; i <
       const url = new URL(h.p.url()); await h.p.goto(url.origin + '/?boot&how'); await h.p.waitForSelector('#boot:not([hidden])');
       ok('the title page shows first', await h.p.isVisible('#boot') && /Unfold/.test(await h.p.innerText('#boot')) && await h.p.getAttribute('#boot-bar', 'role') === 'progressbar');
       await h.p.waitForTimeout(400); const mid = +await h.p.getAttribute('#boot-bar', 'aria-valuenow'); ok('its line fills as files arrive', mid >= 0 && mid <= 100, String(mid)); await h.shot('title');
+      await h.p.waitForTimeout(1600); { const v = +await h.p.getAttribute('#boot-bar', 'aria-valuenow'); ok('the loading page is not a flash: still showing at two seconds, line partway', await h.p.evaluate(() => !document.getElementById('boot').hidden) && v > 15 && v < 90, String(v)); }
       ok('it covers the whole screen and takes taps', await h.p.evaluate(() => { const e = document.elementFromPoint(innerWidth / 2, innerHeight / 2); return !!e.closest('#boot'); }));
       await h.p.waitForSelector('.how', { timeout: 9000 }); ok('the title page goes away by itself', await h.p.evaluate(() => document.getElementById('boot').hidden));
       ok('a new player gets four panels', await h.p.locator('.how-slide').count() === 4 && /1 of 4/.test(await h.p.innerText('.how-n') || await h.p.textContent('.how-n')), await h.p.textContent('.how-n')); await h.p.waitForTimeout(500); await h.shot('how-1');
