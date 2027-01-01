@@ -6,7 +6,7 @@ Fonts (in `game/fonts/`, all open licences): **Cormorant Garamond 700** is the d
 
 ## 1. Title page (the loading screen)
 
-Shown once per launch, at least 1.3 s and at most 7 s, until the game's own pictures and fonts really finish loading. The bar never pretends. Fades out over 0.45 s (0 with Reduce Motion). Source: `.boot` rules, `boot.js`.
+Shown once per launch, at least **3.5 s** and at most 7 s (changed Dec 31 so the player has a moment to get ready). The bar climbs steadily from empty to full over the 3.5 s and never shows more than has really loaded; if loading is slow it waits at most 7 s in total. In a run it read 15% at 0.5 s, 44% at 1.5 s, 75% at 2.6 s and 95% at 3.3 s, gone at about 3.9 s. The bar never pretends. Fades out over 0.45 s (0 with Reduce Motion). Source: `.boot` rules, `boot.js`.
 
 | Element | Measured at 390×844 | Rule |
 |---|---|---|

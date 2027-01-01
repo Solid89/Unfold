@@ -1,6 +1,6 @@
 # Merging `assembly` into `main`: checks done and the exact steps (for Kelly to approve)
 
-**Nothing has been merged.** Prepared Dec 31, 2026 on `assembly` at `3355ba2`. Kelly's rule: nothing goes to `main` until she has reviewed the whole assembly and approved the merge.
+**Done: merged on Dec 31, 2026 as `ba7097b` on `main`** (second parent `assembly` at `6618a08`), after Kelly approved. The Pages deploy and `ios.yml` both succeeded. Undo: `git revert -m 1 ba7097b`. What follows is the plan as it was prepared on `assembly` at `3355ba2`; the checks were re-run on the merged result before pushing.
 
 ## Checks run on `assembly` today
 
