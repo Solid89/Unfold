@@ -53,21 +53,23 @@ const Sheet = (() => {
   // ---- thrown away: the sheet crumples into a ball, drops onto the button beneath it, bounces, and rolls off
   const CRUMPLE = .5, G = 2300;
   function toss(card, target, cue) {
-    if (!card || calm()) return false;
+    if (!card || calm()) return false; const list = [].concat(target || []).filter(Boolean);
     const r = card.getBoundingClientRect(); if (!r.height) return false; const size = 96, cx = r.left + r.width / 2, cy = r.top + r.height / 2, pic = copy(card, r.width, r.height), out = cx < innerWidth / 2 ? 1 : -1;
     const g = el(`position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;z-index:6;pointer-events:none;transform-origin:50% 50%`, pic); g.className = 'sheetfx'; document.body.append(g);
     const from = 'polygon(0 0, 50% 0, 100% 0, 100% 50%, 100% 100%, 50% 100%, 0 100%, 0 50%)', mid = 'polygon(7% 5%, 46% 11%, 93% 3%, 88% 52%, 96% 95%, 52% 88%, 5% 97%, 11% 47%)', ball = 'polygon(30% 22%, 52% 28%, 72% 20%, 70% 52%, 74% 76%, 50% 72%, 26% 78%, 30% 50%)';
     cue('crumple');
     const a = g.animate([{ transform: 'none', clipPath: from, filter: 'brightness(1)' }, { transform: 'scale(.62, .5) rotate(-7deg)', clipPath: mid, filter: 'brightness(.88)', offset: .45 }, { transform: 'scale(.2) rotate(38deg)', clipPath: ball, filter: 'brightness(.8)' }], { duration: CRUMPLE * 1000, easing: 'cubic-bezier(.5, 0, .8, .4)', fill: 'forwards' });
-    const go = () => { g.remove(); drop(cx, cy, size, target, cue, out); }; a.onfinish = go; setTimeout(go, CRUMPLE * 1000 + 250);
+    let thrown = false; const go = () => { if (thrown) return; thrown = true; g.remove(); drop(cx, cy, size, list, cue, out); }; a.onfinish = go; setTimeout(go, CRUMPLE * 1000 + 250);   // once only: the animation ending and the timer behind it must not each throw a ball
     return true;
   }
-  function drop(x, y, size, target, cue, out) {
+  function drop(x, y, size, tg, cue, out) {
     const ball = document.createElement('canvas'); ball.width = ball.height = 180; ball.className = 'tossed'; ball.style.cssText = `position:fixed;left:0;top:0;width:${size}px;height:${size}px;z-index:7;pointer-events:none;filter:drop-shadow(1px 4px 3px #2a130a66)`; Stars.ball(ball); document.body.append(ball);
-    const r = size * .2; let was = performance.now(), vy = -230, vx = 0, turnR = 0, spin = out * 4, bounces = 0, flat = 0; const T0 = target && target.getBoundingClientRect(), fall = T0 ? max(20, T0.top - r - y) : innerHeight - y, time = (-vy + Math.sqrt(vy * vy + 2 * G * fall)) / G; vx = T0 ? (T0.x + T0.width * (.5 - out * .12) - x) / time : out * 60;
+    const r = size * .2, chain = tg.length > 1; let was = performance.now(), vy = -230, vx = 0, turnR = 0, spin = out * 4, bounces = 0, flat = 0, ti = 0, target = tg[0]; const T0 = target && target.getBoundingClientRect(), fall = T0 ? max(20, T0.top - r - y) : innerHeight - y, time = (-vy + Math.sqrt(vy * vy + 2 * G * fall)) / G; vx = T0 ? (T0.x + T0.width * (.5 - out * .12) - x) / time : out * 60;
     const step = now => { if (!ball.isConnected) return; const dt = min(.034, (now - was) / 1000); was = now;
       for (let n = 0; n < 2; n++) { const h = dt / 2, T = target && target.isConnected && target.getBoundingClientRect(), before = y; vy += G * h; x += vx * h; y += vy * h; turnR += spin * h;
-        if (T && bounces < 4 && vy > 0 && before <= T.top - r + 6 && y >= T.top - r && x > T.left - r * .5 && x < T.right + r * .5) { y = T.top - r; const hard = vy; vy = -max(150, min(620, vy * (bounces ? .52 : .46))); vx = out * (105 + 12 * bounces); spin = out * (7 + Math.random() * 4); flat = 1; bounces++; cue('bounce', min(1, hard / 1300)); target.animate([{ transform: 'none' }, { transform: `translateY(${min(5, hard / 220)}px)` }, { transform: 'none' }], { duration: 190, easing: 'ease-out' }); } }
+        if (T && (chain || bounces < 4) && vy > 0 && before <= T.top - r + 6 && y >= T.top - r && x > T.left - r * .5 && x < T.right + r * .5) { y = T.top - r; const hard = vy, hit = target; vy = -max(150, min(620, vy * (bounces ? .52 : .46))); vx = out * (105 + 12 * bounces); spin = out * (7 + Math.random() * 4); flat = 1; bounces++; cue('bounce', min(1, hard / 1300));
+          if (chain) { const nx = tg[++ti], N = nx && nx.isConnected && nx.getBoundingClientRect(); vy = -max(300, min(560, hard * .5)); if (N) { const tt = (-vy + Math.sqrt(vy * vy + 2 * G * max(10, N.top - r - y))) / G; vx = (N.left + N.width / 2 - x) / tt; } else vx = out * 130; target = N ? nx : null; }   // one bounce on each, in turn, then away
+          hit.animate([{ transform: 'none' }, { transform: `translateY(${min(5, hard / 220)}px)` }, { transform: 'none' }], { duration: 190, easing: 'ease-out' }); } }
       flat *= Math.exp(-dt * 14); ball.style.transform = `translate(${x - size / 2}px,${y - size / 2}px) scale(${1 + flat * .16},${1 - flat * .24}) rotate(${turnR}rad)`; if (y > innerHeight + size) return ball.remove(); requestAnimationFrame(step); };
     requestAnimationFrame(step);
   }

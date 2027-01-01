@@ -157,7 +157,7 @@ const stars = n => { const s = {}; for (const w of L.WORLDS) for (let i = 0; i <
       const r = await h.p.evaluate(() => { const A = Native.clean({ stars: {}, naps: { 'go-0': { c: 'C', all: { C: 3 } } }, mine: { pab: { gone: 1, at: 5 } } }), B = Native.clean({ stars: {} }); return { a: [Object.keys(A.naps).length, Object.keys(A.mine).length], b: [Object.keys(B.naps).length, Object.keys(B.mine).length] }; });
       ok('the backup keeps its own naps and puzzles', r.a[0] === 1 && r.a[1] === 1, JSON.stringify(r)); ok('the next one starts empty', r.b[0] === 0 && r.b[1] === 0, JSON.stringify(r));
     }),
-    // the title page and How to play: forced on (?boot&how), because automated runs skip both
+    // the title page: forced on (?boot), because automated runs skip it
     part('achievements', { v: 7, stars: go(30), days: { [day(0)]: 3, [day(-1)]: 3 }, on: { [day(0)]: 1 }, folds: 60 }, async h => {
       await h.go(''); ok('the front page has an Achievements button', /Achievements/.test(await h.p.innerText('main')));
       await h.p.click('[data-go=achievements]'); await h.p.waitForSelector('.medal'); await h.calm(); await h.shot('achievements', 1);
@@ -255,38 +255,16 @@ const stars = n => { const s = {}; for (const w of L.WORLDS) for (let i = 0; i <
       for (const t of ['napkins', 'papers', 'cloths', 'figures']) { await h.p.click(`[data-tab=${t}]`); await h.p.waitForTimeout(250); ok(t + ' tab is chosen and nothing spills sideways', await h.p.getAttribute(`[data-tab=${t}]`, 'aria-pressed') === 'true' && await h.wide() <= 0); }
       const light = await h.p.evaluate(() => { const lum = c => { const m = c.match(/\d+/g).map(Number); return (m[0] * .299 + m[1] * .587 + m[2] * .114); }; return lum(getComputedStyle(document.querySelector('.w.coll h2, .w.coll p, .w.coll .shelf h3') || document.body).color); }); ok('writing on the table is light', light > 150, String(light));
     }),
-    part('title page and how to play', {}, async h => {
-      const url = new URL(h.p.url()); await h.p.goto(url.origin + '/?boot&how'); await h.p.waitForSelector('#boot:not([hidden])');
+    part('title page', {}, async h => {
+      const url = new URL(h.p.url()); await h.p.goto(url.origin + '/?boot'); await h.p.waitForSelector('#boot:not([hidden])');
       ok('the title page shows first', await h.p.isVisible('#boot') && /Unfold/.test(await h.p.innerText('#boot')) && await h.p.getAttribute('#boot-bar', 'role') === 'progressbar');
       await h.p.waitForTimeout(400); const mid = +await h.p.getAttribute('#boot-bar', 'aria-valuenow'); ok('its line fills as files arrive', mid >= 0 && mid <= 100, String(mid)); await h.shot('title');
       await h.p.waitForTimeout(1600); { const v = +await h.p.getAttribute('#boot-bar', 'aria-valuenow'); ok('the loading page is not a flash: still showing at two seconds, line partway', await h.p.evaluate(() => !document.getElementById('boot').hidden) && v > 15 && v < 90, String(v)); }
       ok('it covers the whole screen and takes taps', await h.p.evaluate(() => { const e = document.elementFromPoint(innerWidth / 2, innerHeight / 2); return !!e.closest('#boot'); }));
-      await h.p.waitForSelector('.how', { timeout: 9000 }); ok('the title page goes away by itself', await h.p.evaluate(() => document.getElementById('boot').hidden));
-      ok('a new player gets four panels', await h.p.locator('.how-slide').count() === 4 && /1 of 4/.test(await h.p.innerText('.how-n') || await h.p.textContent('.how-n')), await h.p.textContent('.how-n')); await h.p.waitForTimeout(500); await h.shot('how-1');
-      ok('the game behind cannot be reached', await h.p.evaluate(() => document.getElementById('app').inert));
-      const imgs = await h.p.evaluate(() => [...document.querySelectorAll('.how-slide img')].map(i => i.complete && i.naturalWidth > 100)); ok('all four pictures load', imgs.every(Boolean));
-      const box = await h.p.locator('.how-view').boundingBox(), vp = h.p.viewportSize(); ok('the panel fits the screen', box.x >= 0 && box.y >= 0 && box.x + box.width <= vp.width + 1 && box.y + box.height <= vp.height + 1, JSON.stringify(box));
-      await h.p.click('[data-how-next]'); await h.p.waitForTimeout(450); ok('Next moves on', /2 of 4/.test(await h.p.textContent('.how-n'))); await h.shot('how-2');
-      await h.p.keyboard.press('ArrowRight'); await h.p.keyboard.press('ArrowLeft'); await h.p.waitForTimeout(100); ok('arrow keys work', /2 of 4/.test(await h.p.textContent('.how-n')));
-      await h.p.click('[data-how-next]'); await h.p.click('[data-how-next]'); await h.p.waitForTimeout(450); ok('the last panel offers to start', /Start folding/.test(await h.p.innerText('[data-how-next]')) && await h.p.locator('[data-how-skip]').isHidden()); await h.shot('how-4');
-      await h.p.click('[data-how-next]'); await h.p.waitForTimeout(200); ok('Start folding closes it and gives the game back', await h.p.locator('.how').count() === 0 && !(await h.p.evaluate(() => document.getElementById('app').inert)));
-      ok('and it is remembered', await h.p.evaluate(() => localStorage.getItem('unfold-how') === '1'));
-      await h.p.goto(url.origin + '/?how'); await h.p.waitForSelector('.land'); await h.p.waitForTimeout(600); ok('it does not come back on its own', await h.p.locator('.how').count() === 0);
-      await h.p.click('[data-settings]'); await h.p.click('[data-howto]'); await h.p.waitForSelector('.how'); ok('Settings can open it again', await h.p.locator('.how').count() === 1 && /Done|Next/.test(await h.p.innerText('[data-how-next]')));
-      await h.p.keyboard.press('Escape'); await h.p.waitForTimeout(150); ok('Escape closes it', await h.p.locator('.how').count() === 0);
-      ok('the game stays as it was', JSON.stringify(Object.keys(await h.save()).sort()).includes('pace'));
+      await h.p.waitForFunction(() => document.getElementById('boot').hidden, null, { timeout: 9000 }); ok('the title page goes away by itself', true);
+      await h.p.waitForSelector('.land'); ok('there is no tutorial: the front page is simply there, and nothing is inert', await h.p.locator('.how').count() === 0 && !(await h.p.evaluate(() => document.getElementById('app').inert || !!document.querySelector('script[src="howto.js"]'))));
+      await h.p.click('[data-settings]'); await h.p.waitForSelector('.dlg'); ok('Settings has no How to play', !(await h.p.locator('.dlg [data-howto]').count()) && !/How to play/.test(await h.p.innerText('.dlg')));
     }),
-    part('how to play: skipping, swiping, and a player who has played', { v: 7, stars: { 'go-0': 3 } }, async h => {
-      const url = new URL(h.p.url()); await h.p.goto(url.origin + '/?how'); await h.p.waitForSelector('.land'); await h.p.waitForTimeout(700); ok('a player who has played is not shown it', await h.p.locator('.how').count() === 0);
-      await h.p.evaluate(() => { localStorage.removeItem('unfold-how'); Howto.open(false); }); await h.p.waitForSelector('.how'); const b = await h.p.locator('.how-view').boundingBox();
-      await h.p.mouse.move(b.x + b.width * .8, b.y + b.height * .4); await h.p.mouse.down(); await h.p.mouse.move(b.x + b.width * .2, b.y + b.height * .4, { steps: 4 }); await h.p.mouse.up(); await h.p.waitForTimeout(450); ok('a swipe turns the page', /2 of 4/.test(await h.p.textContent('.how-n')));
-      await h.p.click('[data-how-skip]'); await h.p.waitForTimeout(150); ok('Skip closes it, and counts as seen', await h.p.locator('.how').count() === 0 && await h.p.evaluate(() => localStorage.getItem('unfold-how') === '1'));
-    }, { width: 390, height: 844, touch: true }),
-    part('how to play fits a small phone', { v: 7, stars: {} }, async h => {
-      await h.p.evaluate(() => { localStorage.removeItem('unfold-how'); Howto.open(false); }); await h.p.waitForSelector('.how'); await h.p.waitForTimeout(300);
-      const fit = await h.p.evaluate(() => [...document.querySelectorAll('.how-slide figcaption')].every(c => c.scrollHeight <= c.clientHeight + 1)); ok('every caption fits its strip on a 320 by 568 screen', fit);
-      const v = await h.p.locator('.how-view').boundingBox(), g = await h.p.locator('.how-go').boundingBox(); ok('the panel and the buttons both fit', v.y + v.height <= g.y + 1 && g.y + g.height <= 568 && v.x >= 0 && v.x + v.width <= 320);
-    }, { width: 320, height: 568 }),
     part('title page: a slow file cannot trap anyone', {}, async h => {
       await h.p.route('**/art/crane.webp', r => new Promise(() => { })); const url = new URL(h.p.url()); const t0 = Date.now(); await h.p.goto(url.origin + '/?boot', { waitUntil: 'commit' }); await h.p.waitForSelector('#boot:not([hidden])');
       await h.p.waitForFunction(() => document.getElementById('boot').hidden, null, { timeout: 12000 }); const took = Date.now() - t0; ok('it leaves after at most about seven seconds', took < 9500 && took > 5000, String(took));
@@ -352,6 +330,34 @@ const stars = n => { const s = {}; for (const w of L.WORLDS) for (let i = 0; i <
       await h.go('play-palace-1'); const t = await h.solve(W('palace', 1), null); await h.p.waitForFunction(() => !document.querySelector('.sheetfx'), null, { timeout: 3000 });
       ok('the win card unfolded as it came up, and is there in full afterwards', await h.p.evaluate(() => !!window.__sawSheet && getComputedStyle(document.querySelector('#modal .dlg')).visibility === 'visible'), String(t).slice(0, 40));
     }, { width: 390, height: 844, sheets: true }),
+    part('closing settings inside a level throws one ball: paper, then a button, then off', { v: 4, stars: stars(30) }, async h => {
+      await h.go('play-go-0'); await h.p.waitForSelector('#cv');
+      await h.p.evaluate(() => { window.__hits = []; window.__max = 0; const oa = Element.prototype.animate; Element.prototype.animate = function (k, o) { try { if (o && o.duration === 190 && k && k[1] && /translateY/.test(k[1].transform || '')) __hits.push(this.matches('[data-pick]') ? 'paper' : this.matches('.tools .btn') ? 'btn:' + this.textContent.trim() : this.closest('#tabs') ? 'tab' : 'other'); } catch { } return oa.call(this, k, o); }; setInterval(() => { window.__max = Math.max(window.__max, document.querySelectorAll('.tossed').length); }, 16); });
+      const seen = [];
+      for (let n = 0; n < 3; n++) {
+        await h.p.evaluate(() => { window.__hits.length = 0; window.__max = 0; }); await h.p.click('.ico[data-settings]'); await h.p.waitForFunction(() => !document.querySelector('.sheetfx') && document.querySelector('#modal .dlg'), null, { timeout: 3000 });
+        await h.p.click('.dlg [data-close]'); await h.p.waitForFunction(() => !document.querySelector('.tossed, .sheetfx') && window.__hits.length > 0, null, { timeout: 8000 }); await h.p.waitForTimeout(400);
+        const r = await h.p.evaluate(() => ({ hits: window.__hits.slice(), max: window.__max, balls: document.querySelectorAll('.tossed').length })); seen.push(r);
+      }
+      ok('only ever one crumpled paper at a time, each close', seen.every(r => r.max === 1 && r.balls === 0), JSON.stringify(seen.map(r => r.max)));
+      ok('it bounces on a colored paper first, then on one button, and on nothing else', seen.every(r => r.hits.length === 2 && r.hits[0] === 'paper' && /^btn:(Undo|Restart|Hint)/.test(r.hits[1])), JSON.stringify(seen.map(r => r.hits)));
+      ok('the button changes each time', seen.every((r, i) => !i || r.hits[1] !== seen[i - 1].hits[1]), JSON.stringify(seen.map(r => r.hits[1])));
+    }, { width: 390, height: 844, sheets: true }),
+    part('on the menu pages the ball still lands on the menu bar and makes it bounce', { v: 4, stars: stars(30) }, async h => {
+      await h.p.evaluate(() => { window.__hits = []; window.__max = 0; const oa = Element.prototype.animate; Element.prototype.animate = function (k, o) { try { if (o && o.duration === 190 && k && k[1] && /translateY/.test(k[1].transform || '')) __hits.push(this.closest('#tabs') ? 'tab' : 'other'); } catch { } return oa.call(this, k, o); }; setInterval(() => { window.__max = Math.max(window.__max, document.querySelectorAll('.tossed').length); }, 16); });
+      await h.p.click('.ico[data-settings]'); await h.p.waitForFunction(() => !document.querySelector('.sheetfx') && document.querySelector('#modal .dlg'), null, { timeout: 3000 }); await h.p.click('.dlg [data-close]');
+      await h.p.waitForFunction(() => !document.querySelector('.tossed, .sheetfx') && window.__hits.length > 0, null, { timeout: 8000 }); const r = await h.p.evaluate(() => ({ hits: window.__hits.slice(), max: window.__max }));
+      ok('one ball, and it bounces on the bar only', r.max === 1 && r.hits.length >= 1 && r.hits.every(x => x === 'tab'), JSON.stringify(r));
+    }, { width: 390, height: 844, sheets: true }),
+    part('the table under a sliding page lines up, and a turning paper has the same color on its back', { v: 4, stars: stars(30) }, async h => {
+      await h.p.evaluate(() => { location.hash = 'make'; }); await h.p.waitForTimeout(900);
+      await h.p.evaluate(() => { window.__s = []; const f = () => { const e = document.getElementById('app'), r = e.getBoundingClientRect(); if (e.classList.contains('laid')) window.__s.push([r.top + scrollY, parseFloat(getComputedStyle(e).backgroundPositionY)]); if (window.__s.length < 120) requestAnimationFrame(f); }; location.hash = 'collection'; f(); }); await h.p.waitForTimeout(800);
+      const s = await h.p.evaluate(() => window.__s); ok('while it slides, its table starts where the page does (no jump up when it lands)', s.length > 3 && Math.abs(s[s.length - 1][0] + s[s.length - 1][1]) < 1.01, JSON.stringify(s.slice(-2)));
+      await h.go('play-go-0'); await h.p.waitForSelector('#cv'); await h.p.evaluate(() => { const cv = document.getElementById('cv'); window.__cream = () => { const g = cv.getContext('2d'), d = g.getImageData(0, 0, cv.width, cv.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200 && d[i] > 232 && d[i + 1] > 226 && d[i + 2] > 205 && d[i + 2] < d[i] - 2) n++; return n; }; });
+      await h.p.evaluate(() => { window.__c = []; });
+      const bd = E.build(require('../ladder').flatMap(s => s.levels.map(l => l[0]))[0]), m = E.solve(bd, bd.col).moves[0]; await h.p.click(`[data-pick="${m.c}"]`); await h.tri('#cv', m.t, bd.diag[m.t >> 1]); for (let k = 0; k < 14; k++) { await h.p.evaluate(() => window.__c.push(window.__cream())); await h.p.waitForTimeout(70); }
+      const c = await h.p.evaluate(() => window.__c); ok('the flap, turned over in the air, is not a white back: no cream on the board', Math.max(...c) < 40, JSON.stringify(c));
+    }, { width: 390, height: 844 }),
     part('menu pages keep their own look while they are covered', { v: 4, stars: stars(30) }, async h => {
       await h.p.evaluate(() => { location.hash = 'collection'; }); await h.p.waitForSelector('.ghost', { state: 'attached', timeout: 1500 });
       ok('the covered page keeps its own classes and stays fixed in place', await h.p.evaluate(() => { const g = document.querySelector('.ghost'), cs = getComputedStyle(g); return cs.position === 'fixed' && /menu/.test(g.className) && /skin/.test(g.className); }));
