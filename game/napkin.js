@@ -17,7 +17,7 @@ class Napkin {
     path(g, poly, A) { const { u, m } = this.bd; g.beginPath(); poly.forEach(p => { const q = A ? Fold.at(A, p) : p; g.lineTo(m + (q[0] + 5) * u, m + (q[1] + 6) * u); }); g.closePath(); }
     paper(g, l, back, A, light) {
       const { u, m, dpr } = this.bd, cx = m + 5 * u, cy = m + 6 * u, T = A ? Fold.mul(A, l.M) : l.M; g.save(); this.path(g, l.poly, A); g.clip();
-      g.transform(T[0], T[1], T[2], T[3], cx + T[4] * u - T[0] * cx - T[2] * cy, cy + T[5] * u - T[1] * cx - T[3] * cy); if (back) { g.fillStyle = this.bd.pat('back'); g.fillRect(0, 0, this.src.width, this.src.height); } else g.drawImage(this.src, 0, 0); g.restore();
+      g.transform(T[0], T[1], T[2], T[3], cx + T[4] * u - T[0] * cx - T[2] * cy, cy + T[5] * u - T[1] * cx - T[3] * cy); if (back && this.bd.back >= 0) { g.fillStyle = this.bd.pat('back'); g.fillRect(0, 0, this.src.width, this.src.height); } else g.drawImage(this.src, 0, 0); g.restore();
       if (light) { this.path(g, l.poly, A); g.fillStyle = light < 0 ? `rgba(35,18,20,${Math.min(.55, -light)})` : `rgba(255,252,240,${Math.min(.4, light)})`; g.fill(); }
     }
     bake() { const g = this.still.getContext('2d'), k = this.bd.dpr; g.clearRect(0, 0, this.still.width, this.still.height); this.layers.forEach((l, i) => { this.path(g, l.poly); g.save(); g.shadowColor = 'rgba(40,20,14,.5)'; g.shadowBlur = (i ? 6 : 9) * k; g.shadowOffsetX = (i ? 1.5 : 3) * k; g.shadowOffsetY = (i ? 2.5 : 5) * k; g.fillStyle = '#cbb79a'; g.fill(); g.restore(); this.paper(g, l, l.back, null, l.tone); this.path(g, l.poly); g.lineJoin = 'round'; g.strokeStyle = 'rgba(40,20,14,.28)'; g.lineWidth = k; g.stroke(); }); }

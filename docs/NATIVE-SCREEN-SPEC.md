@@ -7,7 +7,7 @@ Web route in brackets. Tab bar (four): **Play, Daily, Free play, Collection** (w
 | # | Screen | Web route | Shows | UnfoldCore |
 |---|---|---|---|---|
 | 1 | Title page | first launch | crane, title, one Begin button, then splash/loading | `Settings` |
-| 2 | How to play | first launch, Settings | four panels, once, again from Settings | `Settings` (check whether the seen flag is there; I did not verify) |
+| 2 | ~~How to play~~ (removed Jan 1, see `ANIMATIONS-AND-BACKS.md`) | none | none | `Settings` (check whether the seen flag is there; I did not verify) |
 | 3 | Home / Play | `#` | worlds list with locked/open state, Events strip, star total | `Catalog`, `Progress` |
 | 4 | World page | `#world-<id>` | the world's puzzles as sheets with stars and wax seal if locked | `Catalog`, `Content` |
 | 5 | Play | `#play-<id>` | board, moves and "fewest is N", colour tabs, Undo, Restart, Hint (credits left), settings badge | `Engine`, `Board`/`Geometry`/`Flap`/`Shading` |
@@ -18,7 +18,7 @@ Web route in brackets. Tab bar (four): **Play, Daily, Free play, Collection** (w
 | 10 | Collection | `#collection` | tabs: napkins, figures, papers, cloths, murals | `Collection`, `Rewards` |
 | 11 | Achievements | `#achievements` | 19 achievements by shelf, medal states, claim sheet | `Achievements` |
 | 12 | Store | `#store` | five packs, Unlock All, three hint packs, three paper packs, Starter Bundle, Restore Purchases | `Store` |
-| 13 | Settings | sheet | music and sound switches, volume, pace, Language, Credits, Privacy, Reminder row, reset | `Settings` |
+| 13 | Settings | sheet | music and sound switches, volume, pace, Credits, Privacy, Reminder row, reset | `Settings` |
 | 14 | Game Center | system | 3 leaderboards, 19 achievements | `GameCenter` |
 | 15 | Widget | home screen | today's daily and streak | `Widget` |
 | 16 | Reminders | local only | gentle words, user opt-in, no push | `Settings`, `Cloud` |
