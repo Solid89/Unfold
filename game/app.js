@@ -365,7 +365,8 @@ function print(c) {
 // how: 'open' unfolds the card as it appears, 'turn' turns the card that is showing over into this one (see sheet.js)
 let back; function show(html, cls = '', how = '') {
   const old = how === 'turn' && !modal.hidden && $('.dlg'), snap = old && Sheet.snap(old); back = document.activeElement; modal.classList.toggle('fit', !!cls); modal.innerHTML = `<div class="dlg paper ${cls}" role="dialog" aria-modal="true" tabindex="-1">${html}</div>`; modal.hidden = false; const card = $('.dlg'); card.focus({ preventScroll: true });
-  const back2 = () => card.isConnected && card.focus({ preventScroll: true }); if (snap) Sheet.turn(snap, card, back2); else if (how === 'open') queueMicrotask(() => Sheet.open(card, back2));   // after the caller has finished filling the card in
+  const back2 = () => card.isConnected && card.focus({ preventScroll: true }); if (snap) Sheet.turn(snap, card, back2); else if (how === 'open') queueMicrotask(() => Sheet.open(card, back2));
+  if (how) setTimeout(() => { if (card.isConnected) { card.style.visibility = ''; card.style.animation = ''; document.querySelectorAll('.sheetfx').forEach(x => x.remove()); } }, 2200);   // a safety net: a card is never left hidden, whatever the animation did   // after the caller has finished filling the card in
 }
 let lastTool = -1, tossing = false;
 // Done on the settings sheet: it crumples up, lands on the menu bar beneath it, bounces and falls off, as a lost star does
@@ -417,8 +418,10 @@ function foldAway() {
 function leave(h, wasClasses) {
   if (landed) landed(); const was = here, by = swiped; swiped = false; if (was === null || by || still() || !app.firstChild || h === was && depth(h) < 2) return () => { };
   const back = depth(h) < depth(was), side = !depth(was) && !depth(h) && TABS.indexOf(h) < TABS.indexOf(was) ? -1 : 1, bare = document.body.classList.contains('bare'), y = scrollY, mid = y + innerHeight / 2, old = app, extra = [aside('shade' + (back ? ' under' : ''))];
-  app = document.createElement('main'); old.before(app); old.removeAttribute('id'); app.id = 'app'; old.className = 'ghost' + (back ? ' over' : '') + (bare ? ' bare' : '') + ' ' + wasClasses.join(' '); old.inert = true; old.setAttribute('aria-hidden', 'true'); old.style.cssText = `top:${-y}px;min-height:${y + innerHeight}px;transform-origin:50% ${mid}px`;
+  app = document.createElement('main'); old.before(app); document.documentElement.append(old); old.removeAttribute('id');   // the covered page lives outside body, so the new page's body rules (body.coll ...) cannot reach into it
+   app.id = 'app'; old.className = 'ghost' + (back ? ' over' : '') + (bare ? ' bare' : '') + ' ' + wasClasses.join(' '); old.inert = true; old.setAttribute('aria-hidden', 'true'); old.style.cssText = `top:${-y}px;min-height:${y + innerHeight}px;transform-origin:50% ${mid}px`;
   if (!bare) { const t = bar.cloneNode(true); t.className = 'ghostbar'; t.inert = true; extra[0].before(t); extra.push(t); }
+  document.documentElement.append(old, ...[...extra].reverse());   // ghost, then its menu bar, then the shade over them, all outside body, in that order
   return () => {
     const mover = back ? old : app, away = { transform: `translateX(${side * 106}%) rotate(${side * 2.5}deg)` }, flat = { transform: 'none' }, ms = back ? 380 : 440;
     // the laid page carries its own copy of the table, so the copy starts where the page does; it must line up with the table under the page, or the table jumps when the slide ends

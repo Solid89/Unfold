@@ -214,7 +214,7 @@ canvas.name, .dlg canvas.name { display: block; width: auto; height: auto; max-w
 .bell { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; margin-top: 18px } .dlg .bell label { display: flex; align-items: center; gap: 10px; margin: 0; min-height: 44px } .dlg .bell input[type=checkbox] { width: 26px; height: 26px; margin: 0 } .dlg .bell input[type=time] { width: auto; min-width: 104px; padding: 0 8px; font: inherit; font-size: 16px; font-weight: 700; color: #33272a; background: #fff; border: 2px solid #33272a55; border-radius: 2px } .bell p { width: 100%; font-size: 15px; text-align: left }
 
 /* from one screen to the next */
-.ghost { position: fixed; left: 0; width: 100%; z-index: 0; pointer-events: none } .ghost.over { z-index: 1 } .ghost.over.bare { z-index: 5 }
+.ghost { position: fixed; left: 0; width: 100%; z-index: 0; pointer-events: none; margin: 0; font: 500 16px/1.45 "Zen Maru Gothic", "Hiragino Maru Gothic ProN", ui-rounded, system-ui, sans-serif; color: var(--ink); box-sizing: border-box } .ghost.over { z-index: 1 } .ghost.over.bare { z-index: 5 }
 .ghost, #app.laid { background: var(--cloth) url(tex/cloth.webp) 0 0/300px } .ghost.over, #app.laid { box-shadow: 0 0 34px #2a130a99 } #app.laid { position: relative; z-index: 1; min-height: 100dvh; pointer-events: none } #app.below { pointer-events: none }
 #tabs.ghostbar { z-index: 0; pointer-events: none } .shade { position: fixed; inset: 0; z-index: 0; background: #2a130a59; pointer-events: none }
 .gone { position: fixed; inset: 0; display: flex; padding: 16px; overflow: hidden; z-index: 6; pointer-events: none } .gone .dlg, .gone .dlg * { animation: none !important }
