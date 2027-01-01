@@ -371,6 +371,11 @@ const stars = n => { const s = {}; for (const w of L.WORLDS) for (let i = 0; i <
       ok('the page being covered looks and sits exactly as it did (every pair of pages)', !bad.length, bad.slice(0, 4).join('; '));
       ok('and the covered page is not inside body, so the new page\'s body rules cannot reach it', await h.p.evaluate(() => { location.hash = 'collection'; return true; }) && await h.p.waitForSelector('.ghost', { state: 'attached' }).then(() => h.p.evaluate(() => { const g = document.querySelector('.ghost'); return g.parentElement === document.documentElement && !document.body.contains(g); })));
     }),
+    part('the folding speed starts at 1.2', {}, async h => {
+      const fresh = await (await h.p.context().browser().newContext({ viewport: { width: 390, height: 844 } })).newPage(), url = new URL(h.p.url());
+      await fresh.goto(url.origin + '/?noboot'); await fresh.waitForSelector('.next'); await fresh.click('.ico[data-settings]'); await fresh.waitForSelector('#v-pace'); const v = +await fresh.inputValue('#v-pace');
+      ok('a new player (nothing saved) gets the speed Kelly chose: 1.2', v === 1.2, String(v)); await fresh.context().close();
+    }),
     part('menu pages keep their own look while they are covered', { v: 4, stars: stars(30) }, async h => {
       await h.p.evaluate(() => { location.hash = 'collection'; }); await h.p.waitForSelector('.ghost', { state: 'attached', timeout: 1500 });
       ok('the covered page keeps its own classes and stays fixed in place', await h.p.evaluate(() => { const g = document.querySelector('.ghost'), cs = getComputedStyle(g); return cs.position === 'fixed' && /menu/.test(g.className) && /skin/.test(g.className); }));

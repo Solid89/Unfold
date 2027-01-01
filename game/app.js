@@ -9,7 +9,7 @@ const CLOTHS = [['canvas', 'Canvas', '#d9cdb8', 0], ['rose', 'Rose linen', '#dba
   ['frost', 'Frost', '#a9c1d3', 'lights'], ['petal', 'Petal', '#e6bfc8', 'blossom'], ['sand', 'Warm sand', '#e2c48e', 'midsummer'], ['amber', 'Amber', '#ad6c42', 'harvest']];   // 1: turns up on the way, see TREATS. A name: for all seven puzzles of that season
 
 // ---------- progress: kept in this browser at once, and with the page's own storage when signed in
-const KEY = 'unfold-save-1', blank = () => ({ stars: {}, best: {}, days: {}, on: null, naps: {}, mine: {}, open: {}, treats: {}, last: 0, folds: 0, back: -1, pace: 1.6, draft: null, music: .5, fx: .8, cloth: 'canvas', era: 0, at: 0 });   // a new one every time: the parts inside are written to, so they must never be shared
+const KEY = 'unfold-save-1', blank = () => ({ stars: {}, best: {}, days: {}, on: null, naps: {}, mine: {}, open: {}, treats: {}, last: 0, folds: 0, back: -1, pace: 1.2, draft: null, music: .5, fx: .8, cloth: 'canvas', era: 0, at: 0 });   // a new one every time: the parts inside are written to, so they must never be shared
 const read = k => { try { const o = JSON.parse(localStorage.getItem(k)); return o && typeof o === 'object' ? o : null; } catch { return null; } };
 let S = { ...blank(), ...(read(KEY) || read(KEY + '-copy') || {}) }, seenAt = S.at, unsaved = false;   // a second copy stands by in case the first is ever damaged
 // The order in which the modular origami are folded: short and long ones take turns. When all are done, the same models come back in gold.
