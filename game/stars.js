@@ -25,9 +25,9 @@ const Stars = (() => {
   }
   const hits = [];
   // row: where the stars go. won: how many are earned. targets(): the buttons for the middle and the last star. Gives back how long to keep the rest quiet, in seconds
-  function play(row, won, targets, cue) {
+  function play(row, won, targets, cue, lead = 0) {
     const cvs = [0, 1, 2].map(() => { const c = document.createElement('canvas'); c.width = c.height = 180; row.append(c); return c; }), calm = matchMedia('(prefers-reduced-motion: reduce)').matches; if (calm) { cvs.forEach((c, i) => i < won ? unfold(c, 9) : hole(c)); return 0; }
-    cvs.forEach(c => unfold(c, 0)); const t0 = performance.now(), first = .4, gap = .42, end = first + (won - 1) * gap + OPEN, heard = new Set(), once = (k, f) => { if (!heard.has(k)) { heard.add(k); f(); } };
+    cvs.forEach(c => unfold(c, 0)); const t0 = performance.now(), first = .4 + lead, gap = .42, end = first + (won - 1) * gap + OPEN, heard = new Set(), once = (k, f) => { if (!heard.has(k)) { heard.add(k); f(); } };
     const step = now => { if (!row.isConnected) return; const t = (now - t0) / 1000; let busy = false;
       cvs.forEach((c, i) => { if (i < won) { const u = t - first - i * gap; if (u < OPEN + .2) { busy = true; unfold(c, u); } else once('done' + i, () => unfold(c, 9)); if (u > 0) once('tap' + i, () => cue('pick')); if (u > .3) once('star' + i, () => cue('star', 0, i)); return; }
         const u = t - end - .1 - (i - won) * .45; if (u > 0) once('drop' + i, () => { cue('crumple'); drop(row, c, targets, i, cue); }); else busy = true; }); if (busy) requestAnimationFrame(step); }; requestAnimationFrame(step);
@@ -41,5 +41,5 @@ const Stars = (() => {
       else for (let n = 0; n < 2; n++) { const h = dt / 2, b = targets()[i - 1], T = b && b.isConnected && b.getBoundingClientRect(), before = y; vy += G * h; x += vx * h; y += vy * h; turn += spin * h; if (T && bounces < 4 && vy > 0 && before <= T.top - r + 6 && y >= T.top - r && x > T.left - r * .5 && x < T.right + r * .5) { y = T.top - r; const hard = vy; vy = -max(150, min(620, vy * (bounces ? .52 : .46))); vx = out * (105 + 12 * bounces); spin = out * (7 + Math.random() * 4); flat = 1; bounces++; hits.push(i); cue('bounce', min(1, hard / 1300)); b.animate([{ transform: 'none' }, { transform: `translateY(${min(5, hard / 220)}px)` }, { transform: 'none' }], { duration: 190, easing: 'ease-out' }); } }
       flat *= Math.exp(-dt * 14); ball.style.transform = `translate(${x - size / 2}px,${y - size / 2}px) scale(${1 + flat * .16},${1 - flat * .24}) rotate(${turn}rad)`; if (y > innerHeight + size) return ball.remove(); requestAnimationFrame(step); }; requestAnimationFrame(step);
   }
-  return { play, _test: { hits, unfold, crumple, creases } };
+  return { play, ball: cv => crumple(cv, creases(), 1), _test: { hits, unfold, crumple, creases } };
 })();
