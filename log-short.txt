@@ -1,0 +1,43 @@
+** TEST SUCCEEDED **
+2027-01-01 15:45:25.001364+0000 Unfold[18212:62055] [ProcessSuspension] 0x1131503c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'GPUProcess Background Assertion' for process with PID=0, error: (null)
+2027-01-01 15:46:02.154674+0000 Unfold[18212:61987] [ProcessSuspension] 0x1131d40b0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebKit Media Playback' for process with PID=18532, error: Error Domain=RBSServiceErrorDomain Code=1 "(originator doesn't have entitlement com.apple.runningboard.assertions.webkit AND originator doesn't have entitlement com.apple.multitasking.systemappassertions)" UserInfo={NSLocalizedFailureReason=(originator doesn't have entitlement com.apple.runningboard.assertions.webkit A2027-01-01 15:46:02.244914+0000 Unfold[18212:62148] [com.apple.WebKit.WebContent] WebContent[18532] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2027-01-01 15:48:53.236974+0000 Unfold[18212:61987] [ProcessSuspension] 0x1131d40b0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebKit Media Playback' for process with PID=18532, error: Error Domain=RBSServiceErrorDomain Code=1 "(originator doesn't have entitlement com.apple.runningboard.assertions.webkit AND originator doesn't have entitlement com.apple.multitasking.systemappassertions)" UserInfo={NSLocalizedFailureReason=(originator doesn't have entitlement com.apple.runningboard.assertions.webkit AND originator doesn't have entitlement com.apple.multitasking.systemappassertions)}
+2027-01-01 15:53:15.336262+0000 Unfold[29680:97343] [ProcessSuspension] 0x1101d40b0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebKit Media Playback' for process with PID=31207, error: Error Domain=RBSServiceErrorDomain Code=1 "(originator doesn't have entitlement com.apple.runningboard.assertions.webkit AND originator doesn't have entitlement com.apple.multitasking.systemappassertions)" UserInfo={NSLocalizedFailureReason=(originator doesn't have entitlement com.apple.runningboard.assertions.webkit AND originator doesn't have entitlement com.apple.multitasking.systemappassertions)}
+2027-01-01 15:53:15.403763+0000 Unfold[29680:97343] [ProcessSuspension] 0x1101d4160 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebKit Media Playback' for process with PID=31977, error: Error Domain=RBSServiceErrorDomain Code=1 "(originator doesn't have entitlement com.apple.runningboard.assertions.webkit AND originator doesn't have entitlement com.apple.multitasking.systemappassertions)" UserInfo={NSLocalizedFailureReason=(originator doesn't have entitlement com.apple.runningboard.assertions.webkit AND originator doesn't have entitlement com.apple.multitasking.systemappassertions)}
+2027-01-01 15:57:25.228448+0000 Unfold[29680:99118] [com.apple.WebKit.WebContent] WebContent[31Test Case '-[UnfoldTests.AppTests test3AnotherDeviceAndALostPage]' passed (1.074 seconds).
+2027-01-01 15:57:31.626178+0000 Unfold[29680:97285] [ProcessSuspension] 0x1101d40b0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebKit Media Playback' for process with PID=31207, error: Error Domain=RBSServiceErrorDomain Code=1 "(originator doesn't have entitlement com.apple.runningboard.assertions.webkit AND originator doesn't have 2027-01-01 15:57:31.639582+0000 Unfold[29680:99118] [com.apple.WebKit.WebContent] WebContent[31207] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+Assertion::acquireSync Failed to acquire RBS assertion 'WebKit Media Playback' for process with PID=18735, error: Error Domain=RBSServiceErrorDomain Code=1 "(originator doesn't have entitlement com.apple.runningboard.assertions.webkit AND originator doesn't have entitlement com.apple.multitasking.systemappassertions)" UserInfo={NSLocalizedFailureReason=(originator doesn't have entitlement com.apple.runningboard.assertions.webkit AND originator doesn't have entitlement com.apple.multitasking.systemappassertions)}
+Test Case '-[UnfoldTests.AppTests test1StartsAndShowsItself]' passed (23.956 seconds).
+Test Case '-[UnfoldTests.AppTests test1StartsAndShowsItself]' passed (49.868 seconds).
+Test Case '-[UnfoldTests.AppTests test1StartsAndShowsItself]' passed (95.407 seconds).
+Test Case '-[UnfoldTests.AppTests test1StartsAndShowsItself]' passed (97.381 seconds).
+Test Case '-[UnfoldTests.AppTests test1StartsAndShowsItself]' started (Iteration 1 of 2).
+Test Case '-[UnfoldTests.AppTests test1StartsAndShowsItself]' started (Iteration 2 of 2).
+Test Case '-[UnfoldTests.AppTests test2SolvesALevelAndKeepsIt]' passed (46.292 seconds).
+Test Case '-[UnfoldTests.AppTests test2SolvesALevelAndKeepsIt]' passed (48.244 seconds).
+Test Case '-[UnfoldTests.AppTests test2SolvesALevelAndKeepsIt]' passed (52.687 seconds).
+Test Case '-[UnfoldTests.AppTests test2SolvesALevelAndKeepsIt]' passed (74.709 seconds).
+Test Case '-[UnfoldTests.AppTests test2SolvesALevelAndKeepsIt]' started (Iteration 1 of 2).
+Test Case '-[UnfoldTests.AppTests test2SolvesALevelAndKeepsIt]' started (Iteration 2 of 2).
+Test Case '-[UnfoldTests.AppTests test3AnotherDeviceAndALostPage]' passed (0.973 seconds).
+Test Case '-[UnfoldTests.AppTests test3AnotherDeviceAndALostPage]' passed (3.015 seconds).
+Test Case '-[UnfoldTests.AppTests test3AnotherDeviceAndALostPage]' passed (3.230 seconds).
+Test Case '-[UnfoldTests.AppTests test3AnotherDeviceAndALostPage]' started (Iteration 1 of 2).
+Test Case '-[UnfoldTests.AppTests test3AnotherDeviceAndALostPage]' started (Iteration 2 of 2).
+Test Case '-[UnfoldTests.AppTests test4WidgetAndReminder]' passed (0.028 seconds).
+Test Case '-[UnfoldTests.AppTests test4WidgetAndReminder]' passed (0.049 seconds).
+Test Case '-[UnfoldTests.AppTests test4WidgetAndReminder]' passed (0.205 seconds).
+Test Case '-[UnfoldTests.AppTests test4WidgetAndReminder]' passed (0.311 seconds).
+Test Case '-[UnfoldTests.AppTests test4WidgetAndReminder]' started (Iteration 1 of 2).
+Test Case '-[UnfoldTests.AppTests test4WidgetAndReminder]' started (Iteration 2 of 2).
+Test Case '-[UnfoldTests.AppTests test5Settings]' passed (39.487 seconds).
+Test Case '-[UnfoldTests.AppTests test5Settings]' passed (39.881 seconds).
+Test Case '-[UnfoldTests.AppTests test5Settings]' passed (44.385 seconds).
+Test Case '-[UnfoldTests.AppTests test5Settings]' passed (54.989 seconds).
+Test Case '-[UnfoldTests.AppTests test5Settings]' started (Iteration 1 of 2).
+Test Case '-[UnfoldTests.AppTests test5Settings]' started (Iteration 2 of 2).
+Test Case '-[UnfoldTests.AppTests test6StaysInside]' passed (0.001 seconds).
+Test Case '-[UnfoldTests.AppTests test6StaysInside]' passed (0.004 seconds).
+Test Case '-[UnfoldTests.AppTests test6StaysInside]' passed (0.011 seconds).
+Test Case '-[UnfoldTests.AppTests test6StaysInside]' started (Iteration 1 of 2).
+Test Case '-[UnfoldTests.AppTests test6StaysInside]' started (Iteration 2 of 2).
