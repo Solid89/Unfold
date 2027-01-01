@@ -295,3 +295,6 @@ body.free .head .w h2 img, body.free .head h2 img { filter: drop-shadow(0 2px 5p
 body.free .on-cloth b { color: #f6e3a8 }
 body.free .prize button { color: var(--sk-ink) }
 body.skin .make .nm { color: var(--washi); font: 600 17px/1 var(--display) } body.skin .make .nm input { font: 500 17px/1.2 var(--text); color: var(--sk-ink); background: #fffaf0e0; border: 2px solid #b9945a; border-radius: 6px }
+
+/* while one page slides over another, both sit on the wood table, as the pages themselves do: never the grey linen, which made the cream text look washed out and doubled */
+.ghost.wood, body.skin #app.laid { background: #3a2320 url(art/wood.jpg) 0 0 / 640px }

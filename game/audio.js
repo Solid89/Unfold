@@ -74,11 +74,15 @@ const Sound = (() => {
   }
   function loopFail() { loopDead = true; if (loop) { loop.a.pause(); loop = null; } if (vol.music > 0 && !timer && ac) { next = ac.currentTime + .1; timer = setInterval(pump, 90); } }
   function playLoop(n, fade) {
-    const a = new Audio('sound/' + n + '.m4a'), g = ac.createGain(); a.preload = 'auto'; a.addEventListener('error', loopFail); ac.createMediaElementSource(a).connect(g); g.connect(recBus);
+    const a = new Audio(), g = ac.createGain(); a.preload = 'auto'; a.addEventListener('error', loopFail); ac.createMediaElementSource(a).connect(g); g.connect(recBus);
     const prev = loop; loop = { a, g, n }; if (fade) ramp(g, 0, 1, FADE); if (prev) { ramp(prev.g, prev.g.gain.value, 0, FADE); setTimeout(() => prev.a.pause(), FADE * 1000 + 200); }
     a.addEventListener('timeupdate', () => { if (loop && loop.a === a && !a.dataset.next && a.duration && a.duration - a.currentTime <= FADE + .5) { a.dataset.next = 1; playLoop(LOOPS[(LOOPS.indexOf(n) + 1) % LOOPS.length], true); } });
-    a.play().catch(loopFail);
+    // if the phone or browser will not play yet (no tap so far) that is not a broken file: forget this try and start again at the first tap
+    loopSrc(n).then(u => { a.src = u; return a.play(); }).catch(e => { if (e && e.name === 'NotAllowedError') { if (loop && loop.a === a) loop = null; } else loopFail(); });
   }
+  // In the iPhone app the game's files come from a loader that cannot serve the byte ranges a music player asks for, so there the file is
+  // fetched whole and played from memory as a blob: the same file, with nothing left to ask for. In a browser the plain address is used.
+  const urls = {}, loopSrc = n => Native.on ? (urls[n] = urls[n] || fetch('sound/' + n + '.m4a').then(r => r.ok ? r.blob() : Promise.reject()).then(b => URL.createObjectURL(b))) : Promise.resolve('sound/' + n + '.m4a');
   function loopStart() { if (loopDead || !recBus) return false; if (!loop) playLoop(LOOPS[Math.random() * LOOPS.length | 0], false); else if (loop.a.paused) loop.a.play().catch(loopFail); return true; }
   // ---- paper sounds
   const fx = {
@@ -102,5 +106,5 @@ const Sound = (() => {
     gift: d => [67, 72, 76, 79, 84].forEach((m, i) => tone(ac, ac.currentTime + d + i * .07, hz(m), 'sine', .13, .004, .9, fxBus))
   };
   const play = (k, ...a) => { Native.feel(k, k === 'bounce' || k === 'crease' ? a[0] : 1); if (ac && ac.state === 'running' && vol.fx && !recPlay(k, a)) fx[k](...a); };
-  return { start, set, play, scene: setScene, _test: { rec: () => ({ bufs: Object.keys(bufs), loop: loop && loop.n, dead: loopDead }), makeNoise, warm, sixteenth, SCENES, use: n => scene = SCENES[n] } };
+  return { start, set, play, scene: setScene, _test: { rec: () => ({ bufs: Object.keys(bufs), loop: loop && loop.n, dead: loopDead, src: loop ? loop.a.src : '', at: loop ? loop.a.currentTime : 0 }), makeNoise, warm, sixteenth, SCENES, use: n => scene = SCENES[n] } };
 })();
