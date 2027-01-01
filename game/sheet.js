@@ -22,13 +22,17 @@ const Sheet = (() => {
   function opening(card, done) {
     if (!card || calm()) return 0;
     card.style.animation = 'none'; card.style.visibility = 'hidden'; const r = card.getBoundingClientRect(); if (!r.height) return 0; const W = r.width, H = r.height, h = H / PANELS;   // measured once the card's own tilt-in animation is off, or its box is skewed
-    const wrap = el(`position:fixed;left:${r.left}px;top:${r.top}px;width:${W}px;height:${H}px;perspective:3200px;perspective-origin:50% 0;z-index:6;pointer-events:none`), ps = [], shades = []; let parent = wrap;
+    // flat pictures only (no 3D layers, no nested transforms): an accordion seen head-on has every panel foreshortened by the same amount, cos(a), stacked one under the other
+    const wrap = el(`position:fixed;left:${r.left}px;top:${r.top}px;width:${W}px;height:${H}px;z-index:6;pointer-events:none`), ps = [];
     for (let k = 0; k < PANELS; k++) {
-      const shade = el('position:absolute;inset:0;background:#2a130a;opacity:0'), face = el('position:absolute;inset:0;overflow:hidden;backface-visibility:hidden', copy(card, W, H, -k * h), shade), p = el(`position:absolute;left:0;top:${k ? h : 0}px;width:${W}px;height:${h}px;transform-style:preserve-3d;transform-origin:50% 0`, face);
-      parent.append(p); parent = p; ps.push(p); shades.push(shade);
+      const shade = el('position:absolute;inset:0;background:#2a130a;opacity:0'), pic = el(`position:absolute;left:0;top:0;width:${W}px;height:${h}px;overflow:hidden;transform-origin:0 0`, copy(card, W, H, -k * h), shade), box = el(`position:absolute;left:0;top:0;width:${W}px;height:${h}px;overflow:hidden`, pic);
+      wrap.append(box); ps.push({ box, pic, shade });
     }
     wrap.className = 'sheetfx'; host().append(wrap);
-    run(OPEN, u => { const a = (1 - ease(u)) * .95; wrap.style.opacity = min(1, u * 3.2); ps.forEach((p, k) => { p.style.transform = `rotateX(${(k ? (k % 2 ? 2 : -2) : -1) * a}rad)`; shades[k].style.opacity = (.16 + .3 * (k % 2)) * sin(min(1, a / .95) * PI / 2); }); },
+    run(OPEN, u => {
+      const a = (1 - ease(u)) * 1.25, c = Math.cos(a), hh = h * c; wrap.style.opacity = min(1, u * 3.2);
+      ps.forEach((q, k) => { const top = k * hh; q.box.style.transform = `translateY(${top}px)`; q.box.style.height = hh + (k < PANELS - 1 ? 1 : 0) + 'px'; q.pic.style.transform = `scaleY(${c})`; q.shade.style.opacity = (.1 + .26 * (k % 2)) * sin(min(1, a / 1.25) * PI / 2); });   // one extra pixel under each panel so no hairline shows between them
+    },
       () => { wrap.remove(); card.style.visibility = ''; if (done) done(); });
     return OPEN;
   }
@@ -43,15 +47,24 @@ const Sheet = (() => {
     if (!from || !card || calm()) return 0;
     card.style.animation = 'none'; const a = from.rect, b = card.getBoundingClientRect(), W = b.width, N = STRIPS, ha = a.height / N, hb = b.height / N; if (!a.height || !b.height) return 0;
     card.style.visibility = 'hidden';
-    const wrap = el('position:fixed;inset:0;perspective:1300px;z-index:6;pointer-events:none'), strips = [];
+    // flat pictures again: a strip turning about its top edge is, head-on, a strip that shrinks to nothing and comes back on the other side of that edge
+    const wrap = el('position:fixed;inset:0;z-index:6;pointer-events:none'), strips = [];
     for (let k = 0; k < N; k++) {
       const fs = el('position:absolute;inset:0;background:#2a130a;opacity:0'), bs = el('position:absolute;inset:0;background:#2a130a;opacity:0');
       const fh = el(`position:absolute;left:0;top:0;width:${W}px;height:${ha}px;transform-origin:0 0;overflow:hidden`, copy(from.node, W, a.height, -k * ha)), bh = el(`position:absolute;left:0;top:0;width:${W}px;height:${hb}px;transform-origin:0 0;overflow:hidden`, copy(card, W, b.height, -k * hb));
-      const front = el('position:absolute;inset:0;overflow:hidden;backface-visibility:hidden', fh, fs), back = el('position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;transform:rotateX(180deg)', bh, bs), box = el(`position:absolute;left:${b.left}px;width:${W}px;transform-style:preserve-3d`, front, back);
-      wrap.append(box); strips.push({ box, fh, bh, fs, bs });
+      const front = el(`position:absolute;left:${b.left}px;top:0;width:${W}px;overflow:hidden`, fh, fs), back = el(`position:absolute;left:${b.left}px;top:0;width:${W}px;overflow:hidden;display:none`, bh, bs);
+      wrap.append(front, back); strips.push({ front, back, fh, bh, fs, bs });
     }
     wrap.className = 'sheetfx'; host().append(wrap); const total = (N - 1) * LAG + SPAN;
-    run(TURN, u => { const e = ease(u), top = a.top + (b.top - a.top) * e, h = ha + (hb - ha) * e; strips.forEach((s, k) => { const t = ease((u * total - k * LAG) / SPAN), ang = t * PI, dark = .5 * sin(ang); s.box.style.top = top + k * h + 'px'; s.box.style.height = h + 'px'; s.box.style.transform = `rotateX(${ang}rad)`; s.fh.style.transform = `scaleY(${h / ha})`; s.bh.style.transform = `scaleY(${h / hb})`; s.fs.style.opacity = s.bs.style.opacity = dark; }); },
+    run(TURN, u => {
+      const e = ease(u), top = a.top + (b.top - a.top) * e, h = ha + (hb - ha) * e;
+      strips.forEach((s, k) => {
+        const t = ease((u * total - k * LAG) / SPAN), ang = t * PI, c = Math.cos(ang), ac = Math.abs(c), y = top + k * h, vis = h * ac + (k < N - 1 ? 1 : 0);
+        s.front.style.display = c >= 0 ? '' : 'none'; s.back.style.display = c >= 0 ? 'none' : '';
+        if (c >= 0) { s.front.style.transform = `translateY(${y}px)`; s.front.style.height = vis + 'px'; s.fh.style.transform = `scaleY(${ac * h / ha})`; } else { s.back.style.transform = `translateY(${y - h * ac}px)`; s.back.style.height = vis + 'px'; s.bh.style.transform = `scaleY(${ac * h / hb})`; }
+        s.fs.style.opacity = s.bs.style.opacity = .5 * sin(ang);
+      });
+    },
       () => { wrap.remove(); card.style.visibility = ''; if (done) done(); });
     return TURN;
   }
