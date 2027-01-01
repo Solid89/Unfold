@@ -17,6 +17,9 @@ const Sheet = (() => {
   // ---- opening: four panels hinged one under the other, zigzagging flat
   const PANELS = 4, OPEN = .6;
   function open(card, done) {
+    try { return opening(card, done); } catch (e) { if (card) card.style.visibility = ''; document.querySelectorAll('.sheetfx').forEach(x => x.remove()); return 0; }   // whatever goes wrong, the real card must come back
+  }
+  function opening(card, done) {
     if (!card || calm()) return 0;
     card.style.animation = 'none'; card.style.visibility = 'hidden'; const r = card.getBoundingClientRect(); if (!r.height) return 0; const W = r.width, H = r.height, h = H / PANELS;   // measured once the card's own tilt-in animation is off, or its box is skewed
     const wrap = el(`position:fixed;left:${r.left}px;top:${r.top}px;width:${W}px;height:${H}px;perspective:3200px;perspective-origin:50% 0;z-index:6;pointer-events:none`), ps = [], shades = []; let parent = wrap;
@@ -34,6 +37,9 @@ const Sheet = (() => {
   const STRIPS = 5, TURN = .8, LAG = .09, SPAN = .6;
   const snap = card => ({ node: copy(card, card.offsetWidth, card.offsetHeight), rect: card.getBoundingClientRect() });
   function turn(from, card, done) {
+    try { return turning(from, card, done); } catch (e) { if (card) card.style.visibility = ''; document.querySelectorAll('.sheetfx').forEach(x => x.remove()); return 0; }
+  }
+  function turning(from, card, done) {
     if (!from || !card || calm()) return 0;
     card.style.animation = 'none'; const a = from.rect, b = card.getBoundingClientRect(), W = b.width, N = STRIPS, ha = a.height / N, hb = b.height / N; if (!a.height || !b.height) return 0;
     card.style.visibility = 'hidden';

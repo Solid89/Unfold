@@ -358,6 +358,24 @@ const stars = n => { const s = {}; for (const w of L.WORLDS) for (let i = 0; i <
       const bd = E.build(require('../ladder').flatMap(s => s.levels.map(l => l[0]))[0]), m = E.solve(bd, bd.col).moves[0]; await h.p.click(`[data-pick="${m.c}"]`); await h.tri('#cv', m.t, bd.diag[m.t >> 1]); for (let k = 0; k < 14; k++) { await h.p.evaluate(() => window.__c.push(window.__cream())); await h.p.waitForTimeout(70); }
       const c = await h.p.evaluate(() => window.__c); ok('the flap, turned over in the air, is not a white back: no cream on the board', Math.max(...c) < 40, JSON.stringify(c));
     }, { width: 390, height: 844 }),
+    part('a covered page is laid out exactly as it was: no shift, whichever pages slide over which', { v: 4, stars: stars(30) }, async h => {
+      const pages = ['', 'mural', 'make', 'collection', 'levels', 'store', 'achievements'], bad = [];
+      const geo = sel => h.p.evaluate(s => { const r = document.querySelector(s); if (r) r.getAnimations().forEach(a => { a.pause(); a.currentTime = 0; });   // a page going back is already moving: hold it at its start
+         return r ? [...r.querySelectorAll('*')].filter(e => !(e instanceof SVGElement)).slice(0, 90).map(e => { const b = e.getBoundingClientRect(), c = getComputedStyle(e); return [Math.round(b.top), Math.round(b.left), Math.round(b.width), Math.round(b.height), c.fontSize, c.marginTop]; }) : null; }, sel);
+      for (const a of pages) for (const b of pages) { if (a === b) continue;
+        await h.p.evaluate(x => { location.hash = x; }, a); await h.p.waitForFunction(() => !document.querySelector('.ghost, .gone'), null, { polling: 30 }); await h.p.waitForTimeout(150); const rest = await geo('#app');
+        await h.p.evaluate(x => { location.hash = x; }, b); await h.p.waitForSelector('.ghost', { state: 'attached', timeout: 1500 }); const ghost = await geo('.ghost');
+        const n = Math.min(rest.length, ghost.length); let d = 0; for (let i = 0; i < n; i++) if (rest[i].some((v, k) => k < 4 ? Math.abs(v - ghost[i][k]) > 1 : v !== ghost[i][k])) d++;
+        if (!rest || !ghost || d) bad.push(`${a || 'home'} > ${b || 'home'}: ${d} of ${n} differ`);
+      }
+      ok('the page being covered looks and sits exactly as it did (every pair of pages)', !bad.length, bad.slice(0, 4).join('; '));
+      ok('and the covered page is not inside body, so the new page\'s body rules cannot reach it', await h.p.evaluate(() => { location.hash = 'collection'; return true; }) && await h.p.waitForSelector('.ghost', { state: 'attached' }).then(() => h.p.evaluate(() => { const g = document.querySelector('.ghost'); return g.parentElement === document.documentElement && !document.body.contains(g); })));
+    }),
+    part('the folding speed starts at 1.2', {}, async h => {
+      const fresh = await (await h.p.context().browser().newContext({ viewport: { width: 390, height: 844 } })).newPage(), url = new URL(h.p.url());
+      await fresh.goto(url.origin + '/?noboot'); await fresh.waitForSelector('.next'); await fresh.click('.ico[data-settings]'); await fresh.waitForSelector('#v-pace'); const v = +await fresh.inputValue('#v-pace');
+      ok('a new player (nothing saved) gets the speed Kelly chose: 1.2', v === 1.2, String(v)); await fresh.context().close();
+    }),
     part('menu pages keep their own look while they are covered', { v: 4, stars: stars(30) }, async h => {
       await h.p.evaluate(() => { location.hash = 'collection'; }); await h.p.waitForSelector('.ghost', { state: 'attached', timeout: 1500 });
       ok('the covered page keeps its own classes and stays fixed in place', await h.p.evaluate(() => { const g = document.querySelector('.ghost'), cs = getComputedStyle(g); return cs.position === 'fixed' && /menu/.test(g.className) && /skin/.test(g.className); }));

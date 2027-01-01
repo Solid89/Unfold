@@ -9,7 +9,7 @@ const CLOTHS = [['canvas', 'Canvas', '#d9cdb8', 0], ['rose', 'Rose linen', '#dba
   ['frost', 'Frost', '#a9c1d3', 'lights'], ['petal', 'Petal', '#e6bfc8', 'blossom'], ['sand', 'Warm sand', '#e2c48e', 'midsummer'], ['amber', 'Amber', '#ad6c42', 'harvest']];   // 1: turns up on the way, see TREATS. A name: for all seven puzzles of that season
 
 // ---------- progress: kept in this browser at once, and with the page's own storage when signed in
-const KEY = 'unfold-save-1', blank = () => ({ stars: {}, best: {}, days: {}, on: null, naps: {}, mine: {}, open: {}, treats: {}, last: 0, folds: 0, back: -1, pace: 1.6, draft: null, music: .5, fx: .8, cloth: 'canvas', era: 0, at: 0 });   // a new one every time: the parts inside are written to, so they must never be shared
+const KEY = 'unfold-save-1', blank = () => ({ stars: {}, best: {}, days: {}, on: null, naps: {}, mine: {}, open: {}, treats: {}, last: 0, folds: 0, back: -1, pace: 1.2, draft: null, music: .5, fx: .8, cloth: 'canvas', era: 0, at: 0 });   // a new one every time: the parts inside are written to, so they must never be shared
 const read = k => { try { const o = JSON.parse(localStorage.getItem(k)); return o && typeof o === 'object' ? o : null; } catch { return null; } };
 let S = { ...blank(), ...(read(KEY) || read(KEY + '-copy') || {}) }, seenAt = S.at, unsaved = false;   // a second copy stands by in case the first is ever damaged
 // The order in which the modular origami are folded: short and long ones take turns. When all are done, the same models come back in gold.
@@ -365,7 +365,8 @@ function print(c) {
 // how: 'open' unfolds the card as it appears, 'turn' turns the card that is showing over into this one (see sheet.js)
 let back; function show(html, cls = '', how = '') {
   const old = how === 'turn' && !modal.hidden && $('.dlg'), snap = old && Sheet.snap(old); back = document.activeElement; modal.classList.toggle('fit', !!cls); modal.innerHTML = `<div class="dlg paper ${cls}" role="dialog" aria-modal="true" tabindex="-1">${html}</div>`; modal.hidden = false; const card = $('.dlg'); card.focus({ preventScroll: true });
-  const back2 = () => card.isConnected && card.focus({ preventScroll: true }); if (snap) Sheet.turn(snap, card, back2); else if (how === 'open') queueMicrotask(() => Sheet.open(card, back2));   // after the caller has finished filling the card in
+  const back2 = () => card.isConnected && card.focus({ preventScroll: true }); if (snap) Sheet.turn(snap, card, back2); else if (how === 'open') queueMicrotask(() => Sheet.open(card, back2));
+  if (how) setTimeout(() => { if (card.isConnected) { card.style.visibility = ''; card.style.animation = ''; document.querySelectorAll('.sheetfx').forEach(x => x.remove()); } }, 2200);   // a safety net: a card is never left hidden, whatever the animation did   // after the caller has finished filling the card in
 }
 let lastTool = -1, tossing = false;
 // Done on the settings sheet: it crumples up, lands on the menu bar beneath it, bounces and falls off, as a lost star does
@@ -417,8 +418,10 @@ function foldAway() {
 function leave(h, wasClasses) {
   if (landed) landed(); const was = here, by = swiped; swiped = false; if (was === null || by || still() || !app.firstChild || h === was && depth(h) < 2) return () => { };
   const back = depth(h) < depth(was), side = !depth(was) && !depth(h) && TABS.indexOf(h) < TABS.indexOf(was) ? -1 : 1, bare = document.body.classList.contains('bare'), y = scrollY, mid = y + innerHeight / 2, old = app, extra = [aside('shade' + (back ? ' under' : ''))];
-  app = document.createElement('main'); old.before(app); old.removeAttribute('id'); app.id = 'app'; old.className = 'ghost' + (back ? ' over' : '') + (bare ? ' bare' : '') + ' ' + wasClasses.join(' '); old.inert = true; old.setAttribute('aria-hidden', 'true'); old.style.cssText = `top:${-y}px;min-height:${y + innerHeight}px;transform-origin:50% ${mid}px`;
+  app = document.createElement('main'); old.before(app); document.documentElement.append(old); old.removeAttribute('id');   // the covered page lives outside body, so the new page's body rules (body.coll ...) cannot reach into it
+   app.id = 'app'; old.className = 'ghost' + (back ? ' over' : '') + (bare ? ' bare' : '') + ' ' + wasClasses.join(' '); old.inert = true; old.setAttribute('aria-hidden', 'true'); old.style.cssText = `top:${-y}px;min-height:${y + innerHeight}px;transform-origin:50% ${mid}px`;
   if (!bare) { const t = bar.cloneNode(true); t.className = 'ghostbar'; t.inert = true; extra[0].before(t); extra.push(t); }
+  document.documentElement.append(old, ...[...extra].reverse());   // ghost, then its menu bar, then the shade over them, all outside body, in that order
   return () => {
     const mover = back ? old : app, away = { transform: `translateX(${side * 106}%) rotate(${side * 2.5}deg)` }, flat = { transform: 'none' }, ms = back ? 380 : 440;
     // the laid page carries its own copy of the table, so the copy starts where the page does; it must line up with the table under the page, or the table jumps when the slide ends
