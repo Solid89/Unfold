@@ -1,7 +1,7 @@
 name: Android app
 # Builds the Android app (a debug build, not signed for the Play Store). Nothing is uploaded anywhere except this run's own files.
 on:
-  push: { branches: [main, android-app], paths: ['android/**', 'game/**', '.github/workflows/android.yml'] }
+  push: { branches: [main], paths: ['android/**', 'game/**', '.github/workflows/android.yml'] }
   workflow_dispatch:
 concurrency: { group: android, cancel-in-progress: true }
 permissions: { contents: write }
