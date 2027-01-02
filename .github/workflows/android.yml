@@ -4,7 +4,7 @@ on:
   push: { branches: [main, android-app], paths: ['android/**', 'game/**', '.github/workflows/android.yml'] }
   workflow_dispatch:
 concurrency: { group: android, cancel-in-progress: true }
-permissions: { contents: read }
+permissions: { contents: write }
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -57,6 +57,9 @@ jobs:
             sleep 3
             adb exec-out screencap -p > shots/3-after-back.png
             adb logcat -d -s chromium:E AndroidRuntime:E > shots/log.txt || true
-      - uses: actions/upload-artifact@v4
+      - name: Keep the pictures on the branch android-check
         if: always()
-        with: { name: android-shots, path: shots, retention-days: 7 }
+        run: |
+          cd shots; git init -q; git checkout -q -b android-check; git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -q --allow-empty -m "Result of ${{ github.sha }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" android-check
